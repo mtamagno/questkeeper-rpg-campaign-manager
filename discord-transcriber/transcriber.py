@@ -8,63 +8,75 @@ from io import BytesIO
 import os
 from queue import Queue
 from threading import Event, Thread
-from typing import Callable
+from typing import Callable, TYPE_CHECKING
 import logging
 import wave
 
 from audio_buffer import CHANNELS, SAMPLE_RATE, SAMPLE_WIDTH, Utterance
 
+if TYPE_CHECKING:
+    from faster_whisper import WhisperModel
+
 
 LOGGER = logging.getLogger(__name__)
 ResultCallback = Callable[[str, str], None]
 _CUDA_DLL_HANDLES: list[object] = []
-_LOW_VALUE_HALLUCINATIONS = {
-    "thank you",
-    "thanks",
-    "thanks everyone",
+_VIDEO_OUTROS = {
+    "grazie per aver guardato",
+    "grazie per aver guardato il video",
+    "grazie mille per aver guardato il video",
+    "grazie per la visione",
     "thank you for watching",
-    "grazie",
-    "grazie mille",
-    "grazie a tutti",
-    "grazie per l'attenzione",
-    "alla prossima",
+    "thanks for watching",
 }
-_PROMPT_LEAK_PREFIXES = (
+_ARTIFACT_PREFIXES = (
     "possible proper names are",
     "faithful transcription in english",
     "i nomi propri possibili sono",
-    "trascrizione fedele in italiano",
+    "trascrizione fedele in italiano di una sessione",
+    "sottotitoli e revisione a cura di",
+    "sottotitoli a cura di",
+    "trascrizione a cura di qtss",
+    "subtitles by the amara.org community",
 )
+_VAD_PARAMETERS = {
+    "threshold": 0.5,
+    "min_speech_duration_ms": 200,
+    "min_silence_duration_ms": 300,
+    "speech_pad_ms": 240,
+}
+_MAX_HOTWORDS_CHARS = 192
 
 
 def clean_transcription(text: str) -> str:
-    """Drop short stock phrases Whisper commonly invents from background noise."""
-    cleaned = " ".join(text.split()).strip()
-    normalized = cleaned.casefold().rstrip(".!?,;:")
-    if normalized in _LOW_VALUE_HALLUCINATIONS:
-        return ""
-    if normalized.startswith(_PROMPT_LEAK_PREFIXES):
-        return ""
-    if normalized.startswith("grazie ") and len(normalized.split()) <= 4:
+    """Drop isolated decoder boilerplate while keeping ordinary short speech."""
+    cleaned = " ".join(text.split())
+    normalized = cleaned.casefold().strip(" .!?,;:…\"'“”«»")
+    if normalized in _VIDEO_OUTROS or normalized.startswith(_ARTIFACT_PREFIXES):
         return ""
     return cleaned
 
 
 def build_hotwords(names: tuple[str, ...]) -> str:
-    """Build a bounded, de-duplicated list without Discord decoration noise."""
+    """Keep a short hint list without feeding decorated nicknames back to Whisper."""
     cleaned_names: list[str] = []
     seen: set[str] = set()
+    remaining = _MAX_HOTWORDS_CHARS
     for name in names:
         cleaned = " ".join(
-            "".join(char if char.isalnum() or char in " -'" else " " for char in name).split()
-        ).strip(" -'")
+            "".join(char if char.isalnum() or char in "-'’" else " " for char in name).split()
+        ).strip(" -'’")
         key = cleaned.casefold()
-        if not cleaned or key in seen:
+        if not any(char.isalpha() for char in cleaned) or key in seen:
+            continue
+        if key.startswith(("utente discord ", "discord user ")) and key.rsplit(" ", 1)[-1].isdigit():
+            continue
+        length = len(cleaned) + (2 if cleaned_names else 0)
+        if len(cleaned) > 48 or length > remaining:
             continue
         seen.add(key)
-        cleaned_names.append(cleaned[:80])
-        if len(cleaned_names) >= 40:
-            break
+        cleaned_names.append(cleaned)
+        remaining -= length
     return ", ".join(cleaned_names)
 
 
@@ -105,6 +117,27 @@ def pcm_to_wav(pcm: bytes) -> BytesIO:
         wav.writeframes(pcm)
     output.seek(0)
     return output
+
+
+def transcribe_utterance(
+    model: WhisperModel,
+    utterance: Utterance,
+    language: str,
+    names: tuple[str, ...],
+) -> str:
+    segments, _ = model.transcribe(
+        pcm_to_wav(utterance.pcm),
+        language=language,
+        beam_size=5,
+        vad_filter=True,
+        vad_parameters=_VAD_PARAMETERS,
+        no_speech_threshold=0.5,
+        log_prob_threshold=-0.8,
+        condition_on_previous_text=False,
+        hotwords=build_hotwords(names) or None,
+    )
+    lines = (clean_transcription(segment.text) for segment in segments)
+    return " ".join(line for line in lines if line)
 
 
 class WhisperWorker:
@@ -181,26 +214,7 @@ class WhisperWorker:
             if job is None:
                 return
             try:
-                names = build_hotwords(job.names)
-                segments, _ = model.transcribe(
-                    pcm_to_wav(job.utterance.pcm),
-                    language=self.language,
-                    beam_size=5,
-                    vad_filter=True,
-                    vad_parameters={
-                        "threshold": 0.65,
-                        "min_speech_duration_ms": 350,
-                        "min_silence_duration_ms": 300,
-                    },
-                    no_speech_threshold=0.5,
-                    log_prob_threshold=-0.8,
-                    hallucination_silence_threshold=1.0,
-                    condition_on_previous_text=False,
-                    hotwords=names or None,
-                )
-                text = clean_transcription(
-                    " ".join(segment.text.strip() for segment in segments)
-                )
+                text = transcribe_utterance(model, job.utterance, self.language, job.names)
                 if text:
                     job.callback(job.utterance.speaker, text)
             except Exception:

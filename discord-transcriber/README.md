@@ -10,9 +10,10 @@ faster-whisper and appends timestamped lines to a local Markdown file.
 - **21:34:19 — Bruno:** I check whether we still have healing potions.
 ```
 
-Speaker labels come from Discord display names; the bot performs no biometric
-voice identification. Names are also supplied to Whisper as hints to improve
-proper-noun accuracy.
+Speaker labels come from Discord display names. The bot performs no biometric
+voice identification. Whisper receives a short list of participant names as
+proper-noun hints. Nickname decorations are removed from the hints and kept in
+the transcript's speaker labels.
 
 > The Scribe is never required by QuestKeeper. Handwritten notes or any notes
 > app work just as well: enter the recap and key events in the Campaign
@@ -170,6 +171,10 @@ the bot role at both server and channel level.
 The connection can be healthy without text. Whisper writes a line only when
 voice activity detection finds speech; silence, breaths and short noise are
 ignored.
+
+Voice activity detection keeps brief speech inside buffered audio and pads the
+edges of detected speech. The text filter drops model prompt echoes and known
+subtitle boilerplate one segment at a time, preserving ordinary short replies.
 
 ### CUDA cannot be loaded
 
