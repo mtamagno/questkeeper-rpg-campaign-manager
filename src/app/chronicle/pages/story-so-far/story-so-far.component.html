@@ -8,80 +8,166 @@
     <header class="story-so-far__header">
       <div class="story-so-far__heading-row">
         <h1 class="story-so-far__title">
-          {{ uiText.text(isCatchUp() ? 'chronicle.catchUp.title' : 'chronicle.storySoFar.title') }}
+          {{ uiText.text(viewTitle()) }}
         </h1>
         <app-language-toggle />
       </div>
-      <p class="story-so-far__subtitle">
-        {{
-          uiText.text(isCatchUp() ? 'chronicle.catchUp.subtitle' : 'chronicle.storySoFar.subtitle')
-        }}
-      </p>
-      <nav class="story-so-far__views" [attr.aria-label]="uiText.text('chronicle.catchUp.views')">
+      @if (!isCatchUp()) {
+        <p class="story-so-far__subtitle">{{ uiText.text('chronicle.storySoFar.subtitle') }}</p>
+      }
+      <nav
+        class="story-so-far__views"
+        [attr.aria-label]="uiText.text('chronicle.storySoFar.title')"
+      >
         @if (isCatchUp()) {
-          <a class="qk-button qk-button--secondary" [routerLink]="[]">
-            {{ uiText.text('chronicle.catchUp.fullChronicle') }}
+          <a
+            class="qk-button qk-button--secondary"
+            [routerLink]="[]"
+            [queryParams]="{ view: null }"
+            queryParamsHandling="merge"
+          >
+            {{ uiText.text('chronicle.storySoFar.title') }}
           </a>
-        } @else {
+        }
+        @if (!isCatchUp() || isPresentation()) {
           <a
             class="qk-button qk-button--secondary"
             [routerLink]="[]"
             [queryParams]="{ view: 'catch-up' }"
+            queryParamsHandling="merge"
           >
             {{ uiText.text('chronicle.catchUp.title') }}
+          </a>
+        }
+        @if (!isPresentation() && (latestSession() || catchUpRecap())) {
+          <a
+            class="qk-button qk-button--secondary"
+            [routerLink]="[]"
+            [queryParams]="{ view: 'previously-on' }"
+            queryParamsHandling="merge"
+            (click)="restartPresentation()"
+          >
+            {{ uiText.text('chronicle.catchUp.presentation') }}
           </a>
         }
       </nav>
     </header>
 
     @if (isCatchUp()) {
-      @if (catchUpRecap(); as recap) {
-        <section class="story-so-far__catch-up">
-          <h2>{{ uiText.text('chronicle.storySoFar.campaignRecap') }}</h2>
-          <p>{{ recap }}</p>
-        </section>
-      }
-      @if (latestSession(); as latest) {
-        <section class="story-so-far__catch-up">
-          <h2>{{ uiText.text('chronicle.catchUp.latest') }}</h2>
-          <h3>{{ latest.title | bilingual }}</h3>
-          <p>{{ latest.summary | bilingual }}</p>
-          @if (latest.keyEvents.length > 0) {
-            <ul>
-              @for (event of latest.keyEvents.slice(-3); track $index) {
-                <li>{{ event.description | bilingual }}</li>
-              }
-            </ul>
+      <div
+        #presentationCanvas
+        class="story-so-far__recap-panels"
+        [class.story-so-far__presentation]="isPresentation()"
+        [attr.role]="isPresentation() ? 'region' : null"
+        [attr.aria-label]="isPresentation() ? uiText.text('chronicle.catchUp.presentation') : null"
+        [attr.tabindex]="isPresentation() ? 0 : null"
+        (keydown)="onPresentationKey($event)"
+      >
+        @if (showPanel('recap')) {
+          @if (catchUpRecap(); as recap) {
+            <section class="story-so-far__catch-up">
+              <h2>{{ uiText.text('chronicle.storySoFar.campaignRecap') }}</h2>
+              <p>{{ recap }}</p>
+            </section>
           }
-          @if ((latest.location | bilingual).trim(); as location) {
-            <p class="story-so-far__location">
-              <strong>{{ uiText.text('chronicle.catchUp.location') }}</strong>
-              <a [routerLink]="['/', campaignId(), 'maps']">{{ location }}</a>
+        }
+        @if (showPanel('latest')) {
+          @if (latestSession(); as latest) {
+            <section class="story-so-far__catch-up">
+              <h2>{{ uiText.text('sidebar.latestChapter') }}</h2>
+              <h3>{{ latest.title | bilingual }}</h3>
+              <p>{{ latest.summary | bilingual }}</p>
+              @if (latest.keyEvents.length > 0) {
+                <ul>
+                  @for (event of latest.keyEvents.slice(-3); track $index) {
+                    <li>{{ event.description | bilingual }}</li>
+                  }
+                </ul>
+              }
+              @if ((latest.location | bilingual).trim(); as location) {
+                <p class="story-so-far__location">
+                  <strong>{{ uiText.text('chronicle.brief.location') }}</strong>
+                  <a [routerLink]="['/', campaignId(), 'maps']">{{ location }}</a>
+                </p>
+              }
+              <a [routerLink]="['/', campaignId(), 'campaign', 'story', latest.id]">
+                {{ uiText.text('chronicle.sessionSummary.readStory') }}
+              </a>
+            </section>
+          } @else {
+            <p class="story-so-far__catch-up">
+              {{ uiText.text('chronicle.storySoFar.emptyHelp') }}
             </p>
           }
-          <a [routerLink]="['/', campaignId(), 'campaign', 'story', latest.id]">
-            {{ uiText.text('chronicle.sessionSummary.readStory') }}
-          </a>
-        </section>
-      } @else {
-        <p class="story-so-far__catch-up">{{ uiText.text('chronicle.storySoFar.emptyHelp') }}</p>
-      }
-      @if (activePartyQuests().length > 0) {
-        <section class="story-so-far__catch-up">
-          <h2>{{ uiText.text('chronicle.catchUp.quests') }}</h2>
-          <ul>
-            @for (entry of activePartyQuests(); track entry.quest.id) {
-              <li>
-                <strong>{{ entry.quest.title | bilingual }}</strong>
-                <p>{{ entry.current.nextObjective | bilingual }}</p>
-              </li>
+        }
+        @if (showPanel('quests') && activePartyQuests().length > 0) {
+          <section class="story-so-far__catch-up">
+            <h2>{{ uiText.text('questLog.active') }}</h2>
+            <ul>
+              @for (entry of activePartyQuests(); track entry.quest.id) {
+                <li>
+                  <strong>{{ entry.quest.title | bilingual }}</strong>
+                  <p>{{ entry.current.nextObjective | bilingual }}</p>
+                </li>
+              }
+            </ul>
+            <a [routerLink]="['/', campaignId(), 'campaign', 'quests']">
+              {{ uiText.text('questLog.title') }}
+            </a>
+          </section>
+        }
+        @if (isPresentation()) {
+          <nav
+            class="story-so-far__present-controls"
+            [attr.aria-label]="uiText.text('chronicle.catchUp.presentation')"
+          >
+            <button
+              type="button"
+              class="qk-button qk-button--secondary"
+              [attr.aria-disabled]="slideIndex() === 0"
+              (click)="changeSlide(-1)"
+            >
+              {{ uiText.text('characterUi.notebook.previous') }}
+            </button>
+            <span aria-live="polite">
+              {{
+                uiText.text('chronicle.catchUp.position', {
+                  current: slideIndex() + 1,
+                  total: presentationPanels().length,
+                })
+              }}
+            </span>
+            <button
+              type="button"
+              class="qk-button qk-button--secondary"
+              [attr.aria-disabled]="slideIndex() + 1 >= presentationPanels().length"
+              (click)="changeSlide(1)"
+            >
+              {{ uiText.text('characterUi.notebook.next') }}
+            </button>
+            @if (fullscreenAvailable) {
+              <button
+                type="button"
+                class="qk-button qk-button--secondary"
+                (click)="toggleFullscreen(presentationCanvas)"
+              >
+                {{
+                  uiText.text(
+                    fullscreen()
+                      ? 'chronicle.catchUp.exitFullscreen'
+                      : 'chronicle.catchUp.fullscreen'
+                  )
+                }}
+              </button>
             }
-          </ul>
-          <a [routerLink]="['/', campaignId(), 'campaign', 'quests']">
-            {{ uiText.text('questLog.title') }}
-          </a>
-        </section>
-      }
+          </nav>
+          @if (fullscreenError()) {
+            <p class="story-so-far__present-error" role="status">
+              {{ uiText.text('chronicle.catchUp.fullscreenError') }}
+            </p>
+          }
+        }
+      </div>
     } @else {
       @if (campaignRecap(); as recap) {
         <section

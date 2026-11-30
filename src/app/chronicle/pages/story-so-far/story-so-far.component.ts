@@ -5,7 +5,15 @@
  * the whole page stays around ~20 lines total of dense, spoiler-free narrative.
  */
 
-import { Component, ChangeDetectionStrategy, inject, computed, type Signal } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  computed,
+  signal,
+  type Signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -32,6 +40,8 @@ interface StorySoFarEntry {
   readonly storySoFar: BilingualText;
   readonly mood: NarrativeMood;
 }
+
+type RecapPanel = 'recap' | 'latest' | 'quests';
 
 /**
  * Selects only sessions that have a non-empty `storySoFar` recap.
@@ -72,16 +82,27 @@ function selectRecapEntries(
   templateUrl: './story-so-far.component.html',
   styleUrl: './story-so-far.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:fullscreenchange)': 'updateFullscreenState()' },
 })
 export class StorySoFarComponent {
   private readonly dataService = inject(DataService);
   private readonly campaignLocale = inject(CampaignLocaleService);
+  private readonly document = inject(DOCUMENT);
   private readonly queryParams = toSignal(inject(ActivatedRoute).queryParamMap);
   readonly campaignId = inject(CampaignService).activeCampaignId;
   readonly uiText = inject(UiTextService);
 
   readonly isLoading: Signal<boolean> = this.dataService.isLoading;
-  readonly isCatchUp = computed(() => this.queryParams()?.get('view') === 'catch-up');
+  private readonly view = computed(() => this.queryParams()?.get('view'));
+  readonly isPresentation = computed(() => this.view() === 'previously-on');
+  readonly isCatchUp = computed(() => this.view() === 'catch-up' || this.isPresentation());
+  readonly viewTitle = computed(() =>
+    this.isPresentation()
+      ? 'chronicle.catchUp.presentation'
+      : this.isCatchUp()
+        ? 'chronicle.catchUp.title'
+        : 'chronicle.storySoFar.title',
+  );
   readonly latestSession = computed(() => this.dataService.sortedSessions().at(-1));
   readonly activePartyQuests = computed(() => catchUpPartyQuests(this.dataService.quests()));
   readonly catchUpRecap = computed(() => {
@@ -91,6 +112,55 @@ export class StorySoFarComponent {
       this.campaignLocale.resolve(campaign).trim() || this.campaignLocale.resolve(chapter).trim()
     );
   });
+  private readonly requestedSlide = signal(0);
+  readonly presentationPanels = computed<ReadonlyArray<RecapPanel>>(() => {
+    const panels: RecapPanel[] = [];
+    if (this.catchUpRecap()) panels.push('recap');
+    if (this.latestSession()) panels.push('latest');
+    if (this.activePartyQuests().length > 0) panels.push('quests');
+    return panels.length > 0 ? panels : ['latest'];
+  });
+  readonly slideIndex = computed(() =>
+    Math.min(this.requestedSlide(), this.presentationPanels().length - 1),
+  );
+  readonly fullscreenAvailable = this.document.fullscreenEnabled;
+  readonly fullscreen = signal(false);
+  readonly fullscreenError = signal(false);
+
+  showPanel(panel: RecapPanel): boolean {
+    return !this.isPresentation() || this.presentationPanels()[this.slideIndex()] === panel;
+  }
+
+  changeSlide(offset: number): void {
+    this.requestedSlide.set(
+      Math.max(0, Math.min(this.slideIndex() + offset, this.presentationPanels().length - 1)),
+    );
+  }
+
+  restartPresentation(): void {
+    this.requestedSlide.set(0);
+  }
+
+  onPresentationKey(event: KeyboardEvent): void {
+    if (!this.isPresentation() || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    this.changeSlide(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+
+  updateFullscreenState(): void {
+    this.fullscreen.set(this.document.fullscreenElement !== null);
+  }
+
+  async toggleFullscreen(canvas: HTMLElement): Promise<void> {
+    this.fullscreenError.set(false);
+    try {
+      if (this.document.fullscreenElement === canvas) await this.document.exitFullscreen();
+      else await canvas.requestFullscreen();
+    } catch {
+      this.fullscreenError.set(true);
+    }
+  }
 
   /** Cumulative campaign-wide recap shown at the top of the page. */
   readonly campaignRecap: Signal<BilingualText | undefined> = computed(

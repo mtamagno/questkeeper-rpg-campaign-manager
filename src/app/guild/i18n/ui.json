@@ -1086,12 +1086,11 @@
           },
           "catchUp": {
             "title": "Five-minute catch-up",
-            "subtitle": "Review the latest session, the group’s location and its active quests.",
-            "views": "Recap views",
-            "fullChronicle": "Full recap",
-            "latest": "Latest session",
-            "location": "Last recorded location",
-            "quests": "Active party quests"
+            "presentation": "Previously on…",
+            "position": "{current} of {total}",
+            "fullscreen": "Full screen",
+            "exitFullscreen": "Exit full screen",
+            "fullscreenError": "Full screen unavailable."
           },
           "chapter": {
             "loading": "The chronicler prepares the manuscript...",
@@ -2497,12 +2496,11 @@
           },
           "catchUp": {
             "title": "Recupero in cinque minuti",
-            "subtitle": "Ripassa l’ultima sessione, dove si è fermato il gruppo e le missioni attive.",
-            "views": "Viste del riepilogo",
-            "fullChronicle": "Riepilogo completo",
-            "latest": "Ultima sessione",
-            "location": "Ultimo luogo registrato",
-            "quests": "Missioni attive del gruppo"
+            "presentation": "Nelle puntate precedenti…",
+            "position": "{current} di {total}",
+            "fullscreen": "Schermo intero",
+            "exitFullscreen": "Esci dallo schermo intero",
+            "fullscreenError": "Schermo intero non disponibile."
           },
           "chapter": {
             "loading": "Il cronista prepara il manoscritto...",
