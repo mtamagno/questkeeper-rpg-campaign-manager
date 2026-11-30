@@ -50,8 +50,9 @@ const checks = [
   ['campaign-list focus destination', selector.includes('id="campaigns"')],
   ['persistent command-bar launch action', /\(click\)="openTour\(\)(?:;[^\"]*)?"/.test(commandBar)],
   [
-    'command bar defers tour until a path is chosen',
-    commandBarComponent.includes("this.audiencePreference.audience() === null"),
+    'command bar opens the tour without a role selection',
+    commandBarComponent.includes('this.guidedTour.open()') &&
+      !commandBarComponent.includes('AudiencePreferenceService'),
   ],
   ['global app-shell host', app.includes('<app-guided-tour />')],
 ];

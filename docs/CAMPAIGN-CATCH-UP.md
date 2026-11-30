@@ -15,3 +15,8 @@ For [#158](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/1
 Later Game Night and printable recaps can reuse this selection of active quests. Keep rumours and paused threads identifiable in the full Quest Log. A presentation should continue to point back to the chapter and current objectives rather than becoming a separate editorial source.
 
 The 30 November review exercised the demo, Phandelver and Curse of Strahd in Chrome. It checked linked sources, locale preservation, arrow-key navigation and personal quest restoration. Headless Chrome exercised the full-screen fallback. The source tests cover quest priority, empty lists and the public audience filter.
+
+The Game Night brief in **Session Chronicles** shows the last recorded date,
+location and party roster. It highlights the character selected on this device.
+Two compact objective lists link to the party and personal Quest Logs when
+there are public active quests to show.

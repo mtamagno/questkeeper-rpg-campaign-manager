@@ -184,8 +184,19 @@ Manager backup/import, manual multi-locale authoring, a filterable party reader
 and character-owned readers behind the existing profile unlock boundary. Public
 offline packs include only `party`-scope, `party`-audience records. The original
 Lantern Road fixture demonstrates both shared and multi-owner personal threads;
-legacy campaigns remain valid with no quest folder. AI proposals and Game Night
-consumption remain isolated in #159/#160.
+legacy campaigns remain valid with no quest folder. The 30 November follow-up adds the Game Night and AI proposal slices below.
+
+## 30 November follow-up
+
+- **#159:** Session processing returns source-backed, read-only party quest
+  proposals through the existing local/remote text-provider flow. Manual Quest
+  Log authoring applies reviewed changes. Per-item apply, durable duplicate
+  detection, and the complete source and consent preview remain part of #159.
+- **#160:** The chronicle brief links to the party and selected character's
+  Quest Logs. It shows at most three active items per group, using the same
+  priority and recency rules as catch-up. A selected profile never grants access
+  to owner-only entries. Print, permitted search and the final epic gate remain
+  part of #160.
 
 ## Compatibility and proof
 

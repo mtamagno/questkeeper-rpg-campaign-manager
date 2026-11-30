@@ -240,3 +240,17 @@ Master review step.
 - Model output is untrusted draft material. Verify names, chronology, speaker
   attribution, rules claims and player choices before saving.
 - Use only models, inputs and generated assets whose licenses permit your use.
+
+## Quest suggestions from session notes
+
+The session draft can include **Quest proposals** for the public party
+Quest Log. This review identifies the proposed operation, current objective,
+related IDs and a verbatim excerpt from the notes. The same validation applies
+to local and selected remote text models. Processing notes still requires the
+existing remote consent where applicable. Approved changes are entered
+manually in the Quest Log.
+
+The proposal context includes only open party-visible party quests. Unknown
+quest IDs, unknown reference IDs, duplicate suggestions and excerpts absent from
+the source notes are filtered out. See [the Quest Log contract](QUEST-TRACKER.md)
+for the remaining acceptance and save work in #159.

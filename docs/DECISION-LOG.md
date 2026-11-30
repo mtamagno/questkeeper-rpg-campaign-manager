@@ -2093,3 +2093,11 @@ records later but cannot become their authority.
 **Revisit when:** Real campaign evidence requires branching/conditional quest
 histories that cannot be expressed as ordered updates, or a trusted remote
 authority changes how owner-only material is projected.
+
+## 30 November 2026 ? Campaign selection precedes role
+
+The Companion opens on the campaign library with optional tour and Manager demo
+actions. This supersedes the global orientation choice from October because
+players can have different roles in different campaigns. The tour retains its
+saved campaign and step. See [campaign-first entry](FIRST-VISIT-PATHS.md) and
+[the publishing authority contract](PUBLISHING-AUTHORITY.md) for role resolution.
