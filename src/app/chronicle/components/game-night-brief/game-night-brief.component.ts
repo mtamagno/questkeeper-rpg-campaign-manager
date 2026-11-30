@@ -6,11 +6,13 @@ import { type Session } from '@guild/models/session.model';
 import { CampaignService } from '@guild/services/campaign.service';
 import { DataService } from '@guild/services/data.service';
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
+import { MyCharacterService } from '@guild/services/myCharacter.service';
 import { UiTextService } from '@guild/services/uiText.service';
 
 interface GameNightBrief {
   readonly latestSessionId: string;
   readonly latestSessionTitle: string;
+  readonly latestSessionDate: string;
   readonly latestEvent: string;
   readonly currentLocation: string;
   readonly storySoFar: string;
@@ -32,8 +34,11 @@ export class GameNightBriefComponent {
   private readonly dataService = inject(DataService);
   private readonly campaignService = inject(CampaignService);
   private readonly campaignLocale = inject(CampaignLocaleService);
+  private readonly myCharacter = inject(MyCharacterService);
   readonly uiText = inject(UiTextService);
   readonly campaignId = this.campaignService.activeCampaignId;
+  readonly party = this.dataService.characters;
+  readonly selectedCharacterId = this.myCharacter.characterId;
 
   private readonly latestSession: Signal<Session | undefined> = computed(() => {
     const sessions = this.dataService.sortedSessions();
@@ -49,6 +54,7 @@ export class GameNightBriefComponent {
     }
 
     const spotlight =
+      this.myCharacter.character() ??
       this.dataService.characters().find((character) => character.diary.length > 0) ??
       this.dataService.characters()[0];
     const latestEvent = session.keyEvents.at(-1)?.description ?? session.summary;
@@ -56,6 +62,7 @@ export class GameNightBriefComponent {
     return {
       latestSessionId: session.id,
       latestSessionTitle: this.campaignLocale.resolve(session.title),
+      latestSessionDate: session.date,
       latestEvent: this.campaignLocale.resolve(latestEvent),
       currentLocation: this.campaignLocale.resolve(session.location),
       storySoFar: this.campaignLocale.resolve(campaign.storySoFar),

@@ -55,6 +55,8 @@ for (const contract of [
   'session.keyEvents.at(-1)',
   'campaign.storySoFar',
   'spotlight.publicProfile.bonds',
+  'this.myCharacter.character() ??',
+  'latestSessionDate: session.date',
 ]) {
   assert(brief.ts.includes(contract), `missing derived-data contract: ${contract}`);
 }
@@ -68,6 +70,8 @@ for (const contract of [
   "'campaign', 'story-so-far'",
   "uiText.text('chronicle.brief.eyebrow')",
   "uiText.text('chronicle.brief.title')",
+  "'/', cId, 'party', character.id",
+  '[attr.datetime]="item.latestSessionDate"',
 ]) {
   assert(brief.html.includes(contract), `missing accessible brief contract: ${contract}`);
 }

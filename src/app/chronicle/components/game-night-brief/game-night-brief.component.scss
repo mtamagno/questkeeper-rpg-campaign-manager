@@ -107,6 +107,46 @@
     }
   }
 
+  &__party {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: $spacing-sm $spacing-lg;
+    padding-top: $spacing-md;
+    border-top: $border-width-thin solid var(--qk-color-border-subtle);
+
+    ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: $spacing-xs;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    li a {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: $spacing-xs;
+      min-height: 2rem;
+      padding: $spacing-xs $spacing-sm;
+      border: $border-width-thin solid var(--qk-color-border-subtle);
+      border-radius: $border-radius-sm;
+      background: var(--qk-color-surface-raised);
+      color: var(--qk-color-text);
+    }
+
+    .game-night-brief__party-member--selected {
+      border-color: var(--qk-color-accent);
+    }
+
+    small,
+    .game-night-brief__party-title {
+      color: var(--qk-color-accent-text);
+    }
+  }
+
   &__number {
     display: inline-grid;
     width: 2rem;

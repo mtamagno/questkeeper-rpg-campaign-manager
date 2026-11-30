@@ -19,6 +19,9 @@
               uiText.text('chronicle.brief.changed')
             }}</span>
             <strong>{{ item.latestSessionTitle }}</strong>
+            @if (item.latestSessionDate) {
+              <time [attr.datetime]="item.latestSessionDate">{{ item.latestSessionDate }}</time>
+            }
             <small>{{ item.latestEvent }}</small>
             <span class="game-night-brief__link">{{
               uiText.text('chronicle.brief.openChapter')
@@ -71,6 +74,33 @@
           </a>
         </li>
       </ol>
+      @if (party().length > 0) {
+        <nav
+          class="game-night-brief__party"
+          [attr.aria-label]="uiText.text('commandBar.commands.party.title')"
+        >
+          <a class="game-night-brief__party-title" [routerLink]="['/', cId, 'party']">
+            {{ uiText.text('commandBar.commands.party.title') }}
+          </a>
+          <ul>
+            @for (character of party(); track character.id) {
+              <li>
+                <a
+                  [routerLink]="['/', cId, 'party', character.id]"
+                  [class.game-night-brief__party-member--selected]="
+                    selectedCharacterId() === character.id
+                  "
+                >
+                  {{ character.name }}
+                  @if (selectedCharacterId() === character.id) {
+                    <small>{{ uiText.text('characterUi.party.myCharacter') }}</small>
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+        </nav>
+      }
     </section>
   }
 }
