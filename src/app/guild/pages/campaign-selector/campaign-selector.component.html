@@ -13,102 +13,6 @@
     </div>
   </header>
 
-  <section
-    id="first-visit-paths"
-    class="campaign-selector__audience"
-    tabindex="-1"
-    aria-labelledby="first-visit-title"
-  >
-    @if (audience() === null) {
-      <div class="campaign-selector__audience-heading">
-        <span class="campaign-selector__section-kicker">{{
-          uiText.text('campaignSelector.choosePath')
-        }}</span>
-        <h2 id="first-visit-title">{{ uiText.text('campaignSelector.usageQuestion') }}</h2>
-        <p>{{ uiText.text('campaignSelector.usageHelp') }}</p>
-      </div>
-      <div class="campaign-selector__audience-grid">
-        <a
-          class="campaign-selector__path-card campaign-selector__path-card--player"
-          href="#campaigns"
-          data-journey="player"
-          (click)="selectAudience('player')"
-        >
-          <span class="campaign-selector__path-icon" aria-hidden="true">⚔</span>
-          <span class="campaign-selector__path-copy">
-            <small>{{ uiText.text('campaignSelector.atTable') }}</small>
-            <strong>{{ uiText.text('campaignSelector.player') }}</strong>
-            <span>{{ uiText.text('campaignSelector.playerHelp') }}</span>
-          </span>
-          <span class="campaign-selector__path-cta">
-            {{ uiText.text('campaignSelector.findCampaign') }}
-            <span aria-hidden="true">↓</span>
-          </span>
-        </a>
-        <button
-          type="button"
-          class="campaign-selector__path-card campaign-selector__path-card--gm"
-          data-journey="gm"
-          (click)="selectAudience('gm')"
-        >
-          <span class="campaign-selector__path-icon" aria-hidden="true">✦</span>
-          <span class="campaign-selector__path-copy">
-            <small>{{ uiText.text('campaignSelector.behindScreen') }}</small>
-            <strong>{{ uiText.text('campaignSelector.gameMaster') }}</strong>
-            <span>{{ uiText.text('campaignSelector.gameMasterHelp') }}</span>
-          </span>
-          <span class="campaign-selector__path-cta">
-            {{ uiText.text('campaignSelector.chooseGmPath') }}
-            <span aria-hidden="true">→</span>
-          </span>
-        </button>
-      </div>
-      <p class="campaign-selector__audience-privacy">
-        {{ uiText.text('campaignSelector.privacy') }}
-      </p>
-    } @else {
-      <div class="campaign-selector__audience-summary">
-        <span class="campaign-selector__path-icon" aria-hidden="true">{{
-          audience() === 'gm' ? '✦' : '⚔'
-        }}</span>
-        <div>
-          <span class="campaign-selector__section-kicker">{{ audienceLabel() }}</span>
-          <h2 id="first-visit-title">{{ audienceDescription() }}</h2>
-          <p>{{ uiText.text('campaignSelector.preferenceSaved') }}</p>
-        </div>
-        <div class="campaign-selector__audience-actions">
-          @if (audience() === 'gm') {
-            <a class="qk-button qk-button--primary" [href]="managerDemoUrl">
-              {{ uiText.text('campaignSelector.openManager') }}
-            </a>
-          } @else {
-            <a class="qk-button qk-button--primary" href="#campaigns">
-              {{ uiText.text('campaignSelector.continueCampaigns') }}
-            </a>
-          }
-          <button
-            class="qk-button qk-button--secondary"
-            type="button"
-            data-tour-launch="first-visit"
-            data-tour-control
-            (click)="openTour()"
-          >
-            @if (tourStatus() === 'paused') {
-              {{ uiText.text('campaignSelector.resumeTour') }}
-            } @else if (tourStatus() === 'completed') {
-              {{ uiText.text('campaignSelector.restartTour') }}
-            } @else {
-              {{ uiText.text('campaignSelector.shortTour') }}
-            }
-          </button>
-          <button class="qk-button qk-button--ghost" type="button" (click)="resetAudience()">
-            {{ uiText.text('campaignSelector.changePath') }}
-          </button>
-        </div>
-      </div>
-    }
-  </section>
-
   @if (isLoaded() && campaigns().length > 0) {
     <dl
       class="campaign-selector__overview"
@@ -204,6 +108,29 @@
       }
     </div>
   }
+  <nav
+    class="campaign-selector__entry-actions"
+    [attr.aria-label]="uiText.text('campaignSelector.tools')"
+  >
+    <button
+      class="qk-button qk-button--secondary"
+      type="button"
+      data-tour-launch="first-visit"
+      data-tour-control
+      (click)="openTour()"
+    >
+      @if (tourStatus() === 'paused') {
+        {{ uiText.text('campaignSelector.resumeTour') }}
+      } @else if (tourStatus() === 'completed') {
+        {{ uiText.text('campaignSelector.restartTour') }}
+      } @else {
+        {{ uiText.text('campaignSelector.shortTour') }}
+      }
+    </button>
+    <a class="qk-button qk-button--ghost" [href]="managerDemoUrl">
+      {{ uiText.text('campaignSelector.managerDemo') }}
+    </a>
+  </nav>
 </div>
 
 <!-- Spoiler warning modal -->

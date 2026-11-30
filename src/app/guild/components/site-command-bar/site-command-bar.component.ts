@@ -15,7 +15,6 @@ import { filter } from 'rxjs/operators';
 
 import { CampaignService } from '@guild/services/campaign.service';
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
-import { AudiencePreferenceService } from '@guild/services/audiencePreference.service';
 import { UiTextService } from '@guild/services/uiText.service';
 import { GuidedTourService } from '@guild/services/guidedTour.service';
 import { PwaInstallService } from '@guild/services/pwaInstall.service';
@@ -75,7 +74,6 @@ export class SiteCommandBarComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly campaigns = inject(CampaignService);
   private readonly campaignLocale = inject(CampaignLocaleService);
-  private readonly audiencePreference = inject(AudiencePreferenceService);
   readonly uiText = inject(UiTextService);
   private readonly guidedTour = inject(GuidedTourService);
   private readonly pwaInstall = inject(PwaInstallService);
@@ -104,9 +102,6 @@ export class SiteCommandBarComponent {
   readonly managerUrl = this.localManager.managerUrl;
 
   readonly tourActionLabel = computed((): string => {
-    if (this.audiencePreference.audience() === null) {
-      return this.uiText.text('commandBar.tour.choose');
-    }
     if (this.tourStatus() === 'active') {
       return this.uiText.text('commandBar.tour.activeAction');
     }
@@ -428,18 +423,9 @@ export class SiteCommandBarComponent {
     this.previouslyFocused = null;
   }
 
-  async openTour(): Promise<void> {
+  openTour(): void {
     if (this.guidedTour.isActive()) {
       this.focusTour();
-      return;
-    }
-    if (this.audiencePreference.audience() === null) {
-      await this.router.navigateByUrl('/');
-      setTimeout((): void => {
-        const paths = document.querySelector<HTMLElement>('#first-visit-paths');
-        paths?.focus();
-        paths?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
       return;
     }
     this.guidedTour.open();

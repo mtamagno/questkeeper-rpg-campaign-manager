@@ -20,10 +20,6 @@ import { CampaignService } from '@guild/services/campaign.service';
 import { LanguageService } from '@guild/services/language.service';
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
 import { SpoilerConsentService } from '@guild/services/spoilerConsent.service';
-import {
-  AudiencePreferenceService,
-  type QuestKeeperAudience,
-} from '@guild/services/audiencePreference.service';
 import { LanguageToggleComponent } from '@guild/components/language-toggle/language-toggle.component';
 import { SfxHoverDirective } from '@guild/directives/sfxHover.directive';
 import { DiceLoaderComponent } from '@guild/components/dice-loader/dice-loader.component';
@@ -51,7 +47,6 @@ export class CampaignSelectorComponent {
   private readonly languageService = inject(LanguageService);
   private readonly campaignLocale = inject(CampaignLocaleService);
   private readonly consentService = inject(SpoilerConsentService);
-  private readonly audiencePreference = inject(AudiencePreferenceService);
   private readonly router = inject(Router);
   private readonly guidedTour = inject(GuidedTourService);
   readonly uiText = inject(UiTextService);
@@ -68,23 +63,7 @@ export class CampaignSelectorComponent {
   /** Current language code for bilingual display. */
   readonly lang = this.languageService.currentLanguage;
 
-  /** Locally remembered orientation path; never grants access or permissions. */
-  readonly audience = this.audiencePreference.audience;
   readonly tourStatus = this.guidedTour.status;
-
-  readonly audienceLabel: Signal<string> = computed(() => {
-    const selected = this.audience();
-    return this.uiText.text(
-      selected === 'gm' ? 'campaignSelector.gmPath' : 'campaignSelector.playerPath',
-    );
-  });
-
-  readonly audienceDescription: Signal<string> = computed(() => {
-    const selected = this.audience();
-    return this.uiText.text(
-      selected === 'gm' ? 'campaignSelector.gmDescription' : 'campaignSelector.playerDescription',
-    );
-  });
 
   /** The campaign the user clicked — drives the warning modal. */
   readonly pendingCampaign: WritableSignal<CampaignManifestEntry | undefined> = signal(undefined);
@@ -132,17 +111,6 @@ export class CampaignSelectorComponent {
 
   campaignStatus(campaign: CampaignManifestEntry): string {
     return this.campaignLocale.resolveForCampaign(campaign, campaign.status);
-  }
-
-  /** Remembers an orientation path on this device without changing access. */
-  selectAudience(audience: QuestKeeperAudience): void {
-    this.audiencePreference.select(audience);
-  }
-
-  /** Makes the two first-visit paths visible again. */
-  resetAudience(): void {
-    this.audiencePreference.reset();
-    this.guidedTour.reset();
   }
 
   /** Opens a fresh or remembered walkthrough without changing campaign access. */

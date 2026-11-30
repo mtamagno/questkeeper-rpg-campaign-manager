@@ -1,48 +1,24 @@
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
-const service = read('src/app/guild/services/audiencePreference.service.ts');
-const component = read('src/app/guild/pages/campaign-selector/campaign-selector.component.ts');
-const template = read('src/app/guild/pages/campaign-selector/campaign-selector.component.html');
-const styles = read('src/app/guild/pages/campaign-selector/campaign-selector.component.scss');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const selector = 'src/app/guild/pages/campaign-selector/campaign-selector.component';
+const template = read(selector + '.html');
+const component = read(selector + '.ts');
 const catalog = JSON.parse(read('src/app/guild/i18n/ui.json'));
-const englishSelector = catalog.locales.en.texts.campaignSelector;
-const italianSelector = catalog.locales.it.texts.campaignSelector;
 
-const checks = [
-  ['a versioned local preference key', service.includes("'first-visit-audience'")],
-  ['the player audience value', service.includes("'player'")],
-  ['the GM audience value', service.includes("'gm'")],
-  ['a visible preference reset', template.includes('(click)="resetAudience()"')],
-  ['the player journey marker', template.includes('data-journey="player"')],
-  ['the GM journey marker', template.includes('data-journey="gm"')],
-  ['a campaign-list destination', template.includes('href="#campaigns"')],
-  ['a Manager destination', template.includes('[href]="managerDemoUrl"')],
-  ['catalog-backed privacy copy', template.includes("uiText.text('campaignSelector.privacy')")],
-  ['a local-only privacy explanation', englishSelector.privacy.includes('only in this browser')],
-  [
-    'a permissions disclaimer',
-    englishSelector.privacy.includes('never changes campaign permissions'),
-  ],
-  [
-    'a catalog-backed usage prompt',
-    template.includes("uiText.text('campaignSelector.usageQuestion')"),
-  ],
-  ['a bilingual Italian prompt', italianSelector.usageQuestion === 'Come userai QuestKeeper?'],
-  ['a semantic focus treatment', styles.includes('outline: 2px solid var(--qk-color-focus)')],
-  ['a responsive single-column path layout', styles.includes('&__audience-grid,')],
-  ['the orientation service wiring', component.includes('AudiencePreferenceService')],
-];
-
-const failures = checks.filter(([, passed]) => !passed).map(([label]) => `Missing ${label}.`);
-
-if (failures.length > 0) {
-  console.error(failures.join('\n'));
-  process.exit(1);
+assert.ok(template.indexOf('id="campaigns"') < template.indexOf('data-tour-launch='));
+assert.ok(template.includes('(click)="selectCampaign(campaign)"'));
+assert.ok(template.includes('[href]="managerDemoUrl"'));
+assert.ok(!template.includes('data-journey='));
+assert.ok(!component.includes('AudiencePreferenceService'));
+assert.ok(component.includes('this.consentService.hasConsent(campaign.id)'));
+assert.ok(component.includes('this.consentService.grantConsent(campaign.id)'));
+for (const locale of ['en', 'it']) {
+  assert.ok(catalog.locales[locale].texts.campaignSelector.managerDemo);
 }
-
 console.log(
-  'First-visit paths verified: player and GM orientation, local memory, visible reset, privacy copy and responsive keyboard focus.',
+  'Campaign-first entry verified: direct selection, spoiler consent, optional tour and Manager demo.',
 );

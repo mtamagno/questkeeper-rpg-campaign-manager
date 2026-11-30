@@ -608,7 +608,6 @@
             "settings": "Settings"
           },
           "tour": {
-            "choose": "Choose a path to begin the tour",
             "activeAction": "Return to active tour",
             "resumeAction": "Resume guided tour",
             "restartAction": "Restart guided tour",
@@ -653,8 +652,14 @@
             "global": "QuestKeeper"
           },
           "commands": {
-            "settings": { "title": "User settings", "detail": "Preferences for this device" },
-            "campaigns": { "title": "All campaigns", "detail": "Return to the adventure ledger" },
+            "settings": {
+              "title": "User settings",
+              "detail": "Preferences for this device"
+            },
+            "campaigns": {
+              "title": "All campaigns",
+              "detail": "Return to the adventure ledger"
+            },
             "campaignFallback": "Campaign",
             "favorite": "Favorite page",
             "recent": "Recently opened",
@@ -664,23 +669,50 @@
               "setup": "Set your quick return once"
             },
             "overview": "Campaign overview",
-            "party": { "title": "The party", "detail": "Heroes, profiles and journals" },
-            "offline": { "title": "Offline pack", "detail": "Public profiles and recent recaps" },
-            "partyBonds": { "title": "Party bonds", "detail": "Affinities and tensions" },
-            "npcs": { "title": "Known figures", "detail": "Allies, enemies and NPCs" },
+            "party": {
+              "title": "The party",
+              "detail": "Heroes, profiles and journals"
+            },
+            "offline": {
+              "title": "Offline pack",
+              "detail": "Public profiles and recent recaps"
+            },
+            "partyBonds": {
+              "title": "Party bonds",
+              "detail": "Affinities and tensions"
+            },
+            "npcs": {
+              "title": "Known figures",
+              "detail": "Allies, enemies and NPCs"
+            },
             "npcBonds": {
               "title": "NPC relationships",
               "detail": "Connections between known figures"
             },
-            "chronicles": { "title": "Session chronicles", "detail": "Briefing and key events" },
-            "quests": { "title": "Quest Log", "detail": "Current objectives and their history" },
-            "story": { "title": "The story so far", "detail": "Catch up with the adventure" },
+            "chronicles": {
+              "title": "Session chronicles",
+              "detail": "Briefing and key events"
+            },
+            "quests": {
+              "title": "Quest Log",
+              "detail": "Current objectives and their history"
+            },
+            "story": {
+              "title": "The story so far",
+              "detail": "Catch up with the adventure"
+            },
             "tableMoments": {
               "title": "Around the Table",
               "detail": "Out-of-character jokes and memories"
             },
-            "maps": { "title": "Explored places", "detail": "Maps and destinations" },
-            "gallery": { "title": "Gallery", "detail": "Images and memories" }
+            "maps": {
+              "title": "Explored places",
+              "detail": "Maps and destinations"
+            },
+            "gallery": {
+              "title": "Gallery",
+              "detail": "Images and memories"
+            }
           }
         },
         "guidedTour": {
@@ -695,18 +727,6 @@
             "return": "Return to this stop",
             "finish": "Finish tour",
             "next": "Next stop"
-          },
-          "playerIntro": {
-            "kicker": "Player tour",
-            "title": "Find your adventure in two minutes",
-            "description": "Follow the shortest path from campaign to character, then recover the story and places without getting lost in navigation.",
-            "hint": "You can pause and resume the tour on this device."
-          },
-          "gmIntro": {
-            "kicker": "Game Master tour",
-            "title": "See what your party will experience",
-            "description": "In two minutes, we will follow the player journey from campaign choice to the memories that bring everyone back to the table.",
-            "hint": "The tour only reads public pages and never edits campaign files."
           },
           "choose": {
             "kicker": "Stop 2 · Choose",
@@ -737,9 +757,14 @@
               "kicker": "Stop 5 · Explore",
               "title": "Put every place back on the map",
               "description": "Maps and discovered locations reconnect names, journeys and session memories. You now know the shortest route through the Companion.",
-              "playerHint": "Finish the tour and keep exploring freely.",
-              "gmHint": "Return to the campaign ledger whenever you are ready to open the Manager demo."
+              "hint": "Finish the tour and keep exploring freely."
             }
+          },
+          "intro": {
+            "kicker": "Companion tour",
+            "title": "Find your adventure in two minutes",
+            "description": "Follow the shortest path from campaign to character, then recover the story and places without getting lost in navigation.",
+            "hint": "You can pause and resume the tour on this device."
           }
         },
         "offlinePack": {
@@ -815,10 +840,22 @@
             "character": "Per character"
           },
           "sections": {
-            "interface": { "title": "Interface", "scope": "Global" },
-            "audio": { "title": "Audio", "scope": "Global" },
-            "campaign": { "title": "Campaign", "scope": "Current chronicle" },
-            "character": { "title": "Character", "scope": "Personal" }
+            "interface": {
+              "title": "Interface",
+              "scope": "Global"
+            },
+            "audio": {
+              "title": "Audio",
+              "scope": "Global"
+            },
+            "campaign": {
+              "title": "Campaign",
+              "scope": "Current chronicle"
+            },
+            "character": {
+              "title": "Character",
+              "scope": "Personal"
+            }
           },
           "interface": {
             "title": "Language and interface",
@@ -958,29 +995,9 @@
           "title": "Your party. Your story.",
           "subtitle": "Find your character and return to the adventure.",
           "intro": "Character sheets, memories, bonds and places gathered in one living party archive.",
-          "choosePath": "Choose your path",
-          "usageQuestion": "How will you use QuestKeeper?",
-          "usageHelp": "QuestKeeper is your table companion—not a VTT or a rules store. Choose where to begin; you can change this at any time.",
-          "atTable": "At the table",
-          "player": "I'm a player",
-          "playerHelp": "Find your campaign, return to your character and remember what happened.",
-          "findCampaign": "Find my campaign",
-          "behindScreen": "Behind the screen",
-          "gameMaster": "I'm the Game Master",
-          "gameMasterHelp": "Manage local files with guided forms: no cloud account and no JSON editing.",
-          "chooseGmPath": "Choose the GM path",
-          "privacy": "This choice stays only in this browser and never changes campaign permissions.",
-          "gmPath": "Game Master path",
-          "playerPath": "Player path",
-          "gmDescription": "Manage local campaigns with guided forms, preview and publishing.",
-          "playerDescription": "Open a chronicle to recover your character, bonds and latest session.",
-          "preferenceSaved": "Preference saved only on this device.",
-          "openManager": "Open Manager",
-          "continueCampaigns": "Continue to campaigns",
           "resumeTour": "Resume tour",
           "restartTour": "Restart tour",
           "shortTour": "2-minute tour",
-          "changePath": "Change path",
           "overviewLabel": "Campaign overview",
           "chronicles": "Chronicles",
           "inProgress": "In progress",
@@ -999,7 +1016,9 @@
           "warningMessage": "You are about to enter the campaign \"{name}\". If you are not a player in this campaign, you risk reading spoilers!",
           "rememberWarning": "If you choose “Enter”, we will remember this decision on this device.",
           "cancel": "Cancel",
-          "enter": "Enter"
+          "enter": "Enter",
+          "tools": "Companion tools",
+          "managerDemo": "Manager demo"
         },
         "tableRules": {
           "loading": "Opening the table pact...",
@@ -1016,9 +1035,18 @@
           "alive": "Alive",
           "dead": "Dead",
           "allegiances": {
-            "ally": { "singular": "Ally", "plural": "Allies" },
-            "enemy": { "singular": "Enemy", "plural": "Enemies" },
-            "neutral": { "singular": "Neutral", "plural": "Neutral" }
+            "ally": {
+              "singular": "Ally",
+              "plural": "Allies"
+            },
+            "enemy": {
+              "singular": "Enemy",
+              "plural": "Enemies"
+            },
+            "neutral": {
+              "singular": "Neutral",
+              "plural": "Neutral"
+            }
           },
           "discovery": {
             "title": "Find a known figure",
@@ -1215,7 +1243,9 @@
             "group": "Party group image"
           }
         },
-        "imageGallery": { "openImage": "Open {label} in the image viewer" },
+        "imageGallery": {
+          "openImage": "Open {label} in the image viewer"
+        },
         "lightbox": {
           "viewerLabel": "Image viewer",
           "close": "Close image viewer",
@@ -2006,7 +2036,6 @@
             "settings": "Impostazioni"
           },
           "tour": {
-            "choose": "Scegli un percorso per iniziare il tour",
             "activeAction": "Torna al tour in corso",
             "resumeAction": "Riprendi il tour guidato",
             "restartAction": "Ricomincia il tour guidato",
@@ -2068,10 +2097,22 @@
               "setup": "Imposta una volta il tuo accesso rapido"
             },
             "overview": "Panoramica della campagna",
-            "party": { "title": "La compagnia", "detail": "Eroi, profili e diari" },
-            "offline": { "title": "Kit offline", "detail": "Profili pubblici e recap recenti" },
-            "partyBonds": { "title": "Legami del gruppo", "detail": "Affinità e tensioni" },
-            "npcs": { "title": "Volti conosciuti", "detail": "Alleati, nemici e PNG" },
+            "party": {
+              "title": "La compagnia",
+              "detail": "Eroi, profili e diari"
+            },
+            "offline": {
+              "title": "Kit offline",
+              "detail": "Profili pubblici e recap recenti"
+            },
+            "partyBonds": {
+              "title": "Legami del gruppo",
+              "detail": "Affinità e tensioni"
+            },
+            "npcs": {
+              "title": "Volti conosciuti",
+              "detail": "Alleati, nemici e PNG"
+            },
             "npcBonds": {
               "title": "Relazioni dei PNG",
               "detail": "Connessioni tra i volti conosciuti"
@@ -2084,13 +2125,22 @@
               "title": "Registro delle missioni",
               "detail": "Obiettivi attuali e loro evoluzione"
             },
-            "story": { "title": "La storia fin qui", "detail": "Riprendi il filo dell'avventura" },
+            "story": {
+              "title": "La storia fin qui",
+              "detail": "Riprendi il filo dell'avventura"
+            },
             "tableMoments": {
               "title": "Momenti al tavolo",
               "detail": "Battute e ricordi fuori personaggio"
             },
-            "maps": { "title": "Luoghi esplorati", "detail": "Mappe e destinazioni" },
-            "gallery": { "title": "Galleria", "detail": "Immagini e ricordi" }
+            "maps": {
+              "title": "Luoghi esplorati",
+              "detail": "Mappe e destinazioni"
+            },
+            "gallery": {
+              "title": "Galleria",
+              "detail": "Immagini e ricordi"
+            }
           }
         },
         "guidedTour": {
@@ -2105,18 +2155,6 @@
             "return": "Torna a questa tappa",
             "finish": "Concludi il tour",
             "next": "Prossima tappa"
-          },
-          "playerIntro": {
-            "kicker": "Tour per giocatori",
-            "title": "Ritrova la tua avventura in due minuti",
-            "description": "Segui il percorso più breve dalla campagna al personaggio, poi riprendi storia e luoghi senza perderti nel menu.",
-            "hint": "Puoi sospendere il tour e riprenderlo su questo dispositivo."
-          },
-          "gmIntro": {
-            "kicker": "Tour per Game Master",
-            "title": "Guarda ciò che vedrà il tuo party",
-            "description": "In due minuti visiteremo il percorso dei giocatori, dalla campagna ai ricordi che li riportano al tavolo.",
-            "hint": "Il tour mostra soltanto contenuti pubblici e non modifica alcun file."
           },
           "choose": {
             "kicker": "Tappa 2 · Scegli",
@@ -2147,9 +2185,14 @@
               "kicker": "Tappa 5 · Esplora",
               "title": "Rimetti ogni luogo sulla mappa",
               "description": "Mappe e luoghi scoperti ricollegano nomi, viaggi e ricordi. Ora conosci il percorso più breve nel Companion.",
-              "playerHint": "Concludi il tour e continua a esplorare liberamente.",
-              "gmHint": "Torna al registro quando vuoi aprire la demo del Manager."
+              "hint": "Concludi il tour e continua a esplorare liberamente."
             }
+          },
+          "intro": {
+            "kicker": "Tour del Companion",
+            "title": "Ritrova la tua avventura in due minuti",
+            "description": "Segui il percorso più breve dalla campagna al personaggio, poi riprendi storia e luoghi senza perderti nel menu.",
+            "hint": "Puoi sospendere il tour e riprenderlo su questo dispositivo."
           }
         },
         "offlinePack": {
@@ -2225,10 +2268,22 @@
             "character": "Per personaggio"
           },
           "sections": {
-            "interface": { "title": "Interfaccia", "scope": "Globale" },
-            "audio": { "title": "Audio", "scope": "Globale" },
-            "campaign": { "title": "Campagna", "scope": "Cronaca attuale" },
-            "character": { "title": "Personaggio", "scope": "Personale" }
+            "interface": {
+              "title": "Interfaccia",
+              "scope": "Globale"
+            },
+            "audio": {
+              "title": "Audio",
+              "scope": "Globale"
+            },
+            "campaign": {
+              "title": "Campagna",
+              "scope": "Cronaca attuale"
+            },
+            "character": {
+              "title": "Personaggio",
+              "scope": "Personale"
+            }
           },
           "interface": {
             "title": "Lingua e interfaccia",
@@ -2368,29 +2423,9 @@
           "title": "Il tuo party. La tua storia.",
           "subtitle": "Ritrova il tuo personaggio e riprendi il viaggio.",
           "intro": "Schede, ricordi, legami e luoghi della compagnia raccolti in un unico archivio vivente.",
-          "choosePath": "Il tuo ingresso",
-          "usageQuestion": "Come userai QuestKeeper?",
-          "usageHelp": "QuestKeeper è il compagno del tuo tavolo: non è un VTT né un negozio di regole. Scegli da dove iniziare; potrai cambiare idea in ogni momento.",
-          "atTable": "Al tavolo",
-          "player": "Sono un giocatore",
-          "playerHelp": "Trova la tua campagna, riprendi il personaggio e ricorda cosa è successo.",
-          "findCampaign": "Trova la mia campagna",
-          "behindScreen": "Dietro lo schermo",
-          "gameMaster": "Sono il Game Master",
-          "gameMasterHelp": "Gestisci file locali con moduli guidati: nessun account cloud e niente JSON.",
-          "chooseGmPath": "Scegli il percorso GM",
-          "privacy": "La scelta resta solo in questo browser e non cambia i permessi della campagna.",
-          "gmPath": "Percorso Game Master",
-          "playerPath": "Percorso giocatore",
-          "gmDescription": "Gestisci campagne locali con moduli guidati, anteprima e pubblicazione.",
-          "playerDescription": "Apri una cronaca per ritrovare personaggio, legami e ultima sessione.",
-          "preferenceSaved": "Preferenza salvata soltanto su questo dispositivo.",
-          "openManager": "Apri il Manager",
-          "continueCampaigns": "Continua alle campagne",
           "resumeTour": "Riprendi il tour",
           "restartTour": "Rifai il tour",
           "shortTour": "Tour di 2 minuti",
-          "changePath": "Cambia percorso",
           "overviewLabel": "Panoramica delle campagne",
           "chronicles": "Cronache",
           "inProgress": "In corso",
@@ -2409,7 +2444,9 @@
           "warningMessage": "Stai per accedere alla campagna \"{name}\". Se non sei un giocatore di questa campagna, rischi di leggere spoiler!",
           "rememberWarning": "Se scegli “Entra”, ricorderemo questa decisione su questo dispositivo.",
           "cancel": "Annulla",
-          "enter": "Entra"
+          "enter": "Entra",
+          "tools": "Strumenti del Companion",
+          "managerDemo": "Demo del Manager"
         },
         "tableRules": {
           "loading": "Apro il patto del tavolo...",
@@ -2426,9 +2463,18 @@
           "alive": "Vivo",
           "dead": "Morto",
           "allegiances": {
-            "ally": { "singular": "Alleato", "plural": "Alleati" },
-            "enemy": { "singular": "Nemico", "plural": "Nemici" },
-            "neutral": { "singular": "Neutrale", "plural": "Neutrali" }
+            "ally": {
+              "singular": "Alleato",
+              "plural": "Alleati"
+            },
+            "enemy": {
+              "singular": "Nemico",
+              "plural": "Nemici"
+            },
+            "neutral": {
+              "singular": "Neutrale",
+              "plural": "Neutrali"
+            }
           },
           "discovery": {
             "title": "Trova un volto conosciuto",
@@ -2625,7 +2671,9 @@
             "group": "Immagine di gruppo della compagnia"
           }
         },
-        "imageGallery": { "openImage": "Apri {label} nel visualizzatore immagini" },
+        "imageGallery": {
+          "openImage": "Apri {label} nel visualizzatore immagini"
+        },
         "lightbox": {
           "viewerLabel": "Visualizzatore immagini",
           "close": "Chiudi il visualizzatore immagini",

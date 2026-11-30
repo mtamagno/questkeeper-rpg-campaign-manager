@@ -9,9 +9,6 @@ const component = read('src/app/guild/components/guided-tour/guided-tour.compone
 const template = read('src/app/guild/components/guided-tour/guided-tour.component.html');
 const styles = read('src/app/guild/components/guided-tour/guided-tour.component.scss');
 const selector = read('src/app/guild/pages/campaign-selector/campaign-selector.component.html');
-const selectorComponent = read(
-  'src/app/guild/pages/campaign-selector/campaign-selector.component.ts',
-);
 const commandBar = read('src/app/guild/components/site-command-bar/site-command-bar.component.html');
 const commandBarComponent = read(
   'src/app/guild/components/site-command-bar/site-command-bar.component.ts',
@@ -26,7 +23,6 @@ const checks = [
   ['idle, active, paused and completed states', service.includes("'completed'")],
   ['five stable tour stops', service.includes('GUIDED_TOUR_STEP_COUNT = 5')],
   ['remembered campaign association', service.includes('attachCampaign(campaignId: string)')],
-  ['explicit progress reset', service.includes('reset(): void')],
   ['route-aware recovery', component.includes('isAtExpectedStop')],
   [
     'spoiler-consent explanation',
@@ -34,14 +30,11 @@ const checks = [
       component.includes("prefix = 'guidedTour.choose'"),
   ],
   [
-    'audience-personalized opening',
-    component.includes("audience === 'gm' ? 'guidedTour.gmIntro' : 'guidedTour.playerIntro'"),
-  ],
-  [
-    'English and Italian catalog copy',
-    englishTour.playerIntro.title.length > 0 &&
-      italianTour.playerIntro.title.length > 0 &&
-      englishTour.playerIntro.title !== italianTour.playerIntro.title,
+    'campaign-first opening with localized copy',
+    component.includes("prefix = 'guidedTour.intro'") &&
+      englishTour.intro.title.length > 0 &&
+      italianTour.intro.title.length > 0 &&
+      englishTour.intro.title !== italianTour.intro.title,
   ],
   ['semantic progress indicator', template.includes('role="progressbar"')],
   ['focusable tour region', template.includes('#tourPanel') && template.includes('tabindex="-1"')],
@@ -54,8 +47,7 @@ const checks = [
   ['reduced-motion treatment', styles.includes('prefers-reduced-motion: reduce')],
   ['small-screen layout', styles.includes('@include respond-below(sm)')],
   ['first-visit launch action', selector.includes('data-tour-launch="first-visit"')],
-  ['role change resets tour context', selectorComponent.includes('this.guidedTour.reset()')],
-  ['first-visit focus destination', selector.includes('id="first-visit-paths"')],
+  ['campaign-list focus destination', selector.includes('id="campaigns"')],
   ['persistent command-bar launch action', /\(click\)="openTour\(\)(?:;[^\"]*)?"/.test(commandBar)],
   [
     'command bar defers tour until a path is chosen',
@@ -72,5 +64,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  'Guided demo tour verified: remembered progress, role-aware copy, safe route recovery, bilingual controls and responsive accessibility.',
+  'Guided demo tour verified: remembered progress, campaign-first copy, safe route recovery, bilingual controls and responsive accessibility.',
 );

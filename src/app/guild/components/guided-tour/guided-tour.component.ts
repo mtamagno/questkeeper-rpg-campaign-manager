@@ -14,7 +14,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
-import { AudiencePreferenceService } from '@guild/services/audiencePreference.service';
 import { CampaignService } from '@guild/services/campaign.service';
 import { GUIDED_TOUR_STEP_COUNT, GuidedTourService } from '@guild/services/guidedTour.service';
 import { UiTextService } from '@guild/services/uiText.service';
@@ -43,7 +42,6 @@ export class GuidedTourComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly campaigns = inject(CampaignService);
-  private readonly audiencePreference = inject(AudiencePreferenceService);
   readonly uiText = inject(UiTextService);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('tourPanel');
 
@@ -74,12 +72,11 @@ export class GuidedTourComponent {
   });
 
   readonly copy = computed((): TourCopy => {
-    const audience = this.audiencePreference.audience();
     const { campaignId, step } = this.tour.state();
     let prefix: string;
 
     if (step === 0) {
-      prefix = audience === 'gm' ? 'guidedTour.gmIntro' : 'guidedTour.playerIntro';
+      prefix = 'guidedTour.intro';
     } else if (step === 1 && campaignId === undefined) {
       prefix = 'guidedTour.choose';
     } else {
@@ -89,10 +86,7 @@ export class GuidedTourComponent {
       kicker: this.uiText.text(`${prefix}.kicker`),
       title: this.uiText.text(`${prefix}.title`),
       description: this.uiText.text(`${prefix}.description`),
-      hint:
-        prefix === 'guidedTour.stops.maps'
-          ? this.uiText.text(`${prefix}.${audience === 'gm' ? 'gmHint' : 'playerHint'}`)
-          : this.uiText.text(`${prefix}.hint`),
+      hint: this.uiText.text(`${prefix}.hint`),
     };
   });
 
