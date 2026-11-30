@@ -63,26 +63,47 @@ export function projectQuest(quest: Quest): QuestProjection | undefined {
 
 export const ACTIVE_QUEST_STATES: ReadonlySet<QuestState> = new Set(['rumour', 'active', 'paused']);
 
-const PARTY_QUEST_PRIORITY: Record<QuestImportance, number> = {
+const QUEST_PRIORITY: Record<QuestImportance, number> = {
   critical: 0,
   major: 1,
   standard: 2,
   minor: 3,
 };
 
-/** A compact snapshot of ongoing quests that can be shared with the whole table. */
-export function catchUpPartyQuests(quests: ReadonlyArray<Quest>): ReadonlyArray<QuestProjection> {
+function activeQuestPreview(quests: ReadonlyArray<Quest>): ReadonlyArray<QuestProjection> {
   return quests
-    .filter((quest) => quest.scope === 'party' && quest.audience === 'party')
     .flatMap((quest) => {
       const projection = projectQuest(quest);
       return projection?.current.state === 'active' ? [projection] : [];
     })
     .sort(
       (left, right) =>
-        PARTY_QUEST_PRIORITY[left.quest.importance] -
-          PARTY_QUEST_PRIORITY[right.quest.importance] ||
-        right.current.recordedAt.localeCompare(left.current.recordedAt),
+        QUEST_PRIORITY[left.quest.importance] - QUEST_PRIORITY[right.quest.importance] ||
+        right.current.recordedAt.localeCompare(left.current.recordedAt) ||
+        left.quest.id.localeCompare(right.quest.id),
     )
     .slice(0, 3);
+}
+
+/** Ongoing quests that can be shared with the whole table. */
+export function catchUpPartyQuests(quests: ReadonlyArray<Quest>): ReadonlyArray<QuestProjection> {
+  return activeQuestPreview(
+    quests.filter((quest) => quest.scope === 'party' && quest.audience === 'party'),
+  );
+}
+
+/** Selecting a character on this device is a preference, not an access grant. */
+export function gameNightCharacterQuests(
+  quests: ReadonlyArray<Quest>,
+  characterId: string | undefined,
+): ReadonlyArray<QuestProjection> {
+  if (characterId === undefined) return [];
+  return activeQuestPreview(
+    quests.filter(
+      (quest) =>
+        quest.scope === 'character' &&
+        quest.audience === 'party' &&
+        quest.ownerCharacterIds.includes(characterId),
+    ),
+  );
 }

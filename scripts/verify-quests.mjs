@@ -3,7 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { validateQuestCollection } from '../tools/campaign-manager/quest-contract.mjs';
-import { catchUpPartyQuests } from '../src/app/guild/models/quest.model.ts';
+import { catchUpPartyQuests, gameNightCharacterQuests } from '../src/app/guild/models/quest.model.ts';
 
 const recapCase = (id, { scope = 'party', audience = 'party', importance = 'standard', state = 'active', recordedAt = '2026-11-26' } = {}) => ({
   id, scope, audience, importance, updates: [{ id: 'latest', state, recordedAt }],
@@ -25,6 +25,21 @@ assert.deepEqual(catchUpPartyQuests([]), []);
 assert.deepEqual(catchUpPartyQuests(tableQuests).map(({ quest }) => quest.id), [
   'critical', 'major', 'refresh',
 ]);
+
+const characterQuest = (id, owner, audience = 'party', state = 'active') => ({
+  ...recapCase(id, { scope: 'character', audience, state }),
+  ownerCharacterIds: [owner],
+});
+const characterQuests = [
+  characterQuest('first', 'bard'),
+  characterQuest('another-owner', 'cleric'),
+  characterQuest('personal-secret', 'bard', 'owners'),
+  characterQuest('gm-secret', 'bard', 'gm'),
+  characterQuest('finished', 'bard', 'party', 'completed'),
+];
+assert.deepEqual(gameNightCharacterQuests(characterQuests, undefined), []);
+assert.deepEqual(gameNightCharacterQuests(characterQuests, 'bard').map(({ quest }) => quest.id), ['first']);
+assert.deepEqual(gameNightCharacterQuests(characterQuests, 'missing'), []);
 
 async function json(path, fallback) {
   try { return JSON.parse(await readFile(path, 'utf8')); }

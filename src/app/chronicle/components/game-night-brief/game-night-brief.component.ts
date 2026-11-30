@@ -1,7 +1,9 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { SfxHoverDirective } from '@guild/directives/sfxHover.directive';
+import { catchUpPartyQuests, gameNightCharacterQuests } from '@guild/models/quest.model';
 import { type Session } from '@guild/models/session.model';
 import { CampaignService } from '@guild/services/campaign.service';
 import { DataService } from '@guild/services/data.service';
@@ -25,7 +27,7 @@ interface GameNightBrief {
 @Component({
   selector: 'app-game-night-brief',
   standalone: true,
-  imports: [RouterLink, SfxHoverDirective],
+  imports: [NgTemplateOutlet, RouterLink, SfxHoverDirective],
   templateUrl: './game-night-brief.component.html',
   styleUrl: './game-night-brief.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,6 +41,10 @@ export class GameNightBriefComponent {
   readonly campaignId = this.campaignService.activeCampaignId;
   readonly party = this.dataService.characters;
   readonly selectedCharacterId = this.myCharacter.characterId;
+  readonly partyQuests = computed(() => catchUpPartyQuests(this.dataService.quests()));
+  readonly personalQuests = computed(() =>
+    gameNightCharacterQuests(this.dataService.quests(), this.selectedCharacterId()),
+  );
 
   private readonly latestSession: Signal<Session | undefined> = computed(() => {
     const sessions = this.dataService.sortedSessions();

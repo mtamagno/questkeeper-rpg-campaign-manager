@@ -147,6 +147,39 @@
     }
   }
 
+  &__objectives {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: $spacing-sm;
+
+    section {
+      min-width: 0;
+      padding: $spacing-md;
+      border: $border-width-thin solid var(--qk-color-border);
+      border-radius: $border-radius-md;
+      background: var(--qk-color-surface-raised);
+      overflow-wrap: anywhere;
+    }
+
+    h3 {
+      margin: 0;
+      color: var(--qk-color-accent-text);
+    }
+
+    ul {
+      padding-inline-start: $spacing-lg;
+    }
+
+    li + li {
+      margin-top: $spacing-sm;
+    }
+
+    p {
+      margin: 0;
+      color: var(--qk-color-text-secondary);
+    }
+  }
+
   &__number {
     display: inline-grid;
     width: 2rem;

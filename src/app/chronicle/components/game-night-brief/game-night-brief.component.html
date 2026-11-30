@@ -1,5 +1,5 @@
 @if (campaignId(); as cId) {
-  @if (brief(); as item) {
+  @if (brief() || partyQuests().length > 0 || personalQuests().length > 0) {
     <section class="game-night-brief" aria-labelledby="game-night-brief-title">
       <header class="game-night-brief__heading">
         <span>{{ uiText.text('chronicle.brief.eyebrow') }}</span>
@@ -11,69 +11,71 @@
         </p>
       </header>
 
-      <ol class="game-night-brief__steps">
-        <li>
-          <a [routerLink]="['/', cId, 'campaign', 'story', item.latestSessionId]" appSfxHover>
-            <span class="game-night-brief__number" aria-hidden="true">1</span>
-            <span class="game-night-brief__label">{{
-              uiText.text('chronicle.brief.changed')
-            }}</span>
-            <strong>{{ item.latestSessionTitle }}</strong>
-            @if (item.latestSessionDate) {
-              <time [attr.datetime]="item.latestSessionDate">{{ item.latestSessionDate }}</time>
-            }
-            <small>{{ item.latestEvent }}</small>
-            <span class="game-night-brief__link">{{
-              uiText.text('chronicle.brief.openChapter')
-            }}</span>
-          </a>
-        </li>
-        <li>
-          <a [routerLink]="['/', cId, 'maps']" appSfxHover>
-            <span class="game-night-brief__number" aria-hidden="true">2</span>
-            <span class="game-night-brief__label">{{
-              uiText.text('chronicle.brief.location')
-            }}</span>
-            <strong>{{ item.currentLocation }}</strong>
-            <small>{{ uiText.text('chronicle.brief.locationHelp') }}</small>
-            <span class="game-night-brief__link">{{
-              uiText.text('chronicle.brief.openPlaces')
-            }}</span>
-          </a>
-        </li>
-        @if (item.characterId && item.characterName && item.characterThread) {
+      @if (brief(); as item) {
+        <ol class="game-night-brief__steps">
           <li>
-            <a [routerLink]="['/', cId, 'party', item.characterId]" appSfxHover>
-              <span class="game-night-brief__number" aria-hidden="true">3</span>
+            <a [routerLink]="['/', cId, 'campaign', 'story', item.latestSessionId]" appSfxHover>
+              <span class="game-night-brief__number" aria-hidden="true">1</span>
               <span class="game-night-brief__label">{{
-                uiText.text('chronicle.brief.personalThread')
+                uiText.text('chronicle.brief.changed')
               }}</span>
-              <strong>{{ item.characterName }}</strong>
-              <small>{{ item.characterThread }}</small>
+              <strong>{{ item.latestSessionTitle }}</strong>
+              @if (item.latestSessionDate) {
+                <time [attr.datetime]="item.latestSessionDate">{{ item.latestSessionDate }}</time>
+              }
+              <small>{{ item.latestEvent }}</small>
               <span class="game-night-brief__link">{{
-                uiText.text('chronicle.brief.openCharacter')
+                uiText.text('chronicle.brief.openChapter')
               }}</span>
             </a>
           </li>
-        }
-        <li>
-          <a
-            [routerLink]="['/', cId, 'campaign', 'story-so-far']"
-            [queryParams]="{ view: 'catch-up' }"
-            appSfxHover
-          >
-            <span class="game-night-brief__number" aria-hidden="true">4</span>
-            <span class="game-night-brief__label">{{
-              uiText.text('chronicle.brief.mattersNow')
-            }}</span>
-            <strong>{{ uiText.text('chronicle.brief.storySoFar') }}</strong>
-            <small>{{ item.storySoFar }}</small>
-            <span class="game-night-brief__link">{{
-              uiText.text('chronicle.brief.readRecap')
-            }}</span>
-          </a>
-        </li>
-      </ol>
+          <li>
+            <a [routerLink]="['/', cId, 'maps']" appSfxHover>
+              <span class="game-night-brief__number" aria-hidden="true">2</span>
+              <span class="game-night-brief__label">{{
+                uiText.text('chronicle.brief.location')
+              }}</span>
+              <strong>{{ item.currentLocation }}</strong>
+              <small>{{ uiText.text('chronicle.brief.locationHelp') }}</small>
+              <span class="game-night-brief__link">{{
+                uiText.text('chronicle.brief.openPlaces')
+              }}</span>
+            </a>
+          </li>
+          @if (item.characterId && item.characterName && item.characterThread) {
+            <li>
+              <a [routerLink]="['/', cId, 'party', item.characterId]" appSfxHover>
+                <span class="game-night-brief__number" aria-hidden="true">3</span>
+                <span class="game-night-brief__label">{{
+                  uiText.text('chronicle.brief.personalThread')
+                }}</span>
+                <strong>{{ item.characterName }}</strong>
+                <small>{{ item.characterThread }}</small>
+                <span class="game-night-brief__link">{{
+                  uiText.text('chronicle.brief.openCharacter')
+                }}</span>
+              </a>
+            </li>
+          }
+          <li>
+            <a
+              [routerLink]="['/', cId, 'campaign', 'story-so-far']"
+              [queryParams]="{ view: 'catch-up' }"
+              appSfxHover
+            >
+              <span class="game-night-brief__number" aria-hidden="true">4</span>
+              <span class="game-night-brief__label">{{
+                uiText.text('chronicle.brief.mattersNow')
+              }}</span>
+              <strong>{{ uiText.text('chronicle.brief.storySoFar') }}</strong>
+              <small>{{ item.storySoFar }}</small>
+              <span class="game-night-brief__link">{{
+                uiText.text('chronicle.brief.readRecap')
+              }}</span>
+            </a>
+          </li>
+        </ol>
+      }
       @if (party().length > 0) {
         <nav
           class="game-night-brief__party"
@@ -101,6 +103,49 @@
           </ul>
         </nav>
       }
+      @if (partyQuests().length > 0 || personalQuests().length > 0) {
+        <div class="game-night-brief__objectives">
+          @if (partyQuests().length > 0) {
+            <section aria-labelledby="brief-party-quests">
+              <h3 id="brief-party-quests">{{ uiText.text('questLog.active') }}</h3>
+              <ng-container
+                [ngTemplateOutlet]="objectives"
+                [ngTemplateOutletContext]="{ $implicit: partyQuests() }"
+              />
+              <a [routerLink]="['/', cId, 'campaign', 'quests']">{{
+                uiText.text('questLog.title')
+              }}</a>
+            </section>
+          }
+          @if (selectedCharacterId(); as selectedId) {
+            @if (personalQuests().length > 0) {
+              <section aria-labelledby="brief-personal-quests">
+                <h3 id="brief-personal-quests">{{ uiText.text('questLog.personalTitle') }}</h3>
+                <ng-container
+                  [ngTemplateOutlet]="objectives"
+                  [ngTemplateOutletContext]="{ $implicit: personalQuests() }"
+                />
+                <a [routerLink]="['/', cId, 'party', selectedId]" fragment="personal-quests">{{
+                  uiText.text('questLog.personalTitle')
+                }}</a>
+              </section>
+            }
+          }
+        </div>
+      }
     </section>
   }
 }
+
+<ng-template #objectives let-entries>
+  <ul>
+    @for (entry of entries; track entry.quest.id) {
+      <li>
+        <strong>{{ uiText.localized(entry.quest.title) }}</strong>
+        @if (uiText.localized(entry.current.nextObjective); as objective) {
+          <p>{{ objective }}</p>
+        }
+      </li>
+    }
+  </ul>
+</ng-template>
