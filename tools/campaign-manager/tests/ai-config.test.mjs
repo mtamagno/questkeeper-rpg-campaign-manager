@@ -326,6 +326,90 @@ test('xAI-compatible and native Gemini adapters produce reviewable drafts withou
   assert.equal(calls.length, 2, 'each task uses exactly the selected provider');
 });
 
+test('local and remote quest proposals use the same evidence and public context checks', async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+  });
+  const evidence = 'We promised to heal the orchard.';
+  const quest = {
+    id: 'orchard',
+    scope: 'party',
+    audience: 'party',
+    title: { en: 'The orchard' },
+    updates: [{ id: 'first', recordedAt: '2026-11-30', state: 'active' }],
+  };
+  const proposal = {
+    operation: 'append-update',
+    questId: 'orchard',
+    title: '',
+    state: 'active',
+    progress: 'The party accepted the task.',
+    nextObjective: 'Visit the orchard.',
+    references: [{ kind: 'location', id: 'orchard-grove' }],
+    evidence,
+    reviewNotes: '',
+  };
+  const response = {
+    ...validDraft,
+    questProposals: [
+      proposal,
+      proposal,
+      { ...proposal, evidence: 'Discovered a dragon in the orchard.' },
+      { ...proposal, questId: 'private-test' },
+      { ...proposal, references: [{ kind: 'npc', id: 'unknown-npc' }] },
+      { ...proposal, state: 'completed' },
+    ],
+  };
+  globalThis.fetch = async (url, options) => {
+    const body = JSON.parse(options.body);
+    assert.ok(JSON.stringify(body).includes('questProposals'));
+    assert.ok(JSON.stringify(body).includes('orchard'));
+    assert.ok(!JSON.stringify(body).includes('private-test'));
+    assert.ok(!JSON.stringify(body).includes('SECRET PROGRESS'));
+    return new Response(
+      JSON.stringify(
+        String(url).includes('/api/chat')
+          ? { message: { content: JSON.stringify(response) } }
+          : { output_text: JSON.stringify(response) },
+      ),
+    );
+  };
+  const request = {
+    config: normalizeAiConfig({ providers: { xai: { apiKey: 'test-key' } } }),
+    campaign: {
+      ...minimalCampaign,
+      maps: [{ id: 'orchard-grove', name: { en: 'Orchard Grove' } }],
+      quests: [
+        quest,
+        {
+          ...quest,
+          scope: 'character',
+          audience: 'owners',
+          id: 'private-test',
+          title: { en: 'SECRET PROGRESS' },
+        },
+      ],
+    },
+    notes: 'Upon arrival, ' + evidence + ' The group then purchased supplies.',
+    language: 'en',
+  };
+  const local = await processNotesWithText({
+    ...request,
+    selection: { provider: 'ollama', model: 'qwen3:4b' },
+  });
+  const remote = await processNotesWithText({
+    ...request,
+    selection: { provider: 'xai', model: 'grok-4-1-fast' },
+  });
+  assert.equal(local.draft.questProposals.length, 1);
+  assert.deepEqual(remote.draft.questProposals, local.draft.questProposals);
+  assert.deepEqual(local.draft.questProposals[0].title, quest.title);
+  assert.equal(local.draft.questProposals[0].evidence, evidence);
+  assert.match(local.draft.questProposals[0].sourceId, /^[a-f0-9]{64}$/);
+  assert.equal(quest.updates.length, 1);
+});
+
 test('Gemini image output is accepted only through an image-capable model', async (t) => {
   const originalFetch = globalThis.fetch;
   t.after(() => {

@@ -797,6 +797,13 @@
     'Image renderer': 'Generatore di immagini',
     'Process notes': 'Elabora appunti',
     'Process notes with images': 'Elabora appunti con immagini',
+    'Quest proposals': 'Proposte per le missioni',
+    'New quest': 'Nuova missione',
+    'Quest update': 'Aggiornamento della missione',
+    'Quest reference': 'Riferimento della missione',
+    'Quest outcome': 'Esito della missione',
+    'Review the evidence, then enter approved changes in the Quest Log.':
+      'Controlla le evidenze e inserisci nel registro delle missioni le modifiche approvate.',
     'Draft ready for the Game Master': 'Bozza pronta per il Dungeon Master',
     'Place the illustrations in the chronicle': 'Posiziona le illustrazioni nella cronaca',
     'Insert position': 'Posizione di inserimento',

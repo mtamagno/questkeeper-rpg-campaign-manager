@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
 import {
   assertEngineCapability,
@@ -6,6 +6,34 @@ import {
   providerModel,
   REMOTE_PROVIDER_REGISTRY,
 } from './ai-providers.mjs';
+
+import { currentQuestUpdate, QUEST_STATES } from './quest-contract.mjs';
+
+const QUEST_PROPOSAL_OPERATIONS = ['create', 'append-update', 'link', 'close'];
+const QUEST_PROPOSAL_MAX = 8;
+const QUEST_TERMINAL_STATES = new Set(['completed', 'failed', 'abandoned']);
+const QUEST_PROPOSAL_FIELDS = {
+  operation: { type: 'string', enum: QUEST_PROPOSAL_OPERATIONS },
+  questId: { type: 'string' },
+  title: { type: 'string' },
+  state: { type: 'string', enum: QUEST_STATES },
+  progress: { type: 'string' },
+  nextObjective: { type: 'string' },
+  references: {
+    type: 'array',
+    items: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        kind: { type: 'string', enum: ['session', 'character', 'npc', 'location'] },
+        id: { type: 'string' },
+      },
+      required: ['kind', 'id'],
+    },
+  },
+  evidence: { type: 'string' },
+  reviewNotes: { type: 'string' },
+};
 
 export const SESSION_DRAFT_SCHEMA = Object.freeze({
   type: 'object',
@@ -32,6 +60,16 @@ export const SESSION_DRAFT_SCHEMA = Object.freeze({
       },
       maxItems: 3,
     },
+    questProposals: {
+      type: 'array',
+      maxItems: QUEST_PROPOSAL_MAX,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        properties: QUEST_PROPOSAL_FIELDS,
+        required: Object.keys(QUEST_PROPOSAL_FIELDS),
+      },
+    },
     suggestions: {
       type: 'array',
       items: {
@@ -56,6 +94,7 @@ export const SESSION_DRAFT_SCHEMA = Object.freeze({
     'keyEvents',
     'imagePrompts',
     'suggestions',
+    'questProposals',
   ],
 });
 
@@ -381,6 +420,97 @@ function parseDraft(value) {
   return parsed;
 }
 
+function partyQuestContext(campaign) {
+  return (campaign.quests ?? [])
+    .filter((quest) => quest.scope === 'party' && quest.audience === 'party')
+    .flatMap((quest) => {
+      const current = currentQuestUpdate(quest);
+      if (!current || QUEST_TERMINAL_STATES.has(current.state)) return [];
+      return [
+        {
+          id: quest.id,
+          title: quest.title,
+          state: current.state,
+          nextObjective: current.nextObjective,
+        },
+      ];
+    });
+}
+
+function normalizedEvidence(value) {
+  return typeof value === 'string' ? value.replace(/\s+/gu, ' ').trim() : '';
+}
+
+function reviewQuestProposals(rawProposals, campaign, notes) {
+  const visibleQuests = new Map(partyQuestContext(campaign).map((quest) => [quest.id, quest]));
+  const knownIds = {
+    session: new Set(
+      campaign.sessions
+        .slice(-3)
+        .map(({ id }) => id)
+        .filter(Boolean),
+    ),
+    character: new Set(campaign.characters.map(({ id }) => id)),
+    npc: new Set(campaign.npcs.map(({ id }) => id)),
+    location: new Set(campaign.maps.map(({ id }) => id)),
+  };
+  const cleanNotes = normalizedEvidence(notes);
+  const sourceId = createHash('sha256').update(cleanNotes).digest('hex');
+  const reviewed = new Map();
+
+  for (const candidate of (Array.isArray(rawProposals) ? rawProposals : []).slice(
+    0,
+    QUEST_PROPOSAL_MAX,
+  )) {
+    const { operation, questId, state, references } = candidate ?? {};
+    const title = normalizedEvidence(candidate?.title).slice(0, 180);
+    const progress = normalizedEvidence(candidate?.progress).slice(0, 1000);
+    const evidence = normalizedEvidence(candidate?.evidence);
+    const existing = visibleQuests.get(questId);
+
+    if (!QUEST_PROPOSAL_OPERATIONS.includes(operation) || !QUEST_STATES.includes(state)) continue;
+    if (evidence.length < 12 || evidence.length > 420 || !cleanNotes.includes(evidence)) continue;
+    if (
+      !Array.isArray(references) ||
+      references.length > 12 ||
+      !references.every(
+        (reference) =>
+          typeof reference?.id === 'string' &&
+          Object.hasOwn(knownIds, reference.kind) &&
+          knownIds[reference.kind].has(reference.id),
+      )
+    )
+      continue;
+
+    if (operation === 'create') {
+      if (questId !== '' || !title || !['active', 'rumour'].includes(state)) continue;
+    } else if (!existing) continue;
+
+    if (
+      operation === 'close' ? !QUEST_TERMINAL_STATES.has(state) : QUEST_TERMINAL_STATES.has(state)
+    )
+      continue;
+    if (operation === 'link' && (!references.length || state !== existing.state)) continue;
+    if (operation !== 'link' && !progress) continue;
+
+    const key = JSON.stringify([operation, questId || title.toLowerCase(), evidence]);
+    if (reviewed.has(key)) continue;
+    reviewed.set(key, {
+      operation,
+      questId,
+      title: existing?.title ?? title,
+      state,
+      progress,
+      nextObjective: normalizedEvidence(candidate.nextObjective).slice(0, 500),
+      references: references.map(({ kind, id }) => ({ kind, id })),
+      evidence,
+      sourceId,
+      reviewNotes: normalizedEvidence(candidate.reviewNotes).slice(0, 500),
+    });
+  }
+  return [...reviewed.values()];
+}
+
 export function buildNotesPrompt({ campaign, notes, language, includeImages }) {
   const context = {
     campaign: campaign.campaign,
@@ -395,7 +525,9 @@ export function buildNotesPrompt({ campaign, notes, language, includeImages }) {
       name: item.name,
       description: item.description,
     })),
+    partyQuests: partyQuestContext(campaign),
     recentSessions: campaign.sessions.slice(-3).map((item) => ({
+      id: item.id,
       title: item.title,
       summary: item.summary,
       storySoFar: item.storySoFar,
@@ -423,6 +555,10 @@ export function buildNotesPrompt({ campaign, notes, language, includeImages }) {
     'Feelings may coexist or conflict. Do not make them reciprocal unless the notes support both points of view, and never infer an unspoken feeling merely to complete both sides.',
     'Relationship suggestions may connect two player characters, a player character and an NPC, or two NPCs.',
     'For every suggested NPC-to-NPC relationship, state whether the party observed it, was told about it, or inferred it, and give the concrete basis. Describe only the party-facing interpretation, never private GM truth.',
+    'Propose quest changes only for the whole party. Never infer personal or secret goals and never use protected quests.',
+    'For a new quest, use create, an empty questId and an explicitly evidenced title in the requested language. Use the existing quest ID for append-update, link or close. Use only supplied reference IDs. For link keep the current state.',
+    'Quote one short verbatim excerpt from the raw notes in evidence. Never infer completion, failure, ownership or rewards. If the evidence is ambiguous, leave it in an archive review suggestion instead of proposing a quest change.',
+    'Quest proposals are for review only. Never change previously saved quest history. Leave questProposals empty when the notes do not support any change.',
     'Return an empty imagePrompts array. Illustration planning is a separate, independently selectable review step.',
     `Campaign context:\n${JSON.stringify(context)}`,
     `Raw notes:\n${notes}`,
@@ -757,7 +893,9 @@ export async function processNotesWithText({ config, campaign, notes, language, 
     role: 'You are a careful tabletop campaign chronicler.',
     taskRole: 'prose',
   });
-  return { draft: parseDraft(result.value), engine: result.engine };
+  const draft = parseDraft(result.value);
+  draft.questProposals = reviewQuestProposals(draft.questProposals, campaign, cleanNotes);
+  return { draft, engine: result.engine };
 }
 
 export async function translateCampaignDraft({

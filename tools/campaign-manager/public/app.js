@@ -4279,12 +4279,38 @@ function imagePlacementOptions(language, selected) {
     .join('');
 }
 
+function renderQuestProposalReview(proposals) {
+  if (!proposals?.length) return '';
+  const labels = {
+    create: 'New quest',
+    'append-update': 'Quest update',
+    link: 'Quest reference',
+    close: 'Quest outcome',
+  };
+  return `<details open class="ai-quest-review">
+    <summary>Quest proposals</summary>
+    <p>Review the evidence, then enter approved changes in the Quest Log.</p>
+    <ul>${proposals
+      .map(
+        (proposal) => `<li>
+      <strong>${escapeHtml(labels[proposal.operation])} ? ${escapeHtml(typeof proposal.title === 'string' ? proposal.title : localized(proposal.title))}</strong>
+      <p><span class="tag">${escapeHtml(proposal.state)}</span> ${escapeHtml(proposal.progress)}</p>
+      ${proposal.references.length ? `<p><strong>References</strong> ${escapeHtml(proposal.references.map(({ kind, id }) => kind + ': ' + id).join(' ? '))}</p>` : ''}
+      ${proposal.nextObjective ? `<p><strong>Next objective</strong> ${escapeHtml(proposal.nextObjective)}</p>` : ''}
+      <blockquote>${escapeHtml(proposal.evidence)}</blockquote>
+      ${proposal.reviewNotes ? `<small>${escapeHtml(proposal.reviewNotes)}</small>` : ''}
+    </li>`,
+      )
+      .join('')}</ul>
+  </details>`;
+}
+
 function renderAiReview(draft, language) {
   const review = fields.querySelector('[data-ai-review]');
   if (!review) return;
   review.hidden = false;
   const images = state.editor.aiImages ?? [];
-  review.innerHTML = `<strong>Draft ready for the Game Master</strong><p>${escapeHtml(draft.summary)}</p>${images.length ? `<div class="ai-image-review"><div class="ai-image-review__intro"><strong>Place the illustrations in the chronicle</strong><small>Each image is attached immediately after the scene you select. Captions and accessibility text remain editable.</small></div>${images.map((image, index) => `<article class="ai-image-card"><img src="${escapeHtml(campaignAsset(image.path))}" alt="" /><div><label class="field"><span>Insert position</span><select data-ai-image-field="afterSection" data-ai-image-index="${index}">${imagePlacementOptions(language, image.afterSection)}</select></label><label class="field"><span>Caption</span><input value="${escapeHtml(image.caption)}" data-ai-image-field="caption" data-ai-image-index="${index}" /></label><label class="field"><span>Accessibility text</span><textarea data-ai-image-field="alt" data-ai-image-index="${index}">${escapeHtml(image.alt)}</textarea></label></div></article>`).join('')}</div>` : ''}${draft.suggestions.length ? `<details><summary>${draft.suggestions.length} optional archive suggestion${draft.suggestions.length === 1 ? '' : 's'}</summary><ul>${draft.suggestions.map((item) => `<li><strong>${escapeHtml(item.kind)} · ${escapeHtml(item.subject)}</strong><br />${escapeHtml(item.proposal)}<small>Evidence: ${escapeHtml(item.evidence)}</small></li>`).join('')}</ul></details>` : ''}<small>Review the fields below. Suggestions are never applied automatically.</small>`;
+  review.innerHTML = `<strong>Draft ready for the Game Master</strong><p>${escapeHtml(draft.summary)}</p>${images.length ? `<div class="ai-image-review"><div class="ai-image-review__intro"><strong>Place the illustrations in the chronicle</strong><small>Each image is attached immediately after the scene you select. Captions and accessibility text remain editable.</small></div>${images.map((image, index) => `<article class="ai-image-card"><img src="${escapeHtml(campaignAsset(image.path))}" alt="" /><div><label class="field"><span>Insert position</span><select data-ai-image-field="afterSection" data-ai-image-index="${index}">${imagePlacementOptions(language, image.afterSection)}</select></label><label class="field"><span>Caption</span><input value="${escapeHtml(image.caption)}" data-ai-image-field="caption" data-ai-image-index="${index}" /></label><label class="field"><span>Accessibility text</span><textarea data-ai-image-field="alt" data-ai-image-index="${index}">${escapeHtml(image.alt)}</textarea></label></div></article>`).join('')}</div>` : ''}${draft.suggestions.length ? `<details><summary>${draft.suggestions.length} optional archive suggestion${draft.suggestions.length === 1 ? '' : 's'}</summary><ul>${draft.suggestions.map((item) => `<li><strong>${escapeHtml(item.kind)} · ${escapeHtml(item.subject)}</strong><br />${escapeHtml(item.proposal)}<small>Evidence: ${escapeHtml(item.evidence)}</small></li>`).join('')}</ul></details>` : ''}${renderQuestProposalReview(draft.questProposals)}<small>Review the fields below. Suggestions are never applied automatically.</small>`;
 }
 
 function setFormValue(name, value) {
