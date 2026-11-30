@@ -1084,6 +1084,15 @@
             "emptyHelp": "The campaign thread will be gathered here, one session at a time.",
             "sessionBySession": "Session by Session"
           },
+          "catchUp": {
+            "title": "Five-minute catch-up",
+            "subtitle": "Review the latest session, the group’s location and its active quests.",
+            "views": "Recap views",
+            "fullChronicle": "Full recap",
+            "latest": "Latest session",
+            "location": "Last recorded location",
+            "quests": "Active party quests"
+          },
           "chapter": {
             "loading": "The chronicler prepares the manuscript...",
             "heading": "Chapter {number}",
@@ -2485,6 +2494,15 @@
             "emptyTitle": "La storia deve ancora cominciare",
             "emptyHelp": "Qui verrà raccolto il filo della campagna, sessione dopo sessione.",
             "sessionBySession": "Sessione per sessione"
+          },
+          "catchUp": {
+            "title": "Recupero in cinque minuti",
+            "subtitle": "Ripassa l’ultima sessione, dove si è fermato il gruppo e le missioni attive.",
+            "views": "Viste del riepilogo",
+            "fullChronicle": "Riepilogo completo",
+            "latest": "Ultima sessione",
+            "location": "Ultimo luogo registrato",
+            "quests": "Missioni attive del gruppo"
           },
           "chapter": {
             "loading": "Il cronista prepara il manoscritto...",

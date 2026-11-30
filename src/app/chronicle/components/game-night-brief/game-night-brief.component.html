@@ -54,7 +54,11 @@
           </li>
         }
         <li>
-          <a [routerLink]="['/', cId, 'campaign', 'story-so-far']" appSfxHover>
+          <a
+            [routerLink]="['/', cId, 'campaign', 'story-so-far']"
+            [queryParams]="{ view: 'catch-up' }"
+            appSfxHover
+          >
             <span class="game-night-brief__number" aria-hidden="true">4</span>
             <span class="game-night-brief__label">{{
               uiText.text('chronicle.brief.mattersNow')

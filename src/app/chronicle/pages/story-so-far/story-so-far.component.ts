@@ -6,8 +6,11 @@
  */
 
 import { Component, ChangeDetectionStrategy, inject, computed, type Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { DataService } from '@guild/services/data.service';
+import { CampaignService } from '@guild/services/campaign.service';
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
 import { UiTextService } from '@guild/services/uiText.service';
 import { LanguageToggleComponent } from '@guild/components/language-toggle/language-toggle.component';
@@ -17,6 +20,7 @@ import { AccordionComponent } from '@guild/components/accordion/accordion.compon
 import { type BilingualText } from '@guild/models/language.model';
 import { type Session } from '@guild/models/session.model';
 import { type Campaign } from '@guild/models/campaign.model';
+import { catchUpPartyQuests } from '@guild/models/quest.model';
 import { resolveNarrativeMood, type NarrativeMood } from '@guild/models/narrativeMood.model';
 
 /** A session entry that has a populated `storySoFar` snippet. */
@@ -58,7 +62,13 @@ function selectRecapEntries(
 @Component({
   selector: 'app-story-so-far',
   standalone: true,
-  imports: [LanguageToggleComponent, BilingualTextPipe, AccordionComponent, DiceLoaderComponent],
+  imports: [
+    LanguageToggleComponent,
+    BilingualTextPipe,
+    AccordionComponent,
+    DiceLoaderComponent,
+    RouterLink,
+  ],
   templateUrl: './story-so-far.component.html',
   styleUrl: './story-so-far.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,9 +76,21 @@ function selectRecapEntries(
 export class StorySoFarComponent {
   private readonly dataService = inject(DataService);
   private readonly campaignLocale = inject(CampaignLocaleService);
+  private readonly queryParams = toSignal(inject(ActivatedRoute).queryParamMap);
+  readonly campaignId = inject(CampaignService).activeCampaignId;
   readonly uiText = inject(UiTextService);
 
   readonly isLoading: Signal<boolean> = this.dataService.isLoading;
+  readonly isCatchUp = computed(() => this.queryParams()?.get('view') === 'catch-up');
+  readonly latestSession = computed(() => this.dataService.sortedSessions().at(-1));
+  readonly activePartyQuests = computed(() => catchUpPartyQuests(this.dataService.quests()));
+  readonly catchUpRecap = computed(() => {
+    const campaign = this.campaignRecap();
+    const chapter = this.latestSession()?.storySoFar;
+    return (
+      this.campaignLocale.resolve(campaign).trim() || this.campaignLocale.resolve(chapter).trim()
+    );
+  });
 
   /** Cumulative campaign-wide recap shown at the top of the page. */
   readonly campaignRecap: Signal<BilingualText | undefined> = computed(

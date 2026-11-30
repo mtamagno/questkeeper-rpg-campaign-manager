@@ -7,55 +7,124 @@
   <article class="story-so-far">
     <header class="story-so-far__header">
       <div class="story-so-far__heading-row">
-        <h1 class="story-so-far__title">📚 {{ uiText.text('chronicle.storySoFar.title') }}</h1>
+        <h1 class="story-so-far__title">
+          {{ uiText.text(isCatchUp() ? 'chronicle.catchUp.title' : 'chronicle.storySoFar.title') }}
+        </h1>
         <app-language-toggle />
       </div>
       <p class="story-so-far__subtitle">
-        {{ uiText.text('chronicle.storySoFar.subtitle') }}
+        {{
+          uiText.text(isCatchUp() ? 'chronicle.catchUp.subtitle' : 'chronicle.storySoFar.subtitle')
+        }}
       </p>
+      <nav class="story-so-far__views" [attr.aria-label]="uiText.text('chronicle.catchUp.views')">
+        @if (isCatchUp()) {
+          <a class="qk-button qk-button--secondary" [routerLink]="[]">
+            {{ uiText.text('chronicle.catchUp.fullChronicle') }}
+          </a>
+        } @else {
+          <a
+            class="qk-button qk-button--secondary"
+            [routerLink]="[]"
+            [queryParams]="{ view: 'catch-up' }"
+          >
+            {{ uiText.text('chronicle.catchUp.title') }}
+          </a>
+        }
+      </nav>
     </header>
 
-    @if (campaignRecap(); as recap) {
-      <section
-        class="story-so-far__overview"
-        [attr.data-narrative-mood]="campaignMood() === 'default' ? null : campaignMood()"
-      >
-        <h2 class="story-so-far__overview-title">
-          🗺️ {{ uiText.text('chronicle.storySoFar.campaignRecap') }}
-        </h2>
-        <p class="story-so-far__overview-text">{{ recap | bilingual }}</p>
-      </section>
-      <hr class="story-so-far__divider" aria-hidden="true" />
-    }
-
-    @if (entries().length === 0) {
-      <div class="empty-state story-so-far__empty">
-        <span class="empty-state__icon" aria-hidden="true">☾</span>
-        <h2 class="empty-state__title">
-          {{ uiText.text('chronicle.storySoFar.emptyTitle') }}
-        </h2>
-        <p class="empty-state__text">
-          {{ uiText.text('chronicle.storySoFar.emptyHelp') }}
-        </p>
-      </div>
-    } @else {
-      <section class="story-so-far__sessions">
-        <h2 class="story-so-far__sessions-title">
-          📜 {{ uiText.text('chronicle.storySoFar.sessionBySession') }}
-        </h2>
-        <ol class="story-so-far__list">
-          @for (entry of entries(); track entry.id; let i = $index; let isLast = $last) {
-            <li
-              class="story-so-far__entry"
-              [attr.data-narrative-mood]="entry.mood === 'default' ? null : entry.mood"
-            >
-              <app-accordion [title]="entryAccordionTitle(entry)" icon="📖" [startOpen]="isLast">
-                <p class="story-so-far__entry-text">{{ entry.storySoFar | bilingual }}</p>
-              </app-accordion>
-            </li>
+    @if (isCatchUp()) {
+      @if (catchUpRecap(); as recap) {
+        <section class="story-so-far__catch-up">
+          <h2>{{ uiText.text('chronicle.storySoFar.campaignRecap') }}</h2>
+          <p>{{ recap }}</p>
+        </section>
+      }
+      @if (latestSession(); as latest) {
+        <section class="story-so-far__catch-up">
+          <h2>{{ uiText.text('chronicle.catchUp.latest') }}</h2>
+          <h3>{{ latest.title | bilingual }}</h3>
+          <p>{{ latest.summary | bilingual }}</p>
+          @if (latest.keyEvents.length > 0) {
+            <ul>
+              @for (event of latest.keyEvents.slice(-3); track $index) {
+                <li>{{ event.description | bilingual }}</li>
+              }
+            </ul>
           }
-        </ol>
-      </section>
+          @if ((latest.location | bilingual).trim(); as location) {
+            <p class="story-so-far__location">
+              <strong>{{ uiText.text('chronicle.catchUp.location') }}</strong>
+              <a [routerLink]="['/', campaignId(), 'maps']">{{ location }}</a>
+            </p>
+          }
+          <a [routerLink]="['/', campaignId(), 'campaign', 'story', latest.id]">
+            {{ uiText.text('chronicle.sessionSummary.readStory') }}
+          </a>
+        </section>
+      } @else {
+        <p class="story-so-far__catch-up">{{ uiText.text('chronicle.storySoFar.emptyHelp') }}</p>
+      }
+      @if (activePartyQuests().length > 0) {
+        <section class="story-so-far__catch-up">
+          <h2>{{ uiText.text('chronicle.catchUp.quests') }}</h2>
+          <ul>
+            @for (entry of activePartyQuests(); track entry.quest.id) {
+              <li>
+                <strong>{{ entry.quest.title | bilingual }}</strong>
+                <p>{{ entry.current.nextObjective | bilingual }}</p>
+              </li>
+            }
+          </ul>
+          <a [routerLink]="['/', campaignId(), 'campaign', 'quests']">
+            {{ uiText.text('questLog.title') }}
+          </a>
+        </section>
+      }
+    } @else {
+      @if (campaignRecap(); as recap) {
+        <section
+          class="story-so-far__overview"
+          [attr.data-narrative-mood]="campaignMood() === 'default' ? null : campaignMood()"
+        >
+          <h2 class="story-so-far__overview-title">
+            🗺️ {{ uiText.text('chronicle.storySoFar.campaignRecap') }}
+          </h2>
+          <p class="story-so-far__overview-text">{{ recap | bilingual }}</p>
+        </section>
+        <hr class="story-so-far__divider" aria-hidden="true" />
+      }
+
+      @if (entries().length === 0) {
+        <div class="empty-state story-so-far__empty">
+          <span class="empty-state__icon" aria-hidden="true">☾</span>
+          <h2 class="empty-state__title">
+            {{ uiText.text('chronicle.storySoFar.emptyTitle') }}
+          </h2>
+          <p class="empty-state__text">
+            {{ uiText.text('chronicle.storySoFar.emptyHelp') }}
+          </p>
+        </div>
+      } @else {
+        <section class="story-so-far__sessions">
+          <h2 class="story-so-far__sessions-title">
+            📜 {{ uiText.text('chronicle.storySoFar.sessionBySession') }}
+          </h2>
+          <ol class="story-so-far__list">
+            @for (entry of entries(); track entry.id; let i = $index; let isLast = $last) {
+              <li
+                class="story-so-far__entry"
+                [attr.data-narrative-mood]="entry.mood === 'default' ? null : entry.mood"
+              >
+                <app-accordion [title]="entryAccordionTitle(entry)" icon="📖" [startOpen]="isLast">
+                  <p class="story-so-far__entry-text">{{ entry.storySoFar | bilingual }}</p>
+                </app-accordion>
+              </li>
+            }
+          </ol>
+        </section>
+      }
     }
   </article>
 }
