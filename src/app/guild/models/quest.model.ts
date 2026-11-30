@@ -1,4 +1,4 @@
-import { type LocalizedText } from './language.model';
+import type { LocalizedText } from './language.model';
 
 export type QuestScope = 'party' | 'character';
 export type QuestAudience = 'party' | 'owners' | 'gm';

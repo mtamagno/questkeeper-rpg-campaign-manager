@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,6 +6,7 @@ import {
   HostListener,
   type OnDestroy,
   computed,
+  effect,
   inject,
   input,
   signal,
@@ -30,6 +32,11 @@ import { activeElement, restoreFocus, trapTabKey } from '@guild/utils/focusTrap'
 
 type QuestFilter = 'active' | 'archive' | 'all';
 
+interface PersonalQuestView {
+  readonly filter: QuestFilter;
+  readonly questId?: string;
+}
+
 @Component({
   selector: 'app-quest-list',
   standalone: true,
@@ -42,14 +49,25 @@ export class QuestListComponent implements OnDestroy {
   readonly quests = input.required<ReadonlyArray<Quest>>();
   readonly emptyTextKey = input('questLog.emptyDescription');
   readonly variant = input<'campaign' | 'personal'>('campaign');
+  readonly profileId = input<string>();
   readonly emptySelectionImage = input('images/quests/quest-log-empty-party.png');
   readonly uiText = inject(UiTextService);
   private readonly data = inject(DataService);
   private readonly campaigns = inject(CampaignService);
+  private readonly document = inject(DOCUMENT);
   private readonly dialog = viewChild<ElementRef<HTMLElement>>('questDialog');
   private readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
   private previouslyFocused: HTMLElement | null = null;
   private previousBodyOverflow = '';
+  private readerScope: string | undefined;
+
+  private readonly preferenceKey = computed(() => {
+    const campaignId = this.campaigns.activeCampaignId();
+    const profileId = this.profileId();
+    return this.variant() === 'personal' && campaignId && profileId
+      ? `questkeeper:personal-quest-view:v1:${campaignId}/${profileId}`
+      : undefined;
+  });
 
   readonly filter = signal<QuestFilter>('active');
   readonly modalOpen = signal(false);
@@ -84,6 +102,12 @@ export class QuestListComponent implements OnDestroy {
     return this.visibleProjections().find((projection) => projection.quest.id === selectedId);
   });
 
+  constructor() {
+    effect(() => {
+      if (this.preferenceKey() !== this.readerScope && this.modalOpen()) this.closeReader();
+    });
+  }
+
   ngOnDestroy(): void {
     if (this.modalOpen()) this.releaseModal();
   }
@@ -117,13 +141,23 @@ export class QuestListComponent implements OnDestroy {
   setFilter(filter: QuestFilter): void {
     this.filter.set(filter);
     this.selectedQuestId.set(undefined);
+    this.rememberPersonalView();
   }
 
   openReader(): void {
     this.previouslyFocused = activeElement();
-    this.previousBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    this.previousBodyOverflow = this.document.body.style.overflow;
+    this.document.body.style.overflow = 'hidden';
+    this.readerScope = this.preferenceKey();
     this.selectedQuestId.set(undefined);
+    if (this.readerScope) {
+      const view = this.readPersonalView(this.readerScope);
+      this.filter.set(view?.filter ?? 'active');
+      const quest = this.visibleProjections().find(
+        (entry) => entry.quest.id === view?.questId && entry.quest.audience === 'party',
+      );
+      this.selectedQuestId.set(quest?.quest.id);
+    }
     this.modalOpen.set(true);
     setTimeout(() => this.closeButton()?.nativeElement.focus());
   }
@@ -137,6 +171,7 @@ export class QuestListComponent implements OnDestroy {
 
   selectQuest(id: string): void {
     this.selectedQuestId.set(id);
+    this.rememberPersonalView();
   }
 
   onBackdropClick(event: Event): void {
@@ -187,8 +222,37 @@ export class QuestListComponent implements OnDestroy {
   }
 
   private releaseModal(): void {
-    document.body.style.overflow = this.previousBodyOverflow;
+    this.document.body.style.overflow = this.previousBodyOverflow;
     restoreFocus(this.previouslyFocused);
     this.previouslyFocused = null;
+  }
+
+  private readPersonalView(key: string): PersonalQuestView | undefined {
+    try {
+      const saved = JSON.parse(this.document.defaultView?.localStorage.getItem(key) ?? 'null') as {
+        filter?: unknown;
+        questId?: unknown;
+      } | null;
+      const filter = saved?.filter;
+      if (filter !== 'active' && filter !== 'archive' && filter !== 'all') return undefined;
+      return { filter, questId: typeof saved?.questId === 'string' ? saved.questId : undefined };
+    } catch {
+      return undefined;
+    }
+  }
+
+  private rememberPersonalView(): void {
+    const key = this.preferenceKey();
+    if (!key || key !== this.readerScope) return;
+    const quest = this.selectedProjection()?.quest;
+    const view: PersonalQuestView = {
+      filter: this.filter(),
+      questId: quest?.audience === 'party' ? quest.id : undefined,
+    };
+    try {
+      this.document.defaultView?.localStorage.setItem(key, JSON.stringify(view));
+    } catch {
+      // The reader also works when this device blocks storage.
+    }
   }
 }

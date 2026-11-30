@@ -1,7 +1,30 @@
+import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { validateQuestCollection } from '../tools/campaign-manager/quest-contract.mjs';
+import { catchUpPartyQuests } from '../src/app/guild/models/quest.model.ts';
+
+const recapCase = (id, { scope = 'party', audience = 'party', importance = 'standard', state = 'active', recordedAt = '2026-11-26' } = {}) => ({
+  id, scope, audience, importance, updates: [{ id: 'latest', state, recordedAt }],
+});
+const personal = recapCase('personal-secret', { scope: 'character', audience: 'owners', importance: 'critical' });
+const tableQuests = [
+  personal,
+  recapCase('gm-secret', { audience: 'gm', importance: 'critical' }),
+  recapCase('personal-public', { scope: 'character', importance: 'critical' }),
+  recapCase('unconfirmed', { state: 'rumour', importance: 'critical' }),
+  recapCase('archived', { state: 'completed', importance: 'critical' }),
+  recapCase('minor', { importance: 'minor' }),
+  recapCase('refresh', { recordedAt: '2026-11-29' }),
+  recapCase('critical', { importance: 'critical' }),
+  recapCase('major', { importance: 'major' }),
+  recapCase('legacy'),
+];
+assert.deepEqual(catchUpPartyQuests([]), []);
+assert.deepEqual(catchUpPartyQuests(tableQuests).map(({ quest }) => quest.id), [
+  'critical', 'major', 'refresh',
+]);
 
 async function json(path, fallback) {
   try { return JSON.parse(await readFile(path, 'utf8')); }

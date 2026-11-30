@@ -345,6 +345,7 @@
           [quests]="personalQuests()"
           emptyTextKey="questLog.personalEmpty"
           variant="personal"
+          [profileId]="char.id"
         />
         <p class="character-detail__quest-party-link">
           <a [routerLink]="['/', campaignId() ?? '', 'campaign', 'quests']">
