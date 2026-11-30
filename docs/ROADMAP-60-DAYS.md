@@ -169,12 +169,20 @@ open. The shared data, UI and AI contract is documented in
 | Day         | Commit 1                                                             | Commit 2                                                                   |
 | ----------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | 22 · 29 Nov | [ ] `feat: build game-night dashboard with party and location state` | [ ] `feat: surface canonical active quests clues and promises`             |
-| 23 · 30 Nov | [ ] `feat: add five-minute campaign catch-up mode`                   | [ ] `feat: add previously-on presentation view for the table`              |
+| 23 · 30 Nov | [x] [Five-minute campaign catch-up](CAMPAIGN-CATCH-UP.md)            | [x] [Previously-on presentation](CAMPAIGN-CATCH-UP.md)                     |
 | 24 · 01 Dec | [ ] `feat: deliver campaign-wide full-text search`                   | [ ] `feat: group results across sessions characters NPCs places and clues` |
 | 25 · 02 Dec | [ ] `feat: add campaign timeline with arcs and turning points`       | [ ] `feat: connect timeline events to every related page`                  |
 | 26 · 03 Dec | [ ] `feat: introduce bookmarks and personal reading lists`           | [ ] `feat: add history-aware continue-reading recommendations`             |
 | 27 · 04 Dec | [ ] `feat: create printable game-night packet`                       | [ ] `feat: add compact mobile table mode with wake-lock guidance`          |
 | 28 · 05 Dec | [ ] `feat: add campaign ending and epilogue experience`              | [ ] `release: ship QuestKeeper 1.3 game-night preview`                     |
+
+The 30 November issue slot completed the personal reader preference follow-up
+for [#158](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/158).
+Game Night and the printable recap can share the public quest projection used
+by the catch-up. Include rumours and paused leads only when the target view
+accounts for their status. The same day’s naming review is recorded in the
+[Tableweft brand proposal](BRAND-DIRECTION.md). Treat adoption as a separately
+planned release change.
 
 ## Week 5 — A connected living world
 
