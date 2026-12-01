@@ -98,6 +98,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'campaign/search',
+        loadComponent: () =>
+          import('./guild/pages/campaign-search/campaign-search.component').then(
+            (m) => m.CampaignSearchComponent,
+          ),
+      },
+      {
         path: 'campaign/quests',
         loadComponent: () =>
           import('./chronicle/pages/quest-log/quest-log.component').then(

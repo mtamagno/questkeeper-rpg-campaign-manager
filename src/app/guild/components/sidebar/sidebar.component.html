@@ -170,6 +170,15 @@
         <h2 class="sidebar__section-title">📜 {{ uiText.text('sidebar.campaign') }}</h2>
         <a
           class="sidebar__section-link"
+          [routerLink]="['/', activeCampaignId(), 'campaign', 'search']"
+          routerLinkActive="sidebar__section-link--active"
+          (click)="close()"
+        >
+          {{ uiText.text('campaignSearch.title') }}
+        </a>
+
+        <a
+          class="sidebar__section-link"
           [routerLink]="['/', activeCampaignId(), 'campaign', 'quests']"
           routerLinkActive="sidebar__section-link--active"
           (click)="close()"

@@ -17,7 +17,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { type Observable, forkJoin, catchError, of, switchMap } from 'rxjs';
+import { type Observable, type Subscription, forkJoin, catchError, of, switchMap } from 'rxjs';
 
 import { type Character } from '@guild/models/character.model';
 import { localizeNpc, type Npc, type NpcSource } from '@guild/models/npc.model';
@@ -109,6 +109,8 @@ export class DataService {
   private readonly _campaign: WritableSignal<Campaign | undefined> = signal(undefined);
   private readonly _quests: WritableSignal<ReadonlyArray<Quest>> = signal([]);
 
+  private readonly loadedBasePath = signal<string | undefined>(undefined);
+
   private readonly _state: WritableSignal<DataState> = signal({
     isLoading: false,
     isLoaded: false,
@@ -163,14 +165,20 @@ export class DataService {
   /** Whether data has finished loading (successfully or with error). */
   readonly isLoaded: Signal<boolean> = computed(() => this._state().isLoaded);
 
+  readonly isCurrentCampaignLoaded = computed(() => {
+    const path = this.campaignService.dataBasePath();
+    return path !== undefined && this.loadedBasePath() === path && this.isLoaded();
+  });
+
   /** Whether data is currently being fetched. */
   readonly isLoading: Signal<boolean> = computed(() => this._state().isLoading);
 
   constructor() {
-    effect(() => {
+    effect((onCleanup) => {
       const basePath = this.campaignService.dataBasePath();
       if (basePath !== undefined) {
-        this.loadAllData(basePath);
+        const request = this.loadAllData(basePath);
+        onCleanup(() => request.unsubscribe());
       } else {
         this.clearAllData();
       }
@@ -288,6 +296,7 @@ export class DataService {
    * Clears all data signals when no campaign is active.
    */
   private clearAllData(): void {
+    this.loadedBasePath.set(undefined);
     this._characters.set([]);
     this._npcs.set([]);
     this._sessions.set([]);
@@ -305,12 +314,13 @@ export class DataService {
    * Image paths in loaded data are resolved to full paths.
    * @param basePath - The campaign data base path (e.g., `campaigns/example-campaign/data`).
    */
-  private loadAllData(basePath: string): void {
+  private loadAllData(basePath: string): Subscription {
+    this.loadedBasePath.set(undefined);
     this._state.set({ isLoading: true, isLoaded: false, error: undefined });
 
     const imagesBase = basePath.replace(/\/data$/, '');
 
-    forkJoin({
+    return forkJoin({
       characters: this.loadFromManifest<Character>(`${basePath}/characters`),
       npcs: this.loadFromManifest<NpcSource>(`${basePath}/npcs`),
       sessions: this.loadFromManifest<Session>(`${basePath}/sessions`),
@@ -333,6 +343,7 @@ export class DataService {
         this._npcRelationships.set(data.npcRelationships);
         this._campaign.set(resolveImagePaths(data.campaign, imagesBase));
         this._quests.set(resolveImagePaths(data.quests, imagesBase));
+        this.loadedBasePath.set(basePath);
         this._state.set({ isLoading: false, isLoaded: true, error: undefined });
       },
       error: (err: unknown) => {

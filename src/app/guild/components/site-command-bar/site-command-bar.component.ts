@@ -45,6 +45,7 @@ const ROUTE_LABEL_KEYS: Readonly<Record<string, string>> = {
   npcs: 'npcs',
   campaign: 'campaign',
   quests: 'quests',
+  search: 'search',
   'story-so-far': 'storySoFar',
   'table-moments': 'tableMoments',
   story: 'story',
@@ -304,6 +305,15 @@ export class SiteCommandBarComponent {
         detail: commandCopy('chronicles', 'detail'),
         url: `${prefix}/campaign`,
         keywords: 'campaign briefing sessioni sessions events eventi chronicle cronache',
+        scope: 'current',
+      },
+      {
+        id: 'current-campaign-search',
+        icon: '\u2315',
+        title: this.uiText.text('campaignSearch.title'),
+        detail: this.uiText.text('campaignSearch.intro'),
+        url: `${prefix}/campaign/search`,
+        keywords: 'search cerca find trova clues indizi',
         scope: 'current',
       },
       {

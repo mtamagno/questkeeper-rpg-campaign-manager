@@ -1,0 +1,82 @@
+@use '../../../../styles/variables' as *;
+
+:host {
+  display: block;
+}
+
+.campaign-search {
+  display: grid;
+  gap: $spacing-lg;
+  max-width: 62rem;
+  margin-inline: auto;
+  padding: clamp(#{$spacing-md}, 4vw, #{$spacing-xl});
+  color: var(--qk-color-text);
+
+  > header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: start;
+    gap: $spacing-sm;
+  }
+
+  h1,
+  p {
+    margin: 0;
+  }
+
+  &__field {
+    display: grid;
+    gap: $spacing-xs;
+
+    input {
+      min-width: 0;
+      min-height: 3rem;
+      padding: $spacing-sm $spacing-md;
+      border: 1px solid var(--qk-color-border);
+      border-radius: $border-radius-md;
+      background: var(--qk-color-surface-raised);
+      color: var(--qk-color-text);
+      font: inherit;
+    }
+  }
+
+  &__status,
+  > header p {
+    color: var(--qk-color-text-secondary);
+  }
+
+  &__results {
+    display: grid;
+    gap: $spacing-xs;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      display: grid;
+      gap: $spacing-xs;
+      padding: $spacing-md;
+      border: 1px solid var(--qk-color-border-subtle);
+      border-radius: $border-radius-md;
+      background: var(--qk-color-surface);
+      overflow-wrap: anywhere;
+      text-decoration: none;
+    }
+
+    strong {
+      color: var(--qk-color-accent-text);
+    }
+
+    span,
+    p {
+      color: var(--qk-color-text-secondary);
+    }
+  }
+
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--qk-color-focus);
+    outline-offset: 3px;
+  }
+}

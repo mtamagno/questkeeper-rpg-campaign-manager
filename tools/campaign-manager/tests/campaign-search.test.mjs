@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  buildCampaignSearch,
+  searchCampaign,
+} from '../../../src/app/guild/utils/campaignSearch.ts';
+
+const text = (value) => ({ fr: value });
+const localized = (value) => value?.fr ?? '';
+const session = {
+  id: 'evening',
+  date: '2026-12-01',
+  title: text('? la porte'),
+  keyEvents: [{ description: text('Un ruban rouge a ?t? retrouv?.') }],
+  prose: text(
+    '<p>Plus loin dans la vieille ville, la caravane attendait pr?s du pont.</p><script>hidden-script</script>',
+  ),
+};
+const map = {
+  id: 'garden',
+  name: text('Jardin des Brumes'),
+  region: text('Nord'),
+  description: text('Un chemin connu.'),
+  discoveries: [{ title: text('Ruban rouge'), description: text('Un indice sous le banc.') }],
+};
+const quest = {
+  id: 'quest',
+  scope: 'party',
+  audience: 'party',
+  title: text('Retrouver la clef'),
+  related: [{ id: 'garden', kind: 'location' }],
+  updates: [],
+};
+const source = {
+  sessions: [session],
+  maps: [map],
+  npcs: [],
+  characters: [
+    {
+      id: 'aria',
+      name: 'Aria',
+      publicProfile: { knownHistory: text('?tudie les cartes.') },
+      privateProfile: { secretBackstory: text('never-index-personal-secret') },
+    },
+  ],
+  quests: [
+    quest,
+    { ...quest, id: 'secret', audience: 'owners', title: text('never-index-owner-quest') },
+    { ...quest, id: 'gm', audience: 'gm', title: text('never-index-gm-quest') },
+  ],
+};
+
+test('campaign search ranks public titles and matches localized text across fields', () => {
+  const index = buildCampaignSearch('fixture', source, localized);
+  const hits = searchCampaign(index, 'r?bAn ? rOuge');
+  assert.deepEqual(
+    hits.map(({ group }) => group),
+    ['clue', 'session'],
+  );
+  assert.deepEqual(hits[0].route, ['/', 'fixture', 'maps', 'garden']);
+  assert.match(searchCampaign(index, 'caravane pont')[0].snippet, /caravane/);
+  assert.deepEqual(
+    searchCampaign(index, 'aria etudie').map(({ id }) => id),
+    ['character:aria'],
+  );
+  assert.ok(searchCampaign(index, 'clef brumes').some(({ id }) => id === 'quest:quest'));
+  assert.deepEqual(searchCampaign(index, '? ?'), []);
+});
+
+test('campaign search never indexes protected profiles, owner quests or GM quests', () => {
+  const index = buildCampaignSearch('fixture', source, localized);
+  for (const sentinel of [
+    'never-index-personal-secret',
+    'never-index-owner-quest',
+    'never-index-gm-quest',
+    'hidden-script',
+  ]) {
+    assert.deepEqual(searchCampaign(index, sentinel), []);
+    assert.ok(!JSON.stringify(index).includes(sentinel));
+  }
+  assert.deepEqual(
+    searchCampaign(
+      buildCampaignSearch(
+        'other',
+        {
+          sessions: [],
+          maps: [],
+          npcs: [],
+          quests: [],
+          characters: [],
+        },
+        localized,
+      ),
+      'ruban',
+    ),
+    [],
+  );
+});

@@ -1,0 +1,58 @@
+<article class="campaign-search">
+  <header>
+    <div>
+      <h1>{{ uiText.text('campaignSearch.title') }}</h1>
+      <p>{{ uiText.text('campaignSearch.intro') }}</p>
+    </div>
+    <app-language-toggle />
+  </header>
+
+  <div
+    class="campaign-search__field"
+    role="search"
+    [attr.aria-label]="uiText.text('campaignSearch.title')"
+  >
+    <label for="campaign-search-query">{{ uiText.text('campaignSearch.label') }}</label>
+    <input
+      #search
+      id="campaign-search-query"
+      type="search"
+      [value]="query()"
+      (input)="query.set(search.value)"
+      maxlength="180"
+      autocomplete="off"
+    />
+  </div>
+
+  <p role="status" class="campaign-search__status">
+    @if (problem()) {
+      {{ uiText.text('campaignSearch.error') }}
+    } @else if (!ready()) {
+      {{ uiText.text('campaignSearch.loading') }}
+    } @else if (!hasQuery()) {
+      {{ uiText.text('campaignSearch.prompt') }}
+    } @else if (matches().length === 0) {
+      {{ uiText.text('campaignSearch.empty') }}
+    } @else {
+      {{ uiText.text('campaignSearch.count', { count: matches().length }) }}
+    }
+  </p>
+
+  @if (ready() && matches().length > 0) {
+    <ul class="campaign-search__results">
+      @for (item of matches().slice(0, 30); track item.id) {
+        <li>
+          <a [routerLink]="item.route" [fragment]="item.fragment">
+            <strong>{{ item.title }}</strong>
+            @if (item.context) {
+              <span>{{ item.context }}</span>
+            }
+            @if (item.snippet) {
+              <p>{{ item.snippet }}</p>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</article>
