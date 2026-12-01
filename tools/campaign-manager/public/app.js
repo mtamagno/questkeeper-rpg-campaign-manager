@@ -4545,7 +4545,7 @@ function showSessionNotesDisclosure(disclosure, editor) {
     .map(
       (step) => `<li>
       <strong>${escapeHtml(stages[step.stage])}</strong>
-      <span>${escapeHtml(step.provider)} ? ${escapeHtml(step.model)}</span>
+      <span>${escapeHtml(step.provider)} · ${escapeHtml(step.model)}</span>
       ${
         step.preview
           ? `<details><summary>${escapeHtml(previews[step.stage])}</summary><pre translate="no">${escapeHtml(step.preview)}</pre></details>`
@@ -4583,7 +4583,7 @@ async function processSessionNotes(includeImages) {
   actionButtons.forEach((item) => {
     item.disabled = true;
   });
-  button.textContent = translate('Checking selected models?');
+  button.textContent = translate('Checking selected models…');
   try {
     const disclosure = await api(baseUrl + '/preview-session-notes', {
       method: 'POST',
@@ -4602,7 +4602,7 @@ async function processSessionNotes(includeImages) {
     editor.remoteNotesDigest = undefined;
     consent.checked = false;
     fields.querySelector('[data-ai-remote-preview]').hidden = true;
-    button.textContent = translate(includeImages ? 'Writing and illustrating?' : 'Writing draft?');
+    button.textContent = translate(includeImages ? 'Writing and illustrating…' : 'Writing draft…');
     const result = await api(baseUrl + '/process-notes', {
       method: 'POST',
       body: JSON.stringify({

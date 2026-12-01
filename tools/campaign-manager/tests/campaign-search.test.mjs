@@ -10,10 +10,10 @@ const localized = (value) => value?.fr ?? '';
 const session = {
   id: 'evening',
   date: '2026-12-01',
-  title: text('? la porte'),
-  keyEvents: [{ description: text('Un ruban rouge a ?t? retrouv?.') }],
+  title: text('À la porte'),
+  keyEvents: [{ description: text('Un ruban rouge a été retrouvé.') }],
   prose: text(
-    '<p>Plus loin dans la vieille ville, la caravane attendait pr?s du pont.</p><script>hidden-script</script>',
+    '<p>Plus loin dans la vieille ville, la caravane attendait près du pont.</p><script>hidden-script</script>',
   ),
 };
 const map = {
@@ -39,7 +39,7 @@ const source = {
     {
       id: 'aria',
       name: 'Aria',
-      publicProfile: { knownHistory: text('?tudie les cartes.') },
+      publicProfile: { knownHistory: text('Étudie les cartes.') },
       privateProfile: { secretBackstory: text('never-index-personal-secret') },
     },
   ],
@@ -52,7 +52,7 @@ const source = {
 
 test('campaign search ranks public titles and matches localized text across fields', () => {
   const index = buildCampaignSearch('fixture', source, localized);
-  const hits = searchCampaign(index, 'r?bAn ? rOuge');
+  const hits = searchCampaign(index, 'rübAn — rOuge');
   assert.deepEqual(
     hits.map(({ group }) => group),
     ['clue', 'session'],
@@ -65,7 +65,7 @@ test('campaign search ranks public titles and matches localized text across fiel
     ['character:aria'],
   );
   assert.ok(searchCampaign(index, 'clef brumes').some(({ id }) => id === 'quest:quest'));
-  assert.deepEqual(searchCampaign(index, '? ?'), []);
+  assert.deepEqual(searchCampaign(index, '— —'), []);
 });
 
 test('campaign search never indexes protected profiles, owner quests or GM quests', () => {

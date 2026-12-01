@@ -209,7 +209,7 @@ export function searchCampaign(
       );
       if (weights.includes(0)) return [];
       const score =
-        weights.reduce((sum, weight) => sum + weight, 0) +
+        weights.reduce<number>((sum, weight) => sum + weight, 0) +
         (entry.titleKey === phrase ? 24 : entry.titleKey.startsWith(phrase) ? 8 : 0);
       const fieldIndex = entry.fieldKeys.findIndex((field) =>
         terms.some((term) => field.includes(term)),
@@ -224,7 +224,7 @@ export function searchCampaign(
         offsets.length && field.length > 170 ? Math.max(0, Math.min(...offsets) - 48) : 0;
       const end = start + 168;
       const snippet =
-        (start ? '?' : '') + field.slice(start, end).trim() + (field.length > end ? '?' : '');
+        (start ? '…' : '') + field.slice(start, end).trim() + (field.length > end ? '…' : '');
       return [{ entry, score, snippet }];
     })
     .sort(

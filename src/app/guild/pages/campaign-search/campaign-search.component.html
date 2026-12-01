@@ -67,7 +67,9 @@
         class="campaign-search__group"
         [attr.aria-labelledby]="'campaign-search-group-' + group.id"
       >
-        <h2 [id]="'campaign-search-group-' + group.id">{{ groupLabel(group.id) }}</h2>
+        <h2 #groupHeading tabindex="-1" [id]="'campaign-search-group-' + group.id">
+          {{ groupLabel(group.id) }}
+        </h2>
         <ul class="campaign-search__results">
           @for (item of group.items.slice(0, selected() ? limit() : 4); track item.id) {
             <li>
@@ -87,7 +89,7 @@
           <button
             class="qk-button qk-button--secondary"
             type="button"
-            (click)="selectGroup(group.id)"
+            (click)="selectGroup(group.id); groupHeading.focus()"
           >
             {{ uiText.text('campaignSearch.groups.moreGroup', { group: groupLabel(group.id) }) }}
           </button>

@@ -810,7 +810,7 @@
     Caption: 'Didascalia',
     'Accessibility text': 'Testo accessibile',
     'Writing and illustrating…': 'Scrittura e illustrazione…',
-    'Checking selected models?': 'Controllo dei modelli selezionati?',
+    'Checking selected models…': 'Controllo dei modelli selezionati…',
     'Review what leaves this device': 'Controlla quali dati escono da questo dispositivo',
     'I consent to sending this content to the listed remote models.':
       'Acconsento a inviare questi contenuti ai modelli remoti elencati.',
@@ -822,7 +822,7 @@
     'The generated scene prompts will be sent to this image renderer.':
       'I prompt generati per le scene saranno inviati a questo modello per le immagini.',
     'Review the current remote AI preview and confirm before processing these notes.':
-      'Controlla l?anteprima corrente dell?invio remoto e conferma prima di elaborare gli appunti.',
+      'Controlla l’anteprima corrente dell’invio remoto e conferma prima di elaborare gli appunti.',
     'Writing draft…': 'Scrittura della bozza…',
     'Editable draft created. Review it before saving.':
       'Bozza modificabile creata. Controllala prima di salvare.',
@@ -908,7 +908,7 @@
     document.documentElement.lang = language;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(node) {
-        return ['SCRIPT', 'STYLE'].includes(node.parentElement?.tagName)
+        return node.parentElement?.closest('[translate="no"], script, style')
           ? NodeFilter.FILTER_REJECT
           : NodeFilter.FILTER_ACCEPT;
       },

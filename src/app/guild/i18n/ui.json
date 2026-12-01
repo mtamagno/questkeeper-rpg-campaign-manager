@@ -32,7 +32,7 @@
           "intro": "Find a detail from the shared campaign records.",
           "label": "Names, places or words from a session",
           "prompt": "Enter a word or name to search.",
-          "loading": "Loading the campaign?",
+          "loading": "Loading the campaign…",
           "empty": "No matches. Try a shorter search.",
           "error": "The campaign could not be loaded. Reload to try again.",
           "count": "Results found: {count}"
@@ -1484,7 +1484,7 @@
           "intro": "Ritrova un dettaglio negli archivi condivisi della campagna.",
           "label": "Nomi, luoghi o parole di una sessione",
           "prompt": "Inserisci una parola o un nome per cercare.",
-          "loading": "Caricamento della campagna?",
+          "loading": "Caricamento della campagna…",
           "empty": "Nessun risultato. Prova con meno parole.",
           "error": "Impossibile caricare la campagna. Ricarica per riprovare.",
           "count": "Risultati trovati: {count}"
