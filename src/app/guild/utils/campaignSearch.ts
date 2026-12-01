@@ -147,6 +147,7 @@ export function buildCampaignSearch(
         title: localized(discovery.title),
         context: title,
         route,
+        fragment: 'discovery-' + index,
         fields: local(discovery.description),
       });
     }

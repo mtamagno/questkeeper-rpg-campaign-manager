@@ -46,6 +46,49 @@
     color: var(--qk-color-text-secondary);
   }
 
+  &__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-xs;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: $spacing-xs;
+      min-height: 44px;
+      padding: $spacing-xs $spacing-md;
+      border: 1px solid var(--qk-color-border);
+      border-radius: $border-radius-md;
+      background: var(--qk-color-surface-raised);
+      color: var(--qk-color-text);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button[aria-pressed='true'] {
+      border-color: var(--qk-color-accent);
+      background: var(--qk-color-accent-soft);
+      color: var(--qk-color-accent-text);
+      font-weight: $font-weight-semibold;
+    }
+  }
+
+  &__group {
+    display: grid;
+    gap: $spacing-sm;
+    justify-items: start;
+    min-width: 0;
+
+    h2 {
+      margin: 0;
+      color: var(--qk-color-text);
+    }
+
+    ul {
+      width: 100%;
+    }
+  }
+
   &__results {
     display: grid;
     gap: $spacing-xs;
@@ -75,6 +118,7 @@
   }
 
   a:focus-visible,
+  button:focus-visible,
   input:focus-visible {
     outline: 2px solid var(--qk-color-focus);
     outline-offset: 3px;

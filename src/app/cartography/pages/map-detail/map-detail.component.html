@@ -44,7 +44,7 @@
         </p>
         <div class="map-detail__discoveries">
           @for (discovery of loc.discoveries; track discovery.sessionId + '-' + $index) {
-            <article class="map-detail__discovery">
+            <article class="map-detail__discovery" [id]="'discovery-' + $index">
               <h3 class="map-detail__discovery-title">{{ discovery.title | bilingual }}</h3>
               <p class="map-detail__discovery-desc">{{ discovery.description | bilingual }}</p>
             </article>

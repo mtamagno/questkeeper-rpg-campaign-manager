@@ -6,7 +6,19 @@ import { CampaignService } from '@guild/services/campaign.service';
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
 import { DataService } from '@guild/services/data.service';
 import { UiTextService } from '@guild/services/uiText.service';
-import { buildCampaignSearch, searchCampaign, searchKey } from '@guild/utils/campaignSearch';
+import {
+  buildCampaignSearch,
+  CAMPAIGN_SEARCH_GROUPS,
+  searchCampaign,
+  searchKey,
+  type SearchGroup,
+  type SearchResult,
+} from '@guild/utils/campaignSearch';
+
+interface ResultGroup {
+  readonly id: SearchGroup;
+  readonly items: ReadonlyArray<SearchResult>;
+}
 
 @Component({
   selector: 'app-campaign-search',
@@ -22,6 +34,8 @@ export class CampaignSearchComponent {
   private readonly data = inject(DataService);
   readonly uiText = inject(UiTextService);
   readonly query = signal('');
+  readonly selected = signal<SearchGroup | undefined>(undefined);
+  readonly limit = signal(18);
   readonly ready = this.data.isCurrentCampaignLoaded;
   readonly problem = computed(() => this.data.state().error !== undefined);
   readonly hasQuery = computed(() => searchKey(this.query()).length > 0);
@@ -43,4 +57,39 @@ export class CampaignSearchComponent {
   });
 
   readonly matches = computed(() => searchCampaign(this.index(), this.query()));
+  readonly groups = computed((): ReadonlyArray<ResultGroup> => {
+    const results = new Map<SearchGroup, SearchResult[]>();
+    for (const item of this.matches()) {
+      const bucket = results.get(item.group) ?? [];
+      bucket.push(item);
+      results.set(item.group, bucket);
+    }
+    return CAMPAIGN_SEARCH_GROUPS.map((id) => ({ id, items: results.get(id) ?? [] }));
+  });
+  readonly visibleGroups = computed((): ReadonlyArray<ResultGroup> =>
+    this.groups().filter(
+      ({ id, items }) => items.length > 0 && (!this.selected() || id === this.selected()),
+    ),
+  );
+  readonly visibleCount = computed((): number =>
+    this.visibleGroups().reduce((count, { items }) => count + items.length, 0),
+  );
+
+  updateQuery(value: string): void {
+    this.query.set(value);
+    this.limit.set(18);
+  }
+
+  selectGroup(group?: SearchGroup): void {
+    this.selected.set(group);
+    this.limit.set(18);
+  }
+
+  showMore(): void {
+    this.limit.update((limit) => limit + 18);
+  }
+
+  groupLabel(group: SearchGroup): string {
+    return this.uiText.text('campaignSearch.groups.' + group);
+  }
 }

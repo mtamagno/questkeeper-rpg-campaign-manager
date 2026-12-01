@@ -58,6 +58,7 @@ test('campaign search ranks public titles and matches localized text across fiel
     ['clue', 'session'],
   );
   assert.deepEqual(hits[0].route, ['/', 'fixture', 'maps', 'garden']);
+  assert.equal(hits[0].fragment, 'discovery-0');
   assert.match(searchCampaign(index, 'caravane pont')[0].snippet, /caravane/);
   assert.deepEqual(
     searchCampaign(index, 'aria etudie').map(({ id }) => id),

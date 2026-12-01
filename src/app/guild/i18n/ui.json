@@ -15,6 +15,19 @@
           "loading": "Loading"
         },
         "campaignSearch": {
+          "groups": {
+            "filter": "Result type",
+            "all": "All results",
+            "session": "Sessions",
+            "character": "Characters",
+            "npc": "NPCs",
+            "location": "Places",
+            "clue": "Clues",
+            "quest": "Quests",
+            "more": "Show more results",
+            "moreGroup": "Browse all {group}",
+            "shown": "Showing {shown} of {total}"
+          },
           "title": "Search the campaign",
           "intro": "Find a detail from the shared campaign records.",
           "label": "Names, places or words from a session",
@@ -1454,6 +1467,19 @@
           "loading": "Caricamento"
         },
         "campaignSearch": {
+          "groups": {
+            "filter": "Tipo di risultato",
+            "all": "Tutti i risultati",
+            "session": "Sessioni",
+            "character": "Personaggi",
+            "npc": "PNG",
+            "location": "Luoghi",
+            "clue": "Indizi",
+            "quest": "Missioni",
+            "more": "Mostra altri risultati",
+            "moreGroup": "Vedi tutti i risultati in {group}",
+            "shown": "Mostrati {shown} di {total}"
+          },
           "title": "Cerca nella campagna",
           "intro": "Ritrova un dettaglio negli archivi condivisi della campagna.",
           "label": "Nomi, luoghi o parole di una sessione",

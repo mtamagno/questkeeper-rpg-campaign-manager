@@ -18,11 +18,34 @@
       id="campaign-search-query"
       type="search"
       [value]="query()"
-      (input)="query.set(search.value)"
+      (input)="updateQuery(search.value)"
       maxlength="180"
       autocomplete="off"
     />
   </div>
+
+  @if (ready() && (matches().length > 0 || selected())) {
+    <div
+      class="campaign-search__filters"
+      role="group"
+      [attr.aria-label]="uiText.text('campaignSearch.groups.filter')"
+    >
+      <button type="button" [attr.aria-pressed]="!selected()" (click)="selectGroup()">
+        {{ uiText.text('campaignSearch.groups.all') }} <span>{{ matches().length }}</span>
+      </button>
+      @for (group of groups(); track group.id) {
+        @if (group.items.length > 0 || selected() === group.id) {
+          <button
+            type="button"
+            [attr.aria-pressed]="selected() === group.id"
+            (click)="selectGroup(group.id)"
+          >
+            {{ groupLabel(group.id) }} <span>{{ group.items.length }}</span>
+          </button>
+        }
+      }
+    </div>
+  }
 
   <p role="status" class="campaign-search__status">
     @if (problem()) {
@@ -31,28 +54,57 @@
       {{ uiText.text('campaignSearch.loading') }}
     } @else if (!hasQuery()) {
       {{ uiText.text('campaignSearch.prompt') }}
-    } @else if (matches().length === 0) {
+    } @else if (visibleCount() === 0) {
       {{ uiText.text('campaignSearch.empty') }}
     } @else {
-      {{ uiText.text('campaignSearch.count', { count: matches().length }) }}
+      {{ uiText.text('campaignSearch.count', { count: visibleCount() }) }}
     }
   </p>
 
-  @if (ready() && matches().length > 0) {
-    <ul class="campaign-search__results">
-      @for (item of matches().slice(0, 30); track item.id) {
-        <li>
-          <a [routerLink]="item.route" [fragment]="item.fragment">
-            <strong>{{ item.title }}</strong>
-            @if (item.context) {
-              <span>{{ item.context }}</span>
-            }
-            @if (item.snippet) {
-              <p>{{ item.snippet }}</p>
-            }
-          </a>
-        </li>
-      }
-    </ul>
+  @if (ready()) {
+    @for (group of visibleGroups(); track group.id) {
+      <section
+        class="campaign-search__group"
+        [attr.aria-labelledby]="'campaign-search-group-' + group.id"
+      >
+        <h2 [id]="'campaign-search-group-' + group.id">{{ groupLabel(group.id) }}</h2>
+        <ul class="campaign-search__results">
+          @for (item of group.items.slice(0, selected() ? limit() : 4); track item.id) {
+            <li>
+              <a [routerLink]="item.route" [fragment]="item.fragment">
+                <strong>{{ item.title }}</strong>
+                @if (item.context) {
+                  <span>{{ item.context }}</span>
+                }
+                @if (item.snippet) {
+                  <p>{{ item.snippet }}</p>
+                }
+              </a>
+            </li>
+          }
+        </ul>
+        @if (!selected() && group.items.length > 4) {
+          <button
+            class="qk-button qk-button--secondary"
+            type="button"
+            (click)="selectGroup(group.id)"
+          >
+            {{ uiText.text('campaignSearch.groups.moreGroup', { group: groupLabel(group.id) }) }}
+          </button>
+        } @else if (selected() && group.items.length > limit()) {
+          <p>
+            {{
+              uiText.text('campaignSearch.groups.shown', {
+                shown: limit(),
+                total: group.items.length,
+              })
+            }}
+          </p>
+          <button class="qk-button qk-button--secondary" type="button" (click)="showMore()">
+            {{ uiText.text('campaignSearch.groups.more') }}
+          </button>
+        }
+      </section>
+    }
   }
 </article>
