@@ -2886,7 +2886,7 @@ function entityForm(type, item = {}) {
           hint: 'The chosen translation is populated; the others remain available for review or later translation.',
         },
       ),
-      `<div class="ai-compose field--wide"><div><strong>Turn notes into a reviewable draft</strong><small>Choose the engine for each job. Nothing is saved until you review and choose Save.</small></div><div class="ai-engine-grid">${engineSelect('proseEngine', 'Prose writer', 'prose', 'Turns raw notes into the editable chronicle.')}${engineSelect('imagePromptEngine', 'Visual prompt writer', 'imagePrompt', 'Plans what to illustrate and where it belongs.')}${engineSelect('imageEngine', 'Image renderer', 'image', 'Renders the approved visual prompts.')}</div><div class="action-row"><button class="secondary-button" type="button" data-ai-notes="text">Process notes</button><button class="primary-button" type="button" data-ai-notes="images">Process notes with images</button></div><label class="consent-check"><input name="remoteConsent" type="checkbox" /> I consent to sending these notes to any selected engine labelled <strong>Remote</strong>. Local-only tasks do not require this.</label><div class="ai-review" data-ai-review hidden></div></div>`,
+      `<div class="ai-compose field--wide"><div><strong>Turn notes into a reviewable draft</strong><small>Choose the engine for each job. Nothing is saved until you review and choose Save.</small></div><div class="ai-engine-grid">${engineSelect('proseEngine', 'Prose writer', 'prose', 'Turns raw notes into the editable chronicle.')}${engineSelect('imagePromptEngine', 'Visual prompt writer', 'imagePrompt', 'Plans what to illustrate and where it belongs.')}${engineSelect('imageEngine', 'Image renderer', 'image', 'Renders the approved visual prompts.')}</div><div class="action-row"><button class="secondary-button" type="button" data-ai-notes="text">Process notes</button><button class="primary-button" type="button" data-ai-notes="images">Process notes with images</button></div><section class="ai-remote-preview" data-ai-remote-preview tabindex="-1" aria-labelledby="ai-remote-preview-title" hidden><h3 id="ai-remote-preview-title">Review what leaves this device</h3><ul data-ai-remote-steps></ul><label class="consent-check"><input name="remoteConsent" type="checkbox" /> I consent to sending this content to the listed remote models.</label><small>Select the same processing action again to continue.</small></section><div class="ai-review" data-ai-review hidden></div></div>`,
       `</div></details>`,
       section('Review and edit the chronicle'),
       section('Narrative presentation'),
@@ -4526,46 +4526,109 @@ async function processNotebookDraft() {
   }
 }
 
+function showSessionNotesDisclosure(disclosure, editor) {
+  const panel = fields.querySelector('[data-ai-remote-preview]');
+  const consent = fields.querySelector('[name="remoteConsent"]');
+  const stages = {
+    prose: 'Prose writer',
+    imagePrompt: 'Visual prompt writer',
+    image: 'Image renderer',
+  };
+  const previews = {
+    prose: 'View text sent to the prose model',
+    imagePrompt: 'View image planning input with placeholders for generated text',
+  };
+  editor.remoteNotesDigest = disclosure.digest;
+  consent.checked = false;
+  panel.hidden = false;
+  panel.querySelector('[data-ai-remote-steps]').innerHTML = disclosure.steps
+    .map(
+      (step) => `<li>
+      <strong>${escapeHtml(stages[step.stage])}</strong>
+      <span>${escapeHtml(step.provider)} ? ${escapeHtml(step.model)}</span>
+      ${
+        step.preview
+          ? `<details><summary>${escapeHtml(previews[step.stage])}</summary><pre translate="no">${escapeHtml(step.preview)}</pre></details>`
+          : '<p>The generated scene prompts will be sent to this image renderer.</p>'
+      }
+    </li>`,
+    )
+    .join('');
+  window.managerI18n?.translateTree?.(panel);
+  panel.focus();
+}
+
 async function processSessionNotes(includeImages) {
-  if (state.editor?.type !== 'sessions') return;
+  const editor = state.editor;
+  if (editor?.type !== 'sessions') return;
+  const campaignId = state.selectedId;
   const form = new FormData(editorForm);
   const language = form.get('aiLanguage') ?? state.campaign.manifestEntry.defaultLanguage ?? 'en';
-  const button = fields.querySelector(`[data-ai-notes="${includeImages ? 'images' : 'text'}"]`);
-  button.disabled = true;
-  button.textContent = includeImages ? 'Writing and illustrating…' : 'Writing draft…';
+  const baseUrl = `/api/campaigns/${encodeURIComponent(campaignId)}/ai`;
+  const request = {
+    notes: form.get('rawNotes'),
+    language,
+    sessionNumber: form.get('sessionNumber'),
+    includeImages,
+    engines: {
+      prose: parseEngineValue(form.get('proseEngine')),
+      imagePrompt: parseEngineValue(form.get('imagePromptEngine')),
+      image: parseEngineValue(form.get('imageEngine')),
+    },
+  };
+  const actionButtons = [...fields.querySelectorAll('[data-ai-notes]')];
+  const button = actionButtons.find(
+    (item) => item.dataset.aiNotes === (includeImages ? 'images' : 'text'),
+  );
+  actionButtons.forEach((item) => {
+    item.disabled = true;
+  });
+  button.textContent = translate('Checking selected models?');
   try {
-    const result = await api(
-      `/api/campaigns/${encodeURIComponent(state.selectedId)}/ai/process-notes`,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          notes: form.get('rawNotes'),
-          language,
-          sessionNumber: form.get('sessionNumber'),
-          includeImages,
-          remoteConsent: form.get('remoteConsent') === 'on',
-          engines: {
-            prose: parseEngineValue(form.get('proseEngine')),
-            imagePrompt: parseEngineValue(form.get('imagePromptEngine')),
-            image: parseEngineValue(form.get('imageEngine')),
-          },
-        }),
-      },
-    );
+    const disclosure = await api(baseUrl + '/preview-session-notes', {
+      method: 'POST',
+      body: JSON.stringify(request),
+    });
+    if (state.editor !== editor || state.selectedId !== campaignId) return;
+
+    const consent = fields.querySelector('[name="remoteConsent"]');
+    if (disclosure.steps.length) {
+      if (editor.remoteNotesDigest !== disclosure.digest || form.get('remoteConsent') !== 'on') {
+        showSessionNotesDisclosure(disclosure, editor);
+        return;
+      }
+    }
+
+    editor.remoteNotesDigest = undefined;
+    consent.checked = false;
+    fields.querySelector('[data-ai-remote-preview]').hidden = true;
+    button.textContent = translate(includeImages ? 'Writing and illustrating?' : 'Writing draft?');
+    const result = await api(baseUrl + '/process-notes', {
+      method: 'POST',
+      body: JSON.stringify({
+        ...request,
+        remoteConsent: disclosure.steps.length > 0,
+        remotePreviewDigest: disclosure.digest,
+      }),
+    });
+    if (state.editor !== editor || state.selectedId !== campaignId) return;
+
     const draft = result.draft;
     for (const key of ['title', 'location', 'summary', 'prose', 'storySoFar']) {
       setLocalizedDraftField(key === 'storySoFar' ? 'story' : key, language, draft[key]);
     }
-    const events = fields.querySelector(`[name="events__${language}"]`);
+    const events = fields.querySelector(`[name="events__${CSS.escape(language)}"]`);
     if (events) events.value = draft.keyEvents.join('\n');
-    state.editor.aiImages = draft.generatedImages ?? [];
-    state.editor.aiDraft = draft;
-    state.editor.aiLanguage = language;
+    editor.aiImages = draft.generatedImages ?? [];
+    editor.aiDraft = draft;
+    editor.aiLanguage = language;
     renderAiReview(draft, language);
     toast('Editable draft created. Review it before saving.');
   } finally {
-    button.disabled = false;
-    button.textContent = includeImages ? 'Process notes with images' : 'Process notes';
+    actionButtons.forEach((item) => {
+      item.disabled = false;
+    });
+    button.textContent = translate(includeImages ? 'Process notes with images' : 'Process notes');
   }
 }
 

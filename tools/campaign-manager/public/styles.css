@@ -3135,3 +3135,29 @@ html[data-manager-theme='contrast'] button:disabled {
     grid-template-columns: 1fr;
   }
 }
+
+.ai-remote-preview {
+  margin-block: 0.75rem;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+}
+
+.ai-remote-preview :is(h3, p) {
+  margin-block: 0 0.5rem;
+}
+
+.ai-remote-preview li + li {
+  margin-block-start: 0.6rem;
+}
+
+.ai-remote-preview li > span {
+  display: block;
+}
+
+.ai-remote-preview pre {
+  max-height: 16rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

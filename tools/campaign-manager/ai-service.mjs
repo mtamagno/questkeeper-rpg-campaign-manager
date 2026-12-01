@@ -881,6 +881,64 @@ export async function importEntityWithAi({
   return { draft: value, engine: result.engine };
 }
 
+/**
+ * Describe the outbound part of a session job using the same prompt builders as execution.
+ * Generated values in later stages are represented by explicit placeholders.
+ */
+export function sessionNotesDisclosure({ campaignId, campaign, notes, language, engines }) {
+  const cleanNotes = String(notes ?? '').trim();
+  if (cleanNotes.length < 20) throw new Error('Add at least a few lines of session notes first.');
+  const remoteSteps = Object.entries(engines)
+    .filter(([, engine]) => isRemoteProvider(engine?.provider))
+    .map(([stage, engine]) => ({
+      stage,
+      provider: REMOTE_PROVIDER_REGISTRY[engine.provider].label,
+      model: engine.model,
+    }));
+  if (!remoteSteps.length) return { steps: [] };
+
+  const prosePrompt = buildNotesPrompt({
+    campaign,
+    notes: cleanNotes,
+    language,
+    includeImages: false,
+  });
+  const imagePlan = engines.imagePrompt
+    ? buildImagePromptPlan({
+        campaign,
+        notes: cleanNotes,
+        language,
+        draft: {
+          title: '[Generated session title]',
+          summary: '[Generated session summary]',
+          prose: '[Generated session excerpt]',
+        },
+      })
+    : undefined;
+  const digest = createHash('sha256')
+    .update(JSON.stringify([campaignId, engines, cleanNotes, language, prosePrompt, imagePlan]))
+    .digest('hex');
+
+  return {
+    digest,
+    steps: remoteSteps.map((step) => ({
+      ...step,
+      preview: step.stage === 'prose' ? prosePrompt : step.stage === 'imagePrompt' ? imagePlan : '',
+    })),
+  };
+}
+
+export function requireSessionNotesConsent(disclosure, input) {
+  if (
+    disclosure.steps.length &&
+    (input.remoteConsent !== true || input.remotePreviewDigest !== disclosure.digest)
+  ) {
+    throw new Error(
+      'Review the current remote AI preview and confirm before processing these notes.',
+    );
+  }
+}
+
 export async function processNotesWithText({ config, campaign, notes, language, selection }) {
   const cleanNotes = String(notes || '').trim();
   if (cleanNotes.length < 20) throw new Error('Add at least a few lines of session notes first.');

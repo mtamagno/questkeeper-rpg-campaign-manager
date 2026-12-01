@@ -18,6 +18,8 @@ import {
   normalizeImagePlacements,
   SESSION_DRAFT_SCHEMA,
   processNotesWithText,
+  requireSessionNotesConsent,
+  sessionNotesDisclosure,
   translateCampaignDraft,
 } from '../ai-service.mjs';
 
@@ -408,6 +410,61 @@ test('local and remote quest proposals use the same evidence and public context 
   assert.equal(local.draft.questProposals[0].evidence, evidence);
   assert.match(local.draft.questProposals[0].sourceId, /^[a-f0-9]{64}$/);
   assert.equal(quest.updates.length, 1);
+});
+
+test('session consent is tied to the disclosed notes, campaign and models', () => {
+  const request = {
+    campaignId: 'original-demo',
+    campaign: {
+      ...minimalCampaign,
+      quests: [
+        {
+          id: 'hidden-quest',
+          scope: 'party',
+          audience: 'gm',
+          title: { en: 'Protected quest title' },
+          updates: [],
+        },
+      ],
+    },
+    notes: 'The party promised to return to the orchard.',
+    language: 'en',
+    engines: {
+      prose: { provider: 'xai', model: 'grok-4-1-fast' },
+      imagePrompt: { provider: 'gemini', model: 'gemini-2.5-flash' },
+      image: null,
+    },
+  };
+  const disclosure = sessionNotesDisclosure(request);
+  assert.deepEqual(
+    disclosure.steps.map(({ stage }) => stage),
+    ['prose', 'imagePrompt'],
+  );
+  assert.ok(disclosure.steps[0].preview.includes(request.notes));
+  assert.ok(!disclosure.steps[0].preview.includes('Protected quest title'));
+  assert.ok(disclosure.steps[1].preview.includes('[Generated session excerpt]'));
+  assert.throws(() => requireSessionNotesConsent(disclosure, { remoteConsent: true }), /preview/);
+  const approved = { remoteConsent: true, remotePreviewDigest: disclosure.digest };
+  assert.doesNotThrow(() => requireSessionNotesConsent(disclosure, approved));
+  for (const updated of [
+    { ...request, notes: request.notes + ' At dawn.' },
+    { ...request, campaignId: 'different-campaign' },
+    {
+      ...request,
+      engines: { ...request.engines, prose: { provider: 'xai', model: 'another-model' } },
+    },
+  ]) {
+    assert.throws(
+      () => requireSessionNotesConsent(sessionNotesDisclosure(updated), approved),
+      /preview/,
+    );
+  }
+  const local = sessionNotesDisclosure({
+    ...request,
+    engines: { prose: { provider: 'ollama', model: 'qwen3:4b' } },
+  });
+  assert.deepEqual(local, { steps: [] });
+  assert.doesNotThrow(() => requireSessionNotesConsent(local, {}));
 });
 
 test('Gemini image output is accepted only through an image-capable model', async (t) => {

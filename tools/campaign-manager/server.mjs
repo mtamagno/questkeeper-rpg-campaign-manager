@@ -41,6 +41,8 @@ import {
   translateEntityFields,
   importEntityWithAi,
   processNotesWithText,
+  requireSessionNotesConsent,
+  sessionNotesDisclosure,
   testAiProvider,
 } from './ai-service.mjs';
 import {
@@ -1388,7 +1390,7 @@ async function routeApi(request, response, url) {
   if (
     request.method === 'POST' &&
     parts[3] === 'ai' &&
-    parts[4] === 'process-notes' &&
+    ['process-notes', 'preview-session-notes'].includes(parts[4]) &&
     parts.length === 5
   ) {
     const input = await readBody(request);
@@ -1400,18 +1402,25 @@ async function routeApi(request, response, url) {
     const imageEngine = input.includeImages
       ? taskEngine(input.engines?.image, config, 'image')
       : null;
-    const usesRemote = [proseEngine, promptEngine, imageEngine].some((engine) =>
-      isRemoteProvider(engine?.provider),
-    );
-    if (usesRemote && input.remoteConsent !== true) {
-      throw new Error('Confirm that these notes may be sent to the configured remote provider.');
-    }
     const campaign = await getCampaign(PROJECT_ROOT, campaignId);
+    const language = input.language || campaign.manifestEntry.defaultLanguage || 'en';
+    const disclosure = sessionNotesDisclosure({
+      campaignId,
+      campaign,
+      notes: input.notes,
+      language,
+      engines: { prose: proseEngine, imagePrompt: promptEngine, image: imageEngine },
+    });
+    if (parts[4] === 'preview-session-notes') {
+      sendJson(response, 200, disclosure);
+      return;
+    }
+    requireSessionNotesConsent(disclosure, input);
     const proseResult = await processNotesWithText({
       config,
       campaign,
       notes: input.notes,
-      language: input.language || campaign.manifestEntry.defaultLanguage || 'en',
+      language,
       selection: proseEngine,
     });
     const draft = proseResult.draft;
@@ -1422,7 +1431,7 @@ async function routeApi(request, response, url) {
         campaign,
         draft,
         notes: input.notes,
-        language: input.language || campaign.manifestEntry.defaultLanguage || 'en',
+        language,
         selection: promptEngine,
       });
       draft.imagePrompts = plan.prompts;
