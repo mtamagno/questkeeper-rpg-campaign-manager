@@ -191,12 +191,16 @@ legacy campaigns remain valid with no quest folder. The 30 November follow-up ad
 - **#159:** Session processing returns source-backed, read-only party quest
   proposals through the existing local/remote text-provider flow. Manual Quest
   Log authoring applies reviewed changes. Per-item apply, durable duplicate
-  detection, and the complete source and consent preview remain part of #159.
+  detection, and exact preview of generated illustration inputs remain
+  part of #159. On 1 December the Manager added a preflight that shows
+  remote models and prompt inputs before processing. Approval is tied to
+  the campaign, language, notes, models and supplied context.
 - **#160:** The chronicle brief links to the party and selected character's
   Quest Logs. It shows at most three active items per group, using the same
   priority and recency rules as catch-up. A selected profile never grants access
-  to owner-only entries. Print, permitted search and the final epic gate remain
-  part of #160.
+  to owner-only entries. Campaign search now includes party-visible quests and
+  resolves their supplied reference names. Printable output and the final epic
+  gate remain part of #160.
 
 ## Compatibility and proof
 

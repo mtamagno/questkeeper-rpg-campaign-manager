@@ -166,15 +166,15 @@ open. The shared data, UI and AI contract is documented in
 
 ## Week 4 — Game Night command centre
 
-| Day         | Commit 1                                                                   | Commit 2                                                                   |
-| ----------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 22 · 29 Nov | [x] [Game Night brief with party and location state](CAMPAIGN-CATCH-UP.md) | [ ] `feat: surface canonical active quests clues and promises`             |
-| 23 · 30 Nov | [x] [Five-minute campaign catch-up](CAMPAIGN-CATCH-UP.md)                  | [x] [Previously-on presentation](CAMPAIGN-CATCH-UP.md)                     |
-| 24 · 01 Dec | [ ] `feat: deliver campaign-wide full-text search`                         | [ ] `feat: group results across sessions characters NPCs places and clues` |
-| 25 · 02 Dec | [ ] `feat: add campaign timeline with arcs and turning points`             | [ ] `feat: connect timeline events to every related page`                  |
-| 26 · 03 Dec | [ ] `feat: introduce bookmarks and personal reading lists`                 | [ ] `feat: add history-aware continue-reading recommendations`             |
-| 27 · 04 Dec | [ ] `feat: create printable game-night packet`                             | [ ] `feat: add compact mobile table mode with wake-lock guidance`          |
-| 28 · 05 Dec | [ ] `feat: add campaign ending and epilogue experience`                    | [ ] `release: ship QuestKeeper 1.3 game-night preview`                     |
+| Day         | Commit 1                                                                   | Commit 2                                                           |
+| ----------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 22 · 29 Nov | [x] [Game Night brief with party and location state](CAMPAIGN-CATCH-UP.md) | [ ] `feat: surface canonical active quests clues and promises`     |
+| 23 · 30 Nov | [x] [Five-minute campaign catch-up](CAMPAIGN-CATCH-UP.md)                  | [x] [Previously-on presentation](CAMPAIGN-CATCH-UP.md)             |
+| 24 · 01 Dec | [x] [Campaign-wide full-text search](CAMPAIGN-SEARCH.md)                   | [x] [Grouped results and discovery deep links](CAMPAIGN-SEARCH.md) |
+| 25 · 02 Dec | [ ] `feat: add campaign timeline with arcs and turning points`             | [ ] `feat: connect timeline events to every related page`          |
+| 26 · 03 Dec | [ ] `feat: introduce bookmarks and personal reading lists`                 | [ ] `feat: add history-aware continue-reading recommendations`     |
+| 27 · 04 Dec | [ ] `feat: create printable game-night packet`                             | [ ] `feat: add compact mobile table mode with wake-lock guidance`  |
+| 28 · 05 Dec | [ ] `feat: add campaign ending and epilogue experience`                    | [ ] `release: ship QuestKeeper 1.3 game-night preview`             |
 
 The 30 November issue slot completed the personal reader preference follow-up
 for [#158](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/158).
@@ -186,6 +186,12 @@ role choice from Companion entry while campaign membership work continues.
 Game Night and the printable recap can share the public quest projection used
 by the catch-up. Include rumours and paused leads only where their status is
 visible. The [brand exploration](BRAND-DIRECTION.md) is deferred.
+
+On 1 December the two search tasks shipped in source. #159 added the remote
+preview and bound approval to the selected models and exact input. Per-proposal
+editing and apply through the manual save path, durable deduplication and
+exact preview of generated illustration inputs remain open. The Day 25
+timeline can use search's public data boundary and canonical links.
 
 ## Week 5 — A connected living world
 
