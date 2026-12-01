@@ -20,3 +20,11 @@ The Game Night brief in **Session Chronicles** shows the last recorded date,
 location and party roster. It highlights the character selected on this device.
 Two compact objective lists link to the party and personal Quest Logs when
 there are public active quests to show.
+
+## Offline objectives and printing
+
+Open **Offline Kit** to see up to three active party objectives. **Save for
+offline** includes these objectives in the saved kit. **Print objectives** opens
+a print view for that list. When online, each objective opens its specific
+Quest Log entry. Personal and GM-only quest content stays outside the saved
+kit and print view.

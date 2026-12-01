@@ -184,23 +184,20 @@ Manager backup/import, manual multi-locale authoring, a filterable party reader
 and character-owned readers behind the existing profile unlock boundary. Public
 offline packs include only `party`-scope, `party`-audience records. The original
 Lantern Road fixture demonstrates both shared and multi-owner personal threads;
-legacy campaigns remain valid with no quest folder. The 30 November follow-up adds the Game Night and AI proposal slices below.
+legacy campaigns remain valid with no quest folder.
 
-## 30 November follow-up
+## Session proposals and Game Night
 
-- **#159:** Session processing returns source-backed, read-only party quest
-  proposals through the existing local/remote text-provider flow. Manual Quest
-  Log authoring applies reviewed changes. Per-item apply, durable duplicate
-  detection, and exact preview of generated illustration inputs remain
-  part of #159. On 1 December the Manager added a preflight that shows
-  remote models and prompt inputs before processing. Approval is tied to
-  the campaign, language, notes, models and supplied context.
-- **#160:** The chronicle brief links to the party and selected character's
-  Quest Logs. It shows at most three active items per group, using the same
-  priority and recency rules as catch-up. A selected profile never grants access
-  to owner-only entries. Campaign search now includes party-visible quests and
-  resolves their supplied reference names. Printable output and the final epic
-  gate remain part of #160.
+- **#159** lets the Game Master edit, apply or dismiss each evidence-backed
+  proposal from the session draft. The Manager uses the same quest validation as
+  manual authoring and rejects repeat applications and out-of-date reviews.
+  A personal quest requires confirmation of its named owners. Closing a quest
+  requires confirmation of what the session established. Each remote
+  illustration stage shows the generated input for approval before sending it.
+- **#160** links Game Night, catch-up, campaign search and the command palette
+  directly to party-visible quest records. The Offline Kit saves and prints up
+  to three active public party objectives. Owner-only and GM-only notes stay
+  outside those surfaces, including direct links and saved offline packs.
 
 ## Compatibility and proof
 

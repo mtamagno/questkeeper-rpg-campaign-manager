@@ -246,15 +246,16 @@ Master review step.
 
 ## Quest suggestions from session notes
 
-The session draft can include **Quest proposals** for the public party
-Quest Log. This review identifies the proposed operation, current objective,
-related IDs and a verbatim excerpt from the notes. The same validation applies
-to local and selected remote text models. Remote prose previews show the text and context used for the selected prose
-model. Illustration previews mark later generated values as placeholders and
-identify when generated scene prompts go to a remote renderer. Approved quest
-changes are currently entered manually in the Quest Log.
+Open **Quest proposals** in the session draft to review each operation and the
+supporting excerpt. Edit the title, objective and progress text before applying
+a proposal. Confirm the named owners of a personal quest or the outcome of a
+quest proposed for closure. You can dismiss a single proposal or the whole list.
+The Manager uses the ordinary Quest Log save and validation rules. It rejects a
+second application of the same evidence and asks for a fresh draft if the quest
+has changed in the meantime.
 
-The proposal context includes only open party-visible party quests. Unknown
-quest IDs, unknown reference IDs, duplicate suggestions and excerpts absent from
-the source notes are filtered out. See [the Quest Log contract](QUEST-TRACKER.md)
-for the remaining acceptance and save work in #159.
+When an illustration stage uses a remote model, review the actual generated
+scene inputs before approving that stage. You can skip the illustrations and
+keep the text draft. Local-only processing proceeds directly. See the
+[Quest Log contract](QUEST-TRACKER.md) for the scope, visibility and evidence
+rules.

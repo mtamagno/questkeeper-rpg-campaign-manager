@@ -187,11 +187,12 @@ Game Night and the printable recap can share the public quest projection used
 by the catch-up. Include rumours and paused leads only where their status is
 visible. The [brand exploration](BRAND-DIRECTION.md) is deferred.
 
-On 1 December the two search tasks shipped in source. #159 added the remote
-preview and bound approval to the selected models and exact input. Per-proposal
-editing and apply through the manual save path, durable deduplication and
-exact preview of generated illustration inputs remain open. The Day 25
-timeline can use search's public data boundary and canonical links.
+On 1 December the two search tasks were completed in source. The same delivery
+completed and verified #159 (quest proposal review, explicit apply and remote
+image-stage approval) and #160 (direct quest links, offline objectives and
+printing). The objectives printout gives the Day 27 packet an existing
+component. The broader packet and mobile table mode remain on Day 27. The
+Day 25 timeline can use search's public data boundary and canonical links.
 
 ## Week 5 — A connected living world
 
