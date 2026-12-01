@@ -35,7 +35,10 @@ assert.match(code, /MyCharacterService/);
 assert.match(code, /selectCharacter/);
 assert.match(code, /CharacterRulePreferencesService/);
 assert.match(code, /characterRuleEntryId/);
-assert.match(code, /SettingsSection = 'interface' \| 'audio' \| 'campaign' \| 'character'/);
+assert.match(
+  code,
+  /SettingsSection = 'interface' \| 'audio' \| 'campaign' \| 'character' \| 'offline'/,
+);
 assert.match(code, /ArrowRight.*ArrowDown/s);
 assert.match(code, /queryParams: \{ section \}/);
 assert.match(code, /DeviceStorageStatusService/);
@@ -50,5 +53,5 @@ assert.match(styles, /min-height: 2\.75rem/);
 assert.match(styles, /rule-preferences__reference-editor/);
 
 console.log(
-  'Central user settings verified: four scoped categories, recovery, honest persistence and responsive navigation.',
+  'Central user settings verified: five scoped categories, recovery, honest persistence and responsive navigation.',
 );

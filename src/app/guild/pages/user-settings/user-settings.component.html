@@ -420,21 +420,72 @@
             }
           </section>
         }
+
+        @case ('offline') {
+          <section
+            id="settings-panel-offline"
+            role="tabpanel"
+            aria-labelledby="settings-tab-offline"
+            tabindex="0"
+          >
+            @if (activeCampaignId()) {
+              <app-offline-pack />
+            } @else {
+              <div class="settings-card">
+                <div class="settings-card__heading">
+                  <span class="settings-card__icon" aria-hidden="true">⇩</span>
+                  <div>
+                    <p class="settings-card__scope">
+                      {{ uiText.text('settings.scopes.campaign') }}
+                    </p>
+                    <h2>{{ uiText.text('offlinePack.title') }}</h2>
+                    <p>{{ uiText.text('settings.offline.chooseHelp') }}</p>
+                  </div>
+                </div>
+
+                @if (!manifestLoaded()) {
+                  <p class="settings-card__state" role="status">
+                    {{ uiText.text('settings.campaign.loading') }}
+                  </p>
+                } @else {
+                  <div class="settings-card__campaign-list">
+                    @for (campaign of campaignEntries(); track campaign.id) {
+                      <a
+                        [routerLink]="['/', campaign.id, 'settings']"
+                        [queryParams]="{ section: 'offline' }"
+                      >
+                        <span aria-hidden="true">⇩</span>
+                        <span>{{ campaignName(campaign.id) }}</span>
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    } @empty {
+                      <p class="settings-card__state">
+                        {{ uiText.text('settings.campaign.empty') }}
+                      </p>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </section>
+        }
       }
 
-      <aside
-        class="settings-save-state"
-        [class.settings-save-state--warning]="saveFeedback() === 'session'"
-        [class.settings-save-state--error]="saveFeedback() === 'invalid'"
-        role="status"
-        aria-live="polite"
-      >
-        <span aria-hidden="true">{{ saveFeedback() === 'saved' ? '✓' : '⌂' }}</span>
-        <span>
-          <strong>{{ uiText.text('settings.saveState.' + saveFeedback() + '.title') }}</strong>
-          <small>{{ uiText.text('settings.saveState.' + saveFeedback() + '.help') }}</small>
-        </span>
-      </aside>
+      @if (activeSection() !== 'offline') {
+        <aside
+          class="settings-save-state"
+          [class.settings-save-state--warning]="saveFeedback() === 'session'"
+          [class.settings-save-state--error]="saveFeedback() === 'invalid'"
+          role="status"
+          aria-live="polite"
+        >
+          <span aria-hidden="true">{{ saveFeedback() === 'saved' ? '✓' : '⌂' }}</span>
+          <span>
+            <strong>{{ uiText.text('settings.saveState.' + saveFeedback() + '.title') }}</strong>
+            <small>{{ uiText.text('settings.saveState.' + saveFeedback() + '.help') }}</small>
+          </span>
+        </aside>
+      }
     </div>
   </div>
 </div>

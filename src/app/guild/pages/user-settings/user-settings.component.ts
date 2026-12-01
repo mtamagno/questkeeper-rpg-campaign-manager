@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { combineLatest } from 'rxjs';
 
 import { SFX } from '@guild/constants/sfx.constant';
 import { AudioService } from '@guild/services/audio.service';
@@ -25,7 +26,9 @@ import { MyCharacterService } from '@guild/services/myCharacter.service';
 import { UiTextService } from '@guild/services/uiText.service';
 import { UserPreferencesService } from '@guild/services/userPreferences.service';
 
-type SettingsSection = 'interface' | 'audio' | 'campaign' | 'character';
+import { OfflinePackComponent } from '../offline-pack/offline-pack.component';
+
+type SettingsSection = 'interface' | 'audio' | 'campaign' | 'character' | 'offline';
 type SaveFeedback = 'ready' | 'saved' | 'session' | 'invalid';
 
 const SETTINGS_SECTIONS: ReadonlyArray<{
@@ -36,6 +39,7 @@ const SETTINGS_SECTIONS: ReadonlyArray<{
   { id: 'audio', icon: '♫' },
   { id: 'campaign', icon: '⚑' },
   { id: 'character', icon: '✦' },
+  { id: 'offline', icon: '⇩' },
 ];
 
 function settingsSection(value: string | null): SettingsSection | undefined {
@@ -53,7 +57,7 @@ function sectionForFragment(fragment: string | null): SettingsSection | undefine
 @Component({
   selector: 'app-user-settings',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, OfflinePackComponent],
   templateUrl: './user-settings.component.html',
   styleUrl: './user-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -122,20 +126,13 @@ export class UserSettingsComponent {
   });
 
   constructor() {
-    const initialSection =
-      settingsSection(this.route.snapshot.queryParamMap.get('section')) ??
-      sectionForFragment(this.route.snapshot.fragment);
-    if (initialSection !== undefined) this.activeSection.set(initialSection);
-
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((parameters) => {
-      const section = settingsSection(parameters.get('section'));
-      if (section !== undefined) this.activeSection.set(section);
-    });
-    this.route.fragment.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((fragment) => {
-      if (settingsSection(this.route.snapshot.queryParamMap.get('section')) !== undefined) return;
-      const section = sectionForFragment(fragment);
-      if (section !== undefined) this.activeSection.set(section);
-    });
+    combineLatest([this.route.queryParamMap, this.route.fragment])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([parameters, fragment]) => {
+        this.activeSection.set(
+          settingsSection(parameters.get('section')) ?? sectionForFragment(fragment) ?? 'interface',
+        );
+      });
   }
 
   selectSection(section: SettingsSection, focusTab = false): void {

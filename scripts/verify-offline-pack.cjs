@@ -34,19 +34,29 @@ assert.match(template, /aria-live="polite"/);
 assert.match(template, /type="checkbox"/);
 
 const routes = read('src/app/app.routes.ts');
-assert.match(routes, /path: 'offline'/);
-assert.match(routes, /OfflinePackComponent/);
+assert.match(
+  routes,
+  /path: ':campaignId\/offline',\s+pathMatch: 'full',\s+redirectTo: '\/:campaignId\/settings\?section=offline'/,
+);
 
 const commandBar = read('src/app/guild/components/site-command-bar/site-command-bar.component.ts');
 assert.match(commandBar, /commandCopy\('offline', 'title'\)/);
 assert.match(commandBar, /commandCopy\('offline', 'detail'\)/);
-assert.match(commandBar, /\/offline/);
+assert.match(commandBar, /\/settings\?section=offline/);
+assert.match(commandBar, /url\.includes\('\?'\)/);
+
+const settings = read('src/app/guild/pages/user-settings/user-settings.component.html');
+assert.match(settings, /id="settings-panel-offline"/);
+assert.match(settings, /@if \(activeCampaignId\(\)\) \{\s+<app-offline-pack \/>/);
+assert.match(settings, /\[queryParams\]="\{ section: 'offline' \}"/);
+assert.match(template, /<h2>\{\{ uiText.text\('offlinePack.title'\)/);
+assert.doesNotMatch(template, /<h1/);
 
 const sidebar = read('src/app/guild/components/sidebar/sidebar.component.html');
 const uiCatalog = readJson('src/app/guild/i18n/ui.json');
-assert.match(sidebar, /uiText\.text\('sidebar\.offlinePack'\)/);
-assert.equal(uiCatalog.locales.en.texts.sidebar.offlinePack, 'Offline Pack');
-assert.equal(uiCatalog.locales.it.texts.sidebar.offlinePack, 'Kit offline');
+assert.doesNotMatch(sidebar, /sidebar\.offlinePack|'offline'/);
+assert.equal(uiCatalog.locales.en.texts.settings.sections.offline.title, 'Offline pack');
+assert.equal(uiCatalog.locales.it.texts.settings.sections.offline.title, 'Kit offline');
 assert.equal(uiCatalog.locales.en.texts.offlinePack.prepare, 'Prepare for offline');
 assert.equal(uiCatalog.locales.it.texts.offlinePack.prepare, 'Prepara per offline');
 assert.equal(uiCatalog.locales.en.texts.commandBar.commands.offline.title, 'Offline pack');

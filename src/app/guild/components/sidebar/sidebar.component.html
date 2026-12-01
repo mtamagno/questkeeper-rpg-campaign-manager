@@ -186,15 +186,6 @@
           ✦ {{ uiText.text('questLog.title') }}
         </a>
 
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', cId, 'offline']"
-          routerLinkActive="sidebar__section-link--active"
-          (click)="close()"
-        >
-          ⇩ {{ uiText.text('sidebar.offlinePack') }}
-        </a>
-
         @if (hasSessions()) {
           <a
             class="sidebar__section-link"

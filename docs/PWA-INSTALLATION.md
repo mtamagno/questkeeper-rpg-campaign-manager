@@ -30,7 +30,7 @@ install prompt used by the in-app button.
 - Normal browser use remains available when installation is unsupported.
 
 Installation alone does **not mean every campaign page is available offline**.
-Before game night, open the campaign's **Offline pack**, choose the public
+Before game night, open **User Settings → Offline pack** in the campaign, choose the public
 profiles you need and prepare the latest recaps. The
 [offline game-night guide](OFFLINE-GAME-NIGHT.md) describes the exact boundary.
 
@@ -48,5 +48,5 @@ barra superiore e conferma la finestra del browser. Su iPhone o iPad usa
 
 Il pulsante interno compare solo se il browser può davvero installare l'app.
 L'installazione non salva automaticamente tutta la campagna: prima della
-sessione apri **Kit offline**, scegli i profili pubblici e prepara i recap
+sessione apri **Impostazioni utente → Kit offline**, scegli i profili pubblici e prepara i recap
 recenti.

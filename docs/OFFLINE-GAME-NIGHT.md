@@ -40,7 +40,7 @@ offline cache.
 
 ## At the table
 
-Open **Offline pack** from the campaign. The connection badge makes the current
+In the campaign, open **User Settings → Offline pack**. The connection badge makes the current
 state visible. Saved profiles and recaps remain readable in the same bilingual
 interface; anything that was not prepared is described as unavailable instead
 of silently failing.

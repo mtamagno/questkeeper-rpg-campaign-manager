@@ -2,7 +2,7 @@
   <header class="offline-pack__hero">
     <div>
       <span class="offline-pack__eyebrow">{{ uiText.text('offlinePack.eyebrow') }}</span>
-      <h1>{{ uiText.text('offlinePack.title') }}</h1>
+      <h2>{{ uiText.text('offlinePack.title') }}</h2>
       <p>{{ uiText.text('offlinePack.description') }}</p>
     </div>
     <app-language-toggle />
@@ -19,9 +19,9 @@
   <section class="offline-pack__trust" aria-labelledby="offline-trust-title">
     <span aria-hidden="true">◇</span>
     <div>
-      <h2 id="offline-trust-title">
+      <h3 id="offline-trust-title">
         {{ uiText.text('offlinePack.safeTitle') }}
-      </h2>
+      </h3>
       <p>
         {{ uiText.text('offlinePack.safeHelp') }}
       </p>
@@ -39,7 +39,7 @@
         @if (gameNightName(); as campaignName) {
           <p>{{ campaignName | bilingual }}</p>
         }
-        <h2 id="offline-quest-objectives">{{ uiText.text('offlinePack.questObjectives') }}</h2>
+        <h3 id="offline-quest-objectives">{{ uiText.text('offlinePack.questObjectives') }}</h3>
       </header>
       <ol>
         @for (entry of questObjectives(); track entry.quest.id) {
@@ -63,7 +63,7 @@
     <section class="offline-pack__builder" aria-labelledby="offline-builder-title">
       <header>
         <span>{{ uiText.text('offlinePack.preparation') }}</span>
-        <h2 id="offline-builder-title">{{ uiText.text('offlinePack.choose') }}</h2>
+        <h3 id="offline-builder-title">{{ uiText.text('offlinePack.choose') }}</h3>
       </header>
 
       @if (isLoading()) {
@@ -181,7 +181,7 @@
       <header class="offline-pack__library-header">
         <div>
           <span>{{ uiText.text('offlinePack.available') }}</span>
-          <h2 id="offline-library-title">{{ saved.campaignName | bilingual }}</h2>
+          <h3 id="offline-library-title">{{ saved.campaignName | bilingual }}</h3>
           <p>
             {{ uiText.text('offlinePack.prepared') }}
             <time [attr.datetime]="saved.preparedAt">{{ formatPreparedAt(saved.preparedAt) }}</time>
@@ -201,9 +201,9 @@
 
       @if (saved.characters.length > 0) {
         <section class="offline-pack__saved-section" aria-labelledby="offline-characters-title">
-          <h3 id="offline-characters-title">
+          <h4 id="offline-characters-title">
             {{ uiText.text('offlinePack.adventurers') }}
-          </h3>
+          </h4>
           <div class="offline-pack__saved-grid">
             @for (character of saved.characters; track character.id) {
               <details class="offline-pack__character" [id]="'offline-character-' + character.id">
@@ -229,32 +229,32 @@
                 </summary>
                 <div class="offline-pack__profile">
                   <section>
-                    <h4>{{ uiText.text('offlinePack.backstory') }}</h4>
+                    <h5>{{ uiText.text('offlinePack.backstory') }}</h5>
                     <p>{{ character.publicProfile.backstory | bilingual }}</p>
                   </section>
                   <section>
-                    <h4>{{ uiText.text('offlinePack.traits') }}</h4>
+                    <h5>{{ uiText.text('offlinePack.traits') }}</h5>
                     <p>{{ character.publicProfile.traits | bilingual }}</p>
                   </section>
                   <section>
-                    <h4>{{ uiText.text('offlinePack.ideals') }}</h4>
+                    <h5>{{ uiText.text('offlinePack.ideals') }}</h5>
                     <p>{{ character.publicProfile.ideals | bilingual }}</p>
                   </section>
                   <section>
-                    <h4>{{ uiText.text('offlinePack.bonds') }}</h4>
+                    <h5>{{ uiText.text('offlinePack.bonds') }}</h5>
                     <p>{{ character.publicProfile.bonds | bilingual }}</p>
                   </section>
                   <section>
-                    <h4>{{ uiText.text('offlinePack.flaws') }}</h4>
+                    <h5>{{ uiText.text('offlinePack.flaws') }}</h5>
                     <p>{{ character.publicProfile.flaws | bilingual }}</p>
                   </section>
                   <section>
-                    <h4>{{ uiText.text('offlinePack.knownHistory') }}</h4>
+                    <h5>{{ uiText.text('offlinePack.knownHistory') }}</h5>
                     <p>{{ character.publicProfile.knownHistory | bilingual }}</p>
                   </section>
                   @if (character.publicProfile.hobbies) {
                     <section>
-                      <h4>{{ uiText.text('offlinePack.interests') }}</h4>
+                      <h5>{{ uiText.text('offlinePack.interests') }}</h5>
                       <p>{{ character.publicProfile.hobbies | bilingual }}</p>
                     </section>
                   }
@@ -267,9 +267,9 @@
 
       @if (saved.recaps.length > 0) {
         <section class="offline-pack__saved-section" aria-labelledby="offline-recaps-title">
-          <h3 id="offline-recaps-title">
+          <h4 id="offline-recaps-title">
             {{ uiText.text('offlinePack.latestRecaps') }}
-          </h3>
+          </h4>
           <div class="offline-pack__recaps">
             @for (recap of saved.recaps; track recap.id; let first = $first) {
               <details
@@ -289,7 +289,7 @@
                   }
                   <p>{{ recap.summary | bilingual }}</p>
                   @if (recap.keyEvents.length > 0) {
-                    <h4>{{ uiText.text('offlinePack.keyMoments') }}</h4>
+                    <h5>{{ uiText.text('offlinePack.keyMoments') }}</h5>
                     <ul>
                       @for (event of recap.keyEvents; track $index) {
                         <li>{{ event | bilingual }}</li>

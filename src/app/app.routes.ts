@@ -26,6 +26,11 @@ export const routes: Routes = [
       ),
   },
   {
+    path: ':campaignId/offline',
+    pathMatch: 'full',
+    redirectTo: '/:campaignId/settings?section=offline',
+  },
+  {
     path: ':campaignId',
     canActivate: [spoilerConsentGuard],
     children: [
@@ -40,13 +45,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./guild/pages/user-settings/user-settings.component').then(
             (m) => m.UserSettingsComponent,
-          ),
-      },
-      {
-        path: 'offline',
-        loadComponent: () =>
-          import('./guild/pages/offline-pack/offline-pack.component').then(
-            (m) => m.OfflinePackComponent,
           ),
       },
       {

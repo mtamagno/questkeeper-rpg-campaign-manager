@@ -699,7 +699,7 @@
             },
             "offline": {
               "title": "Offline pack",
-              "detail": "Public profiles and recent recaps"
+              "detail": "Open the offline section in User Settings"
             },
             "partyBonds": {
               "title": "Party bonds",
@@ -881,6 +881,10 @@
             "character": {
               "title": "Character",
               "scope": "Personal"
+            },
+            "offline": {
+              "title": "Offline pack",
+              "scope": "On this device"
             }
           },
           "interface": {
@@ -958,6 +962,9 @@
               "title": "This change was not saved",
               "help": "Review the highlighted value and try again."
             }
+          },
+          "offline": {
+            "chooseHelp": "Choose a campaign to prepare or open its saved pack on this device."
           }
         },
         "compendium": {
@@ -995,7 +1002,6 @@
           "npcList": "NPC List",
           "npcRelationships": "NPC Relationships",
           "campaign": "Campaign",
-          "offlinePack": "Offline Pack",
           "tableRules": "Table Rules",
           "latestChapter": "Latest Chapter",
           "storySoFar": "The Story So Far",
@@ -2153,7 +2159,7 @@
             },
             "offline": {
               "title": "Kit offline",
-              "detail": "Profili pubblici e recap recenti"
+              "detail": "Apri la sezione offline nelle Impostazioni utente"
             },
             "partyBonds": {
               "title": "Legami del gruppo",
@@ -2335,6 +2341,10 @@
             "character": {
               "title": "Personaggio",
               "scope": "Personale"
+            },
+            "offline": {
+              "title": "Kit offline",
+              "scope": "Su questo dispositivo"
             }
           },
           "interface": {
@@ -2412,6 +2422,9 @@
               "title": "Modifica non salvata",
               "help": "Controlla il valore indicato e riprova."
             }
+          },
+          "offline": {
+            "chooseHelp": "Scegli una campagna per preparare o aprire il kit salvato su questo dispositivo."
           }
         },
         "compendium": {
@@ -2449,7 +2462,6 @@
           "npcList": "Lista PNG",
           "npcRelationships": "Relazioni PNG",
           "campaign": "Campagna",
-          "offlinePack": "Kit offline",
           "tableRules": "Regole del tavolo",
           "latestChapter": "Ultimo Capitolo",
           "storySoFar": "La Storia Fin Qui",

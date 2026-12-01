@@ -20,18 +20,17 @@
   }
 
   &__hero {
-    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: $spacing-lg;
-    padding: clamp($spacing-lg, 4vw, $spacing-2xl);
-    overflow: hidden;
+    align-items: start;
+    gap: $spacing-md;
+    padding: clamp($spacing-md, 3vw, $spacing-xl);
 
-    h1 {
+    h2 {
       margin: $spacing-xs 0 $spacing-sm;
       color: var(--qk-color-heading);
-      font-size: clamp(2rem, 6vw, 4.2rem);
-      line-height: 0.98;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      line-height: 1.15;
     }
 
     p {
@@ -54,9 +53,8 @@
   }
 
   &__connection {
-    position: absolute;
-    right: $spacing-lg;
-    bottom: $spacing-lg;
+    grid-column: 1 / -1;
+    justify-self: start;
     display: inline-flex;
     align-items: center;
     gap: $spacing-xs;
@@ -99,12 +97,12 @@
       font-size: $font-size-xl;
     }
 
-    h2,
+    h3,
     p {
       margin: 0;
     }
 
-    h2 {
+    h3 {
       margin-bottom: $spacing-xs;
       color: var(--qk-color-heading);
       font-size: $font-size-md;
@@ -124,7 +122,7 @@
   &__library-header {
     margin-bottom: $spacing-lg;
 
-    h2 {
+    h3 {
       margin: $spacing-xs 0 0;
       color: var(--qk-color-heading);
     }
@@ -352,7 +350,7 @@
     justify-content: space-between;
     gap: $spacing-lg;
 
-    h2 {
+    h3 {
       margin: $spacing-xs 0;
       color: var(--qk-color-heading);
     }
@@ -384,7 +382,7 @@
       margin-top: $spacing-xl;
     }
 
-    > h3 {
+    > h4 {
       margin: 0 0 $spacing-md;
       color: var(--qk-color-heading);
     }
@@ -455,12 +453,12 @@
       border-left: 2px solid var(--qk-color-border-strong);
     }
 
-    h4,
+    h5,
     p {
       margin: 0;
     }
 
-    h4 {
+    h5 {
       color: var(--qk-color-accent-text);
       font-size: $font-size-sm;
     }
@@ -503,7 +501,7 @@
       line-height: 1.65;
     }
 
-    h4 {
+    h5 {
       color: var(--qk-color-heading);
     }
   }
@@ -527,12 +525,6 @@
   @include respond-below(md) {
     &__hero {
       grid-template-columns: 1fr;
-      padding-bottom: $spacing-3xl;
-    }
-
-    &__connection {
-      left: $spacing-lg;
-      right: auto;
     }
 
     &__choices,
@@ -582,7 +574,7 @@
   color: var(--qk-color-text);
   overflow-wrap: anywhere;
 
-  h2,
+  h3,
   p {
     margin: 0;
   }

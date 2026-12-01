@@ -288,7 +288,7 @@ export class SiteCommandBarComponent {
         icon: '\u21e9',
         title: commandCopy('offline', 'title'),
         detail: commandCopy('offline', 'detail'),
-        url: `${prefix}/offline`,
+        url: `${prefix}/settings?section=offline`,
         keywords: 'offline download save pack kit recap profile profili salva',
         scope: 'current',
       },
@@ -573,7 +573,7 @@ export class SiteCommandBarComponent {
   }
 
   private sameDestination(url: string): boolean {
-    if (url.includes('?quest=')) return url === this.currentUrl();
+    if (url.includes('?')) return url === this.currentUrl();
     return this.normalizeUrl(url) === this.normalizeUrl(this.currentUrl());
   }
 
