@@ -4,7 +4,7 @@ import { type Campaign } from '@guild/models/campaign.model';
 import { type Character } from '@guild/models/character.model';
 import { type Session } from '@guild/models/session.model';
 import { type BilingualText, type CampaignLocaleRegistry } from '@guild/models/language.model';
-import { type Quest } from '@guild/models/quest.model';
+import { catchUpPartyQuests, type Quest } from '@guild/models/quest.model';
 import {
   type OfflineCampaignPack,
   type OfflineCharacterSnapshot,
@@ -167,7 +167,10 @@ export class OfflinePackService {
       .slice(0, RECENT_RECAP_LIMIT)
       .map(recapSnapshot);
 
-    if (characters.length === 0 && recaps.length === 0) {
+    const quests = input.quests.filter(
+      (quest) => quest.scope === 'party' && quest.audience === 'party',
+    );
+    if (characters.length === 0 && recaps.length === 0 && catchUpPartyQuests(quests).length === 0) {
       return { ok: false, cachedImageCount: 0, characterCount: 0, recapCount: 0, reason: 'empty' };
     }
 
@@ -185,7 +188,7 @@ export class OfflinePackService {
       preparedAt: new Date().toISOString(),
       characters,
       recaps,
-      quests: input.quests.filter((quest) => quest.scope === 'party' && quest.audience === 'party'),
+      quests,
     };
     const next = { ...this.storedPacks(), [input.campaignId]: pack };
 

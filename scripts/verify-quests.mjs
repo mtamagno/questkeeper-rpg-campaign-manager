@@ -41,6 +41,16 @@ assert.deepEqual(gameNightCharacterQuests(characterQuests, undefined), []);
 assert.deepEqual(gameNightCharacterQuests(characterQuests, 'bard').map(({ quest }) => quest.id), ['first']);
 assert.deepEqual(gameNightCharacterQuests(characterQuests, 'missing'), []);
 
+const largePublicQuests = Array.from({ length: 1_000 }, (_, i) =>
+  recapCase('objective-' + String(i).padStart(4, '0'), {
+    importance: i >= 998 ? 'critical' : 'minor',
+  }),
+);
+assert.deepEqual(
+  catchUpPartyQuests([...largePublicQuests, ...characterQuests]).map(({ quest }) => quest.id),
+  ['objective-0998', 'objective-0999', 'objective-0000'],
+);
+
 async function json(path, fallback) {
   try { return JSON.parse(await readFile(path, 'utf8')); }
   catch (error) { if (error.code === 'ENOENT' && fallback !== undefined) return fallback; throw error; }
@@ -130,3 +140,17 @@ for (const token of [
 }
 console.log(`Quest contract verified across ${campaigns.length} campaign(s) and ${count} quest(s).`);
 
+
+
+const offlineMarkup = await readFile(
+  join(readerRoot,'guild','pages','offline-pack','offline-pack.component.html'), 'utf8',
+);
+const offlineCode = await readFile(
+  join(readerRoot,'guild','pages','offline-pack','offline-pack.component.ts'), 'utf8',
+);
+const offlineService = await readFile(
+  join(readerRoot,'guild','services','offlinePack.service.ts'), 'utf8',
+);
+assert.match(offlineMarkup, /printObjectives\(questObjectivesPanel\)/);
+assert.match(offlineCode, /catchUpPartyQuests\(/);
+assert.match(offlineService, /quest\.scope === 'party' && quest\.audience === 'party'/);

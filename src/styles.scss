@@ -2,11 +2,11 @@
 @use 'styles/main';
 
 @media print {
-  body.questkeeper-print-keepsakes app-root {
+  body.questkeeper-print-region app-root {
     display: none !important;
   }
 
-  body.questkeeper-print-keepsakes .questkeeper-print-root {
+  body.questkeeper-print-region .questkeeper-print-root {
     display: block;
     width: 100%;
   }

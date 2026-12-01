@@ -31,6 +31,7 @@ interface SearchDocument {
   readonly fields: ReadonlyArray<string>;
   readonly route: ReadonlyArray<string>;
   readonly fragment?: string;
+  readonly questId?: string;
 }
 
 interface IndexedDocument extends SearchDocument {
@@ -71,12 +72,6 @@ export function buildCampaignSearch(
   const local = (...values: ReadonlyArray<LocalizedText | undefined>): ReadonlyArray<string> =>
     values.map(localized);
   const documents: SearchDocument[] = [];
-  const entityNames = new Map<string, string>([
-    ...source.characters.map((item): [string, string] => [item.id, item.name]),
-    ...source.npcs.map((item): [string, string] => [item.id, item.name]),
-    ...source.maps.map((item): [string, string] => [item.id, localized(item.name)]),
-    ...source.sessions.map((item): [string, string] => [item.id, localized(item.title)]),
-  ]);
   const root = ['/', campaignId];
 
   for (const session of source.sessions) {
@@ -152,6 +147,27 @@ export function buildCampaignSearch(
       });
     }
   }
+  return indexSearchDocuments([
+    ...documents,
+    ...questSearchDocuments(campaignId, source, localized),
+  ]);
+}
+
+function questSearchDocuments(
+  campaignId: string,
+  source: SearchSources,
+  localized: (text: LocalizedText | undefined) => string,
+): ReadonlyArray<SearchDocument> {
+  const local = (...values: ReadonlyArray<LocalizedText | undefined>): ReadonlyArray<string> =>
+    values.map(localized);
+  const documents: SearchDocument[] = [];
+  const root = ['/', campaignId];
+  const entityNames = new Map<string, string>([
+    ...source.characters.map((item): [string, string] => [item.id, item.name]),
+    ...source.npcs.map((item): [string, string] => [item.id, item.name]),
+    ...source.maps.map((item): [string, string] => [item.id, localized(item.name)]),
+    ...source.sessions.map((item): [string, string] => [item.id, localized(item.title)]),
+  ]);
   for (const quest of source.quests) {
     if (quest.audience !== 'party') continue;
     const owner =
@@ -161,6 +177,7 @@ export function buildCampaignSearch(
     if (quest.scope === 'character' && !owner) continue;
     documents.push({
       id: 'quest:' + quest.id,
+      questId: quest.id,
       group: 'quest',
       title: localized(quest.title),
       context: owner?.name ?? '',
@@ -176,6 +193,20 @@ export function buildCampaignSearch(
       ],
     });
   }
+  return documents;
+}
+
+export function buildCampaignQuestSearch(
+  campaignId: string,
+  source: SearchSources,
+  localized: (text: LocalizedText | undefined) => string,
+): ReadonlyArray<IndexedDocument> {
+  return indexSearchDocuments(questSearchDocuments(campaignId, source, localized));
+}
+
+function indexSearchDocuments(
+  documents: ReadonlyArray<SearchDocument>,
+): ReadonlyArray<IndexedDocument> {
   return documents
     .filter(({ title }) => title.trim())
     .map((entry) => {
@@ -234,4 +265,31 @@ export function searchCampaign(
         a.entry.id.localeCompare(b.entry.id),
     )
     .map(({ entry, snippet }) => ({ ...entry, snippet }));
+}
+
+/** Navigation-only quest matches keep the index and formatting in the lazy search chunk. */
+export function questNavigation(
+  index: ReadonlyArray<IndexedDocument>,
+  query: string,
+  detail: string,
+) {
+  return searchCampaign(index, query)
+    .slice(0, 8)
+    .map((item) => {
+      const path = '/' + item.route.slice(1).map(encodeURIComponent).join('/');
+      const url =
+        path +
+        '?quest=' +
+        encodeURIComponent(item.questId ?? '') +
+        (item.fragment ? '#' + encodeURIComponent(item.fragment) : '');
+      return {
+        id: item.id,
+        icon: '◇',
+        title: item.title,
+        detail,
+        url,
+        keywords: '',
+        scope: 'current' as const,
+      };
+    });
 }

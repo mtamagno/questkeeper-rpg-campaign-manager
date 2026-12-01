@@ -73,7 +73,11 @@
         <ul class="campaign-search__results">
           @for (item of group.items.slice(0, selected() ? limit() : 4); track item.id) {
             <li>
-              <a [routerLink]="item.route" [fragment]="item.fragment">
+              <a
+                [routerLink]="item.route"
+                [fragment]="item.fragment"
+                [queryParams]="item.questId ? { quest: item.questId } : null"
+              >
                 <strong>{{ item.title }}</strong>
                 @if (item.context) {
                   <span>{{ item.context }}</span>

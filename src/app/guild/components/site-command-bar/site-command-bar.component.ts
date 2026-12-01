@@ -14,6 +14,7 @@ import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
 import { CampaignService } from '@guild/services/campaign.service';
+import { DataService } from '@guild/services/data.service';
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
 import { UiTextService } from '@guild/services/uiText.service';
 import { GuidedTourService } from '@guild/services/guidedTour.service';
@@ -22,6 +23,8 @@ import { JourneyMemoryService, type JourneyPage } from '@guild/services/journeyM
 import { activeElement, restoreFocus, trapTabKey } from '@guild/utils/focusTrap';
 import { MyCharacterService } from '@guild/services/myCharacter.service';
 import { LocalManagerBridgeService } from '@guild/services/localManagerBridge.service';
+
+import type * as CampaignSearchModule from '@guild/utils/campaignSearch';
 
 interface NavigationCommand {
   readonly id: string;
@@ -75,6 +78,24 @@ export class SiteCommandBarComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly campaigns = inject(CampaignService);
   private readonly campaignLocale = inject(CampaignLocaleService);
+  private readonly data = inject(DataService);
+  private readonly questSearch = signal<typeof CampaignSearchModule | undefined>(undefined);
+  private readonly questIndex = computed(() => {
+    const id = this.campaigns.activeCampaignId();
+    const search = this.questSearch();
+    if (!id || !search || !this.data.isCurrentCampaignLoaded()) return [];
+    return search.buildCampaignQuestSearch(
+      id,
+      {
+        sessions: this.data.sessions(),
+        characters: this.data.characters(),
+        npcs: this.data.npcs(),
+        maps: this.data.maps(),
+        quests: this.data.quests(),
+      },
+      (value) => this.campaignLocale.resolve(value),
+    );
+  });
   readonly uiText = inject(UiTextService);
   private readonly guidedTour = inject(GuidedTourService);
   private readonly pwaInstall = inject(PwaInstallService);
@@ -376,13 +397,16 @@ export class SiteCommandBarComponent {
     if (query.length === 0) {
       return this.commands().slice(0, 14);
     }
-    return this.commands()
-      .filter((command): boolean =>
-        `${command.title} ${command.detail} ${command.keywords}`
-          .toLocaleLowerCase()
-          .includes(query),
-      )
-      .slice(0, 18);
+    const matches = this.commands().filter((command): boolean =>
+      `${command.title} ${command.detail} ${command.keywords}`.toLocaleLowerCase().includes(query),
+    );
+    const quests =
+      this.questSearch()?.questNavigation(
+        this.questIndex(),
+        query,
+        this.uiText.text('questLog.title'),
+      ) ?? [];
+    return [...quests, ...matches].slice(0, 18);
   });
 
   readonly activeCommandId = computed((): string | null => {
@@ -419,6 +443,12 @@ export class SiteCommandBarComponent {
     this.query.set('');
     this.activeIndex.set(0);
     this.isOpen.set(true);
+    if (this.activeCampaignId() && !this.questSearch()) {
+      void import('@guild/utils/campaignSearch').then(
+        (module) => this.questSearch.set(module),
+        () => undefined,
+      );
+    }
     setTimeout((): void => this.searchInput()?.nativeElement.focus());
   }
 
@@ -476,7 +506,7 @@ export class SiteCommandBarComponent {
   }
 
   async navigate(url: string): Promise<void> {
-    if (this.normalizeUrl(url) === this.normalizeUrl(this.currentUrl())) {
+    if (this.sameDestination(url)) {
       this.close();
       return;
     }
@@ -539,7 +569,12 @@ export class SiteCommandBarComponent {
   }
 
   isCurrent(command: NavigationCommand): boolean {
-    return this.normalizeUrl(command.url) === this.normalizeUrl(this.currentUrl());
+    return this.sameDestination(command.url);
+  }
+
+  private sameDestination(url: string): boolean {
+    if (url.includes('?quest=')) return url === this.currentUrl();
+    return this.normalizeUrl(url) === this.normalizeUrl(this.currentUrl());
   }
 
   private normalizeUrl(url: string): string {

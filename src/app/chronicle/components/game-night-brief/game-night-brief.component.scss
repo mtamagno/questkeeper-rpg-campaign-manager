@@ -166,6 +166,13 @@
       color: var(--qk-color-accent-text);
     }
 
+    section > a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-inline-end: $spacing-sm;
+    }
+
     ul {
       padding-inline-start: $spacing-lg;
     }

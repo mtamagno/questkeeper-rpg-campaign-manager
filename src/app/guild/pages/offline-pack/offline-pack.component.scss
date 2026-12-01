@@ -573,3 +573,46 @@
     animation: none;
   }
 }
+
+.offline-pack__objectives {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--qk-color-border);
+  border-radius: 0.8rem;
+  background: var(--qk-color-surface);
+  color: var(--qk-color-text);
+  overflow-wrap: anywhere;
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  strong {
+    color: var(--qk-color-accent-text);
+  }
+
+  li + li {
+    margin-top: 0.65rem;
+  }
+}
+
+@media print {
+  .offline-pack__print-objectives {
+    display: none;
+  }
+
+  .offline-pack__objectives {
+    padding: 0;
+    border: 0;
+    background: white;
+    color: black;
+
+    strong {
+      color: black;
+    }
+
+    li {
+      break-inside: avoid;
+    }
+  }
+}

@@ -106,7 +106,12 @@
             <ul>
               @for (entry of activePartyQuests(); track entry.quest.id) {
                 <li>
-                  <strong>{{ entry.quest.title | bilingual }}</strong>
+                  <a
+                    [routerLink]="['/', campaignId(), 'campaign', 'quests']"
+                    [queryParams]="{ quest: entry.quest.id }"
+                  >
+                    {{ entry.quest.title | bilingual }}
+                  </a>
                   <p>{{ entry.current.nextObjective | bilingual }}</p>
                 </li>
               }

@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -15,6 +16,8 @@ import { CampaignService } from '@guild/services/campaign.service';
 import { LanguageService } from '@guild/services/language.service';
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
 import { OfflinePackService } from '@guild/services/offlinePack.service';
+import { catchUpPartyQuests } from '@guild/models/quest.model';
+import { printRegion } from '@guild/utils/printRegion';
 import { UiTextService } from '@guild/services/uiText.service';
 
 type PreparationState = 'idle' | 'preparing' | 'ready' | 'error' | 'removed';
@@ -30,6 +33,7 @@ type PreparationState = 'idle' | 'preparing' | 'ready' | 'error' | 'removed';
 })
 export class OfflinePackComponent {
   private readonly data = inject(DataService);
+  private readonly document = inject(DOCUMENT);
   private readonly campaigns = inject(CampaignService);
   private readonly language = inject(LanguageService);
   private readonly campaignLocale = inject(CampaignLocaleService);
@@ -47,14 +51,28 @@ export class OfflinePackComponent {
   readonly cachedImageCount = signal(0);
 
   readonly pack = computed(() => this.offline.packFor(this.campaignId()));
+  readonly gameNightName = computed(() =>
+    this.data.isCurrentCampaignLoaded()
+      ? (this.data.campaign()?.name ?? this.pack()?.campaignName)
+      : this.pack()?.campaignName,
+  );
+  readonly questObjectives = computed(() =>
+    catchUpPartyQuests(
+      this.isOnline() && this.data.isCurrentCampaignLoaded()
+        ? this.data.quests()
+        : (this.pack()?.quests ?? []),
+    ),
+  );
   readonly recentSessions = computed(() =>
     [...this.data.sortedSessions()].sort((a, b) => b.sessionNumber - a.sessionNumber).slice(0, 3),
   );
   readonly canPrepare = computed(
     () =>
       this.isOnline() &&
-      !this.isLoading() &&
-      (this.selectedCharacterIds().size > 0 || this.recentSessions().length > 0) &&
+      this.data.isCurrentCampaignLoaded() &&
+      (this.selectedCharacterIds().size > 0 ||
+        this.recentSessions().length > 0 ||
+        this.questObjectives().length > 0) &&
       this.preparationState() !== 'preparing',
   );
 
@@ -74,6 +92,10 @@ export class OfflinePackComponent {
     );
     this.initializedCampaignId = campaignId;
   });
+
+  printObjectives(region: HTMLElement): void {
+    printRegion(this.document, region);
+  }
 
   toggleCharacter(characterId: string): void {
     this.selectedCharacterIds.update((current): ReadonlySet<string> => {

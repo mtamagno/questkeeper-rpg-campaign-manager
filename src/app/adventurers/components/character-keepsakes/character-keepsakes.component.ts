@@ -1,3 +1,4 @@
+import { printRegion } from '@guild/utils/printRegion';
 import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -78,19 +79,6 @@ export class CharacterKeepsakesComponent {
   }
 
   printArchive(): void {
-    const view = this.document.defaultView;
-    if (view === null) return;
-    const body = this.document.body;
-    const printRoot = this.host.nativeElement.cloneNode(true) as HTMLElement;
-    printRoot.classList.add('questkeeper-print-root');
-    body.append(printRoot);
-    const cleanup = (): void => {
-      body.classList.remove('questkeeper-print-keepsakes');
-      printRoot.remove();
-    };
-    body.classList.add('questkeeper-print-keepsakes');
-    view.addEventListener('afterprint', cleanup, { once: true });
-    view.print();
-    view.setTimeout(cleanup, 30_000);
+    printRegion(this.document, this.host.nativeElement);
   }
 }

@@ -110,11 +110,17 @@
               <h3 id="brief-party-quests">{{ uiText.text('questLog.active') }}</h3>
               <ng-container
                 [ngTemplateOutlet]="objectives"
-                [ngTemplateOutletContext]="{ $implicit: partyQuests() }"
+                [ngTemplateOutletContext]="{
+                  $implicit: partyQuests(),
+                  route: ['/', cId, 'campaign', 'quests'],
+                }"
               />
               <a [routerLink]="['/', cId, 'campaign', 'quests']">{{
                 uiText.text('questLog.title')
               }}</a>
+              <a [routerLink]="['/', cId, 'offline']" fragment="game-night-objectives">
+                {{ uiText.text('offlinePack.printObjectives') }}
+              </a>
             </section>
           }
           @if (selectedCharacterId(); as selectedId) {
@@ -123,7 +129,11 @@
                 <h3 id="brief-personal-quests">{{ uiText.text('questLog.personalTitle') }}</h3>
                 <ng-container
                   [ngTemplateOutlet]="objectives"
-                  [ngTemplateOutletContext]="{ $implicit: personalQuests() }"
+                  [ngTemplateOutletContext]="{
+                    $implicit: personalQuests(),
+                    route: ['/', cId, 'party', selectedId],
+                    fragment: 'personal-quests',
+                  }"
                 />
                 <a [routerLink]="['/', cId, 'party', selectedId]" fragment="personal-quests">{{
                   uiText.text('questLog.personalTitle')
@@ -137,11 +147,13 @@
   }
 }
 
-<ng-template #objectives let-entries>
+<ng-template #objectives let-entries let-route="route" let-fragment="fragment">
   <ul>
     @for (entry of entries; track entry.quest.id) {
       <li>
-        <strong>{{ uiText.localized(entry.quest.title) }}</strong>
+        <a [routerLink]="route" [fragment]="fragment" [queryParams]="{ quest: entry.quest.id }">{{
+          uiText.localized(entry.quest.title)
+        }}</a>
         @if (uiText.localized(entry.current.nextObjective); as objective) {
           <p>{{ objective }}</p>
         }

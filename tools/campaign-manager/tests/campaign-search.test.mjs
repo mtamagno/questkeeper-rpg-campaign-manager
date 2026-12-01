@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  buildCampaignQuestSearch,
   buildCampaignSearch,
+  questNavigation,
   searchCampaign,
 } from '../../../src/app/guild/utils/campaignSearch.ts';
 
@@ -96,4 +98,39 @@ test('campaign search never indexes protected profiles, owner quests or GM quest
     ),
     [],
   );
+});
+
+test('quest-only navigation returns stable permitted IDs and known references', () => {
+  const personal = {
+    ...quest,
+    id: 'public-quest',
+    scope: 'character',
+    ownerCharacterIds: ['aria'],
+  };
+  const brokenPrivate = {
+    ...quest,
+    id: 'protected-quest',
+    audience: 'owners',
+    title: text('Protected secret'),
+    related: [{ id: 'never-resolved', kind: 'location' }],
+  };
+  const navigation = buildCampaignQuestSearch(
+    'fixture',
+    {
+      ...source,
+      quests: [...source.quests, personal, brokenPrivate],
+    },
+    localized,
+  );
+  const hits = searchCampaign(navigation, 'brumes clef');
+  assert.equal(hits.length, 2);
+  assert.ok(hits.every(({ questId }) => ['quest', 'public-quest'].includes(questId)));
+  assert.equal(hits.find(({ questId }) => questId === 'public-quest').fragment, 'personal-quests');
+  assert.ok(
+    questNavigation(navigation, 'brumes clef', 'Quests').some(
+      ({ url }) => url === '/fixture/party/aria?quest=public-quest#personal-quests',
+    ),
+  );
+  assert.deepEqual(searchCampaign(navigation, 'Protected secret'), []);
+  assert.deepEqual(searchCampaign(navigation, 'never-resolved'), []);
 });

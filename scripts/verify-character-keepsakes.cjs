@@ -119,7 +119,7 @@ const manager = fs.readFileSync(
 );
 for (const token of ['visibleKeepsakes', "page?.secrecy === 'party'", "page?.secrecy === 'public'"])
   assert(journal.includes(token), `Journal is missing privacy token ${token}.`);
-for (const token of ['ImageLightboxComponent', 'printArchive', 'questkeeper-print-keepsakes'])
+for (const token of ['ImageLightboxComponent', 'printArchive', 'printRegion'])
   assert(keepsakeComponent.includes(token), `Keepsake reader is missing ${token}.`);
 assert(
   keepsakeTemplate.includes('<app-image-lightbox'),

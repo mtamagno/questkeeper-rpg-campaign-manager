@@ -10,9 +10,12 @@ import {
   inject,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs/operators';
 
 import {
   ACTIVE_QUEST_STATES,
@@ -55,6 +58,10 @@ export class QuestListComponent implements OnDestroy {
   private readonly data = inject(DataService);
   private readonly campaigns = inject(CampaignService);
   private readonly document = inject(DOCUMENT);
+  private readonly linkedQuestId = toSignal(
+    inject(ActivatedRoute).queryParamMap.pipe(map((params) => params.get('quest'))),
+  );
+  private openedLink: string | undefined;
   private readonly dialog = viewChild<ElementRef<HTMLElement>>('questDialog');
   private readonly closeButton = viewChild<ElementRef<HTMLButtonElement>>('closeButton');
   private previouslyFocused: HTMLElement | null = null;
@@ -105,6 +112,26 @@ export class QuestListComponent implements OnDestroy {
   constructor() {
     effect(() => {
       if (this.preferenceKey() !== this.readerScope && this.modalOpen()) this.closeReader();
+    });
+    effect(() => {
+      const id = this.linkedQuestId();
+      const campaignId = this.campaigns.activeCampaignId();
+      if (!id) {
+        this.openedLink = undefined;
+        return;
+      }
+      if (!campaignId || !this.data.isCurrentCampaignLoaded()) return;
+      const link = [campaignId, this.variant(), this.profileId(), id].join('/');
+      const selected = this.projections().find(
+        ({ quest }) => quest.id === id && quest.audience === 'party',
+      );
+      if (!selected || this.openedLink === link) return;
+      this.openedLink = link;
+      untracked(() => {
+        if (!this.modalOpen()) this.openReader();
+        this.filter.set(ACTIVE_QUEST_STATES.has(selected.current.state) ? 'active' : 'archive');
+        this.selectQuest(selected.quest.id);
+      });
     });
   }
 

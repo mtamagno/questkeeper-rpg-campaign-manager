@@ -792,6 +792,8 @@
           }
         },
         "offlinePack": {
+          "questObjectives": "Active party objectives",
+          "printObjectives": "Print party objectives",
           "eyebrow": "Game-night kit",
           "title": "Your chronicle, even offline",
           "description": "Choose the public profiles to take with you. QuestKeeper automatically adds the latest three available recaps.",
@@ -2244,6 +2246,8 @@
           }
         },
         "offlinePack": {
+          "questObjectives": "Obiettivi attivi del gruppo",
+          "printObjectives": "Stampa gli obiettivi del gruppo",
           "eyebrow": "Kit per la serata",
           "title": "La cronaca, anche senza rete",
           "description": "Scegli i profili pubblici da portare con te. QuestKeeper aggiunge automaticamente gli ultimi tre recap disponibili.",

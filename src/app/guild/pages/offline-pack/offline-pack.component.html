@@ -28,6 +28,37 @@
     </div>
   </section>
 
+  @if (questObjectives().length > 0) {
+    <section
+      #questObjectivesPanel
+      class="offline-pack__objectives"
+      id="game-night-objectives"
+      aria-labelledby="offline-quest-objectives"
+    >
+      <header>
+        @if (gameNightName(); as campaignName) {
+          <p>{{ campaignName | bilingual }}</p>
+        }
+        <h2 id="offline-quest-objectives">{{ uiText.text('offlinePack.questObjectives') }}</h2>
+      </header>
+      <ol>
+        @for (entry of questObjectives(); track entry.quest.id) {
+          <li>
+            <strong>{{ entry.quest.title | bilingual }}</strong>
+            <p>{{ entry.current.nextObjective | bilingual }}</p>
+          </li>
+        }
+      </ol>
+      <button
+        type="button"
+        class="qk-button qk-button--secondary offline-pack__print-objectives"
+        (click)="printObjectives(questObjectivesPanel)"
+      >
+        {{ uiText.text('offlinePack.printObjectives') }}
+      </button>
+    </section>
+  }
+
   @if (isOnline()) {
     <section class="offline-pack__builder" aria-labelledby="offline-builder-title">
       <header>
