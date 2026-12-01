@@ -35,6 +35,14 @@ export function validateQuest(quest, campaign, path = `quests/${quest?.id ?? 'un
     fail(`${path}.scope`, `must be ${QUEST_SCOPES.join(' or ')}.`);
   if (!QUEST_AUDIENCES.includes(quest.audience))
     fail(`${path}.audience`, `must be ${QUEST_AUDIENCES.join(', ')}.`);
+  if (
+    quest.reviewEvidenceIds !== undefined &&
+    (!Array.isArray(quest.reviewEvidenceIds) ||
+      quest.reviewEvidenceIds.some((id) => !/^[a-f0-9]{64}$/.test(id)) ||
+      new Set(quest.reviewEvidenceIds).size !== quest.reviewEvidenceIds.length)
+  ) {
+    fail(`${path}.reviewEvidenceIds`, 'must contain unique review evidence hashes.');
+  }
   const owners = quest.ownerCharacterIds ?? [];
   if (quest.scope === 'party' && owners.length)
     fail(`${path}.ownerCharacterIds`, 'must be empty for party quests.');

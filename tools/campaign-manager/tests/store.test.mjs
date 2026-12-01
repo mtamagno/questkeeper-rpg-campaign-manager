@@ -8,6 +8,7 @@ import { normalizeCampaignLanguages, normalizeLanguageTag } from '../language-ca
 import { CURATED_PALETTE_ROLES } from '../campaign-palettes.mjs';
 
 import {
+  applyQuestProposal,
   createCampaign,
   deleteCampaign,
   deleteEntity,
@@ -59,6 +60,88 @@ test('creates a complete campaign and reports its counts', async (t) => {
     maps: 0,
     quests: 0,
   });
+});
+
+test('quest proposals use the ordinary save path with durable deduplication and stale history checks', async (t) => {
+  const root = await fixture(t);
+  const {
+    manifestEntry: { localeRegistry },
+  } = await createCampaign(root, {
+    ...campaignInput,
+    languages: ['it', 'fr'],
+    defaultLanguage: 'it',
+  });
+  const campaignId = campaignInput.id;
+  const language = localeRegistry.defaultLocale;
+  const proposal = {
+    operation: 'create',
+    questId: '',
+    scope: 'party',
+    ownerCharacterIds: [],
+    state: 'active',
+    evidence: 'Il gruppo promette di curare il frutteto.',
+    references: [],
+  };
+  const reviewed = {
+    proposal,
+    language,
+    edits: {
+      title: 'Un frutteto da curare',
+      summary: 'La promessa.',
+      progress: 'Il gruppo accetta.',
+      nextObjective: 'Visitare il frutteto.',
+    },
+    sessionDate: '2026-12-01',
+  };
+  const [first, repeated] = await Promise.all([
+    applyQuestProposal(root, campaignId, reviewed),
+    applyQuestProposal(root, campaignId, {
+      ...reviewed,
+      edits: { ...reviewed.edits, title: 'Frutteto e promesse' },
+    }),
+  ]);
+  assert.equal(first.applied, true);
+  assert.deepEqual(repeated, { applied: false, questId: first.questId });
+
+  const campaign = await getCampaign(root, campaignId);
+  const quest = campaign.quests[0];
+  assert.equal(campaign.quests.length, 1);
+  assert.deepEqual(Object.keys(quest.title), [language]);
+  assert.ok(quest.reviewEvidenceIds.every((key) => /^[a-f0-9]{64}$/.test(key)));
+
+  const close = {
+    ...reviewed,
+    proposal: {
+      ...proposal,
+      operation: 'close',
+      questId: quest.id,
+      state: 'completed',
+      evidence: 'Il padrone del frutteto conferma che il lavoro è finito.',
+      baseUpdateId: quest.updates[0].id,
+      baseState: 'active',
+    },
+  };
+  await assert.rejects(applyQuestProposal(root, campaignId, close), /explicitly support/);
+  await assert.rejects(
+    applyQuestProposal(root, campaignId, {
+      ...close,
+      proposal: { ...close.proposal, baseUpdateId: 'old' },
+      edits: { ...close.edits, outcomeConfirmed: true },
+    }),
+    /history changed/,
+  );
+  assert.equal((await getCampaign(root, campaignId)).quests[0].updates.length, 1);
+  const outcome = await applyQuestProposal(root, campaignId, {
+    ...close,
+    edits: { ...close.edits, outcomeConfirmed: true, progress: 'La promessa è stata mantenuta.' },
+  });
+  assert.equal(outcome.applied, true);
+  const finalQuest = (await getCampaign(root, campaignId)).quests[0];
+  assert.deepEqual(
+    finalQuest.updates.map(({ state }) => state),
+    ['active', 'completed'],
+  );
+  assert.ok(finalQuest.updates[1].recordedAt > finalQuest.updates[0].recordedAt);
 });
 
 test('round-trips party and personal quests through the portable bundle', async (t) => {

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 
 import {
+  applyQuestProposal,
   createCampaign,
   deleteCampaign,
   deleteEntity,
@@ -90,6 +91,10 @@ const {
   resolveStoragePaths,
 } = storagePaths;
 
+import { questProposalToken, requireQuestProposalToken } from './quest-proposal-review.mjs';
+
+import { createSessionArtworkWorkflow } from './session-artwork-review.mjs';
+
 const MANAGER_ROOT = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(MANAGER_ROOT, '..', '..');
 await prepareStorage(PROJECT_ROOT);
@@ -106,6 +111,23 @@ const companionHandshakes = new Map();
 const hardwarePromise = detectHardware();
 let activeServer;
 let shuttingDown = false;
+
+const sessionArtwork = createSessionArtworkWorkflow({
+  plan: generateImagePromptsWithText,
+  render: generateDraftImages,
+  async save(job, images) {
+    const savedImages = [];
+    for (const [index, image] of images.entries()) {
+      const saved = await saveImage(PROJECT_ROOT, job.campaignId, {
+        category: 'sessions',
+        fileName: 'ai-session-' + (job.sessionNumber || 'draft') + '-' + (index + 1) + '.webp',
+        dataUrl: image.dataUrl,
+      });
+      savedImages.push({ ...image, path: saved.path, dataUrl: undefined });
+    }
+    return savedImages;
+  },
+});
 
 const TYPES = {
   '.css': 'text/css; charset=utf-8',
@@ -1390,6 +1412,37 @@ async function routeApi(request, response, url) {
   if (
     request.method === 'POST' &&
     parts[3] === 'ai' &&
+    parts[4] === 'continue-session-artwork' &&
+    parts.length === 5
+  ) {
+    const input = await readBody(request);
+    const config = await readAiConfig(PROJECT_ROOT);
+    sendJson(response, 200, await sessionArtwork.continue(campaignId, input, config));
+    return;
+  }
+  if (
+    request.method === 'POST' &&
+    parts[3] === 'ai' &&
+    parts[4] === 'apply-quest-proposal' &&
+    parts.length === 5
+  ) {
+    const { proposal, token, language, edits, sessionDate } = await readBody(request);
+    requireQuestProposalToken(campaignId, language, proposal, token);
+    sendJson(
+      response,
+      200,
+      await applyQuestProposal(PROJECT_ROOT, campaignId, {
+        proposal,
+        language,
+        edits: edits ?? {},
+        sessionDate,
+      }),
+    );
+    return;
+  }
+  if (
+    request.method === 'POST' &&
+    parts[3] === 'ai' &&
     ['process-notes', 'preview-session-notes'].includes(parts[4]) &&
     parts.length === 5
   ) {
@@ -1424,33 +1477,31 @@ async function routeApi(request, response, url) {
       selection: proseEngine,
     });
     const draft = proseResult.draft;
-    const images = [];
-    if (input.includeImages) {
-      const plan = await generateImagePromptsWithText({
-        config,
-        campaign,
-        draft,
-        notes: input.notes,
-        language,
-        selection: promptEngine,
-      });
-      draft.imagePrompts = plan.prompts;
-      const rendered = await generateDraftImages({
-        config,
-        prompts: plan.prompts,
-        selection: imageEngine,
-      });
-      for (const [index, image] of rendered.images.entries()) {
-        const saved = await saveImage(PROJECT_ROOT, campaignId, {
-          category: 'sessions',
-          fileName: `ai-session-${input.sessionNumber || 'draft'}-${index + 1}.webp`,
-          dataUrl: image.dataUrl,
-        });
-        images.push({ ...image, path: saved.path, dataUrl: undefined });
-      }
-    }
+    draft.questProposals = draft.questProposals.map((proposal) => ({
+      proposal,
+      token: questProposalToken(campaignId, language, proposal),
+    }));
+    const artwork = input.includeImages
+      ? await sessionArtwork.start(
+          {
+            campaignId,
+            campaign,
+            draft,
+            notes: input.notes,
+            sessionNumber: input.sessionNumber,
+            language,
+            engines: { imagePrompt: promptEngine, image: imageEngine },
+          },
+          config,
+        )
+      : { generatedImages: [] };
     sendJson(response, 200, {
-      draft: { ...draft, generatedImages: images },
+      draft: {
+        ...draft,
+        imagePrompts: artwork.imagePrompts ?? [],
+        generatedImages: artwork.generatedImages,
+      },
+      pendingArtwork: artwork.pendingArtwork,
       provider: {
         prose: proseEngine,
         imagePrompt: promptEngine,

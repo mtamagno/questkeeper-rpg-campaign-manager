@@ -405,6 +405,7 @@ test('local and remote quest proposals use the same evidence and public context 
     selection: { provider: 'xai', model: 'grok-4-1-fast' },
   });
   assert.equal(local.draft.questProposals.length, 1);
+  assert.ok(local.draft.questReviewNotes.some(({ reason }) => reason === 'unsupported'));
   assert.deepEqual(remote.draft.questProposals, local.draft.questProposals);
   assert.deepEqual(local.draft.questProposals[0].title, quest.title);
   assert.equal(local.draft.questProposals[0].evidence, evidence);

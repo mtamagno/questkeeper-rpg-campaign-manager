@@ -2886,7 +2886,7 @@ function entityForm(type, item = {}) {
           hint: 'The chosen translation is populated; the others remain available for review or later translation.',
         },
       ),
-      `<div class="ai-compose field--wide"><div><strong>Turn notes into a reviewable draft</strong><small>Choose the engine for each job. Nothing is saved until you review and choose Save.</small></div><div class="ai-engine-grid">${engineSelect('proseEngine', 'Prose writer', 'prose', 'Turns raw notes into the editable chronicle.')}${engineSelect('imagePromptEngine', 'Visual prompt writer', 'imagePrompt', 'Plans what to illustrate and where it belongs.')}${engineSelect('imageEngine', 'Image renderer', 'image', 'Renders the approved visual prompts.')}</div><div class="action-row"><button class="secondary-button" type="button" data-ai-notes="text">Process notes</button><button class="primary-button" type="button" data-ai-notes="images">Process notes with images</button></div><section class="ai-remote-preview" data-ai-remote-preview tabindex="-1" aria-labelledby="ai-remote-preview-title" hidden><h3 id="ai-remote-preview-title">Review what leaves this device</h3><ul data-ai-remote-steps></ul><label class="consent-check"><input name="remoteConsent" type="checkbox" /> I consent to sending this content to the listed remote models.</label><small>Select the same processing action again to continue.</small></section><div class="ai-review" data-ai-review hidden></div></div>`,
+      `<div class="ai-compose field--wide"><div><strong>Turn notes into a reviewable draft</strong><small>Choose the engine for each job. Nothing is saved until you review and choose Save.</small></div><div class="ai-engine-grid">${engineSelect('proseEngine', 'Prose writer', 'prose', 'Turns raw notes into the editable chronicle.')}${engineSelect('imagePromptEngine', 'Visual prompt writer', 'imagePrompt', 'Plans what to illustrate and where it belongs.')}${engineSelect('imageEngine', 'Image renderer', 'image', 'Renders the approved visual prompts.')}</div><div class="action-row"><button class="secondary-button" type="button" data-ai-notes="text">Process notes</button><button class="primary-button" type="button" data-ai-notes="images">Process notes with images</button></div><section class="ai-remote-preview" data-ai-remote-preview tabindex="-1" aria-labelledby="ai-remote-preview-title" hidden><h3 id="ai-remote-preview-title">Review what leaves this device</h3><ul data-ai-remote-steps></ul><label class="consent-check"><input name="remoteConsent" type="checkbox" /> I consent to sending this content to the listed remote models.</label><small>Select the same processing action again to continue.</small></section><section class="ai-remote-preview" data-ai-artwork-review tabindex="-1" hidden></section><div class="ai-review" data-ai-review tabindex="-1" hidden></div></div>`,
       `</div></details>`,
       section('Review and edit the chronicle'),
       section('Narrative presentation'),
@@ -4279,38 +4279,202 @@ function imagePlacementOptions(language, selected) {
     .join('');
 }
 
-function renderQuestProposalReview(proposals) {
-  if (!proposals?.length) return '';
+function questReviewField(key, label, value, limit) {
+  return `<label class="field"><span>${escapeHtml(label)}</span><textarea rows="2" maxlength="${limit}" data-quest-edit="${key}">${escapeHtml(value)}</textarea></label>`;
+}
+
+function renderQuestProposalReview(draft, language) {
+  const { questProposals = [], questReviewNotes = [] } = draft;
+  if (!questProposals.length && !questReviewNotes.length) return '';
   const labels = {
     create: 'New quest',
     'append-update': 'Quest update',
     link: 'Quest reference',
     close: 'Quest outcome',
   };
-  return `<details open class="ai-quest-review">
+  const registry = state.campaign.localeContract?.registry;
+  const primary = registry?.defaultLocale ?? state.campaign.manifestEntry.defaultLanguage;
+  return `<details open class="ai-quest-review" tabindex="-1">
     <summary>Quest proposals</summary>
-    <p>Review the evidence, then enter approved changes in the Quest Log.</p>
-    <ul>${proposals
-      .map(
-        (proposal) => `<li>
-      <strong>${escapeHtml(labels[proposal.operation])} ? ${escapeHtml(typeof proposal.title === 'string' ? proposal.title : localized(proposal.title))}</strong>
-      <p><span class="tag">${escapeHtml(proposal.state)}</span> ${escapeHtml(proposal.progress)}</p>
-      ${proposal.references.length ? `<p><strong>References</strong> ${escapeHtml(proposal.references.map(({ kind, id }) => kind + ': ' + id).join(' ? '))}</p>` : ''}
-      ${proposal.nextObjective ? `<p><strong>Next objective</strong> ${escapeHtml(proposal.nextObjective)}</p>` : ''}
-      <blockquote>${escapeHtml(proposal.evidence)}</blockquote>
-      ${proposal.reviewNotes ? `<small>${escapeHtml(proposal.reviewNotes)}</small>` : ''}
-    </li>`,
-      )
+    <p>Review and apply each quest proposal individually.</p>
+    <p role="status" data-quest-proposal-status></p>
+    ${questProposals.length ? '<button class="secondary-button" type="button" data-quest-proposal-action="reject-all">Reject all quest proposals</button>' : ''}
+    <ul>${questProposals
+      .map(({ proposal, token }) => {
+        const currentTitle =
+          typeof proposal.title === 'string' ? proposal.title : localized(proposal.title, language);
+        const states =
+          proposal.operation === 'close'
+            ? ['completed', 'failed', 'abandoned']
+            : proposal.operation === 'create'
+              ? ['rumour', 'active']
+              : ['rumour', 'active', 'paused'];
+        const creating = proposal.operation === 'create';
+        return `<li class="ai-quest-card" data-quest-proposal="${escapeHtml(token)}">
+        <strong>${escapeHtml(labels[proposal.operation])} · ${escapeHtml(currentTitle)}</strong>
+        <blockquote translate="no">${escapeHtml(proposal.evidence)}</blockquote>
+        ${proposal.reviewNotes ? `<p translate="no">${escapeHtml(proposal.reviewNotes)}</p>` : ''}
+        ${proposal.references.length ? `<p><strong>References</strong> ${escapeHtml(proposal.references.map(({ kind, id }) => kind + ': ' + id).join(' · '))}</p>` : ''}
+        ${proposal.ownerCharacterIds.length ? `<p><strong>Personal quest owners</strong> ${escapeHtml(proposal.ownerCharacterIds.map((id) => state.campaign.characters.find((item) => item.id === id)?.name ?? id).join(', '))}</p>` : ''}
+        ${creating ? questReviewField('title', 'Title', currentTitle, 180) + questReviewField('summary', 'Summary', proposal.progress, 1000) : ''}
+        ${creating && primary !== language ? `<p><strong>Default campaign language</strong> ${escapeHtml(primary)}</p>${questReviewField('primaryTitle', 'Title', '', 180)}${questReviewField('primarySummary', 'Summary', '', 1000)}` : ''}
+        ${
+          proposal.operation !== 'link'
+            ? `
+          <label class="field"><span>State</span><select data-quest-edit="state">
+            ${states.map((value) => `<option value="${value}" ${value === proposal.state ? 'selected' : ''}>${value}</option>`).join('')}
+          </select></label>
+          ${questReviewField('progress', 'Quest progress', proposal.progress, 1000)}
+          ${questReviewField('nextObjective', 'Next objective', proposal.nextObjective, 500)}
+        `
+            : ''
+        }
+        ${proposal.operation === 'close' ? '<label class="consent-check"><input type="checkbox" data-quest-edit="outcomeConfirmed" /> The notes explicitly support this outcome.</label>' : ''}
+        ${creating && proposal.scope === 'character' ? '<label class="consent-check"><input type="checkbox" data-quest-edit="ownershipConfirmed" /> The notes explicitly support these owners.</label>' : ''}
+        <div class="action-row">
+          <button class="primary-button" type="button" data-quest-proposal-action="apply">Apply quest proposal</button>
+          <button class="secondary-button" type="button" data-quest-proposal-action="reject">Reject proposal</button>
+        </div>
+      </li>`;
+      })
       .join('')}</ul>
+    ${
+      questReviewNotes.length
+        ? `<details><summary>Quest items requiring review</summary><ul>${questReviewNotes
+            .map(
+              (item) => `<li>
+      <span>${item.reason === 'ambiguous' ? 'The model flagged ambiguous evidence.' : 'The proposal could not be verified against the supplied notes or references.'}</span>
+      ${item.evidence ? `<blockquote translate="no">${escapeHtml(item.evidence)}</blockquote>` : ''}
+    </li>`,
+            )
+            .join('')}</ul></details>`
+        : ''
+    }
   </details>`;
 }
 
-function renderAiReview(draft, language) {
+async function resolveQuestProposal(button) {
+  const editor = state.editor;
+  if (!editor?.aiDraft || editor.questReviewRunning) return;
+  const campaignId = state.selectedId;
+  const section = button.closest('.ai-quest-review');
+  const status = section.querySelector('[data-quest-proposal-status]');
+  const action = button.dataset.questProposalAction;
+  const card = button.closest('[data-quest-proposal]');
+  const token = card?.dataset.questProposal;
+  const forget = (message) => {
+    editor.aiDraft.questProposals = editor.aiDraft.questProposals.filter(
+      (item) => action !== 'reject-all' && item.token !== token,
+    );
+    if (action === 'reject-all')
+      section.querySelectorAll('[data-quest-proposal]').forEach((item) => item.remove());
+    else card.remove();
+    if (!editor.aiDraft.questProposals.length)
+      section.querySelector('[data-quest-proposal-action="reject-all"]')?.remove();
+    status.textContent = translate(message);
+    section.focus();
+  };
+  if (action === 'reject' || action === 'reject-all') {
+    forget(action === 'reject-all' ? 'Quest proposals rejected.' : 'Quest proposal rejected.');
+    return;
+  }
+  const item = editor.aiDraft.questProposals.find((proposal) => proposal.token === token);
+  if (!item) return;
+  const edits = Object.fromEntries(
+    [...card.querySelectorAll('[data-quest-edit]')].map((element) => [
+      element.dataset.questEdit,
+      element.type === 'checkbox' ? element.checked : element.value,
+    ]),
+  );
+  const controls = [...section.querySelectorAll('[data-quest-proposal-action]')];
+  editor.questReviewRunning = true;
+  controls.forEach((element) => {
+    element.disabled = true;
+  });
+  try {
+    const result = await api(
+      `/api/campaigns/${encodeURIComponent(campaignId)}/ai/apply-quest-proposal`,
+      {
+        method: 'POST',
+        body: JSON.stringify({
+          ...item,
+          language: editor.aiLanguage,
+          edits,
+          sessionDate: fields.querySelector('[name="date"]')?.value,
+        }),
+      },
+    );
+    if (state.editor !== editor || state.selectedId !== campaignId) return;
+    forget(result.applied ? 'Quest proposal applied.' : 'This quest evidence was already applied.');
+  } catch (error) {
+    status.textContent = translate(error.message);
+  } finally {
+    editor.questReviewRunning = false;
+    controls.forEach((element) => {
+      element.disabled = false;
+    });
+  }
+}
+
+function renderArtworkReview(pending) {
+  const panel = fields.querySelector('[data-ai-artwork-review]');
+  if (!panel) return;
+  panel.hidden = !pending;
+  panel.replaceChildren();
+  if (!pending) return;
+  const input = Array.isArray(pending.input) ? pending.input.join('\n\n') : pending.input;
+  panel.innerHTML = `<h3>Review the exact illustration input</h3>
+    <p translate="no">${escapeHtml(pending.provider)} · ${escapeHtml(pending.model)}</p>
+    <details open><summary>Data sent to this model</summary><pre translate="no" tabindex="0">${escapeHtml(input)}</pre></details>
+    <div class="action-row">
+      <button class="primary-button" type="button" data-artwork-decision="approve">Approve and send illustration input</button>
+      <button class="secondary-button" type="button" data-artwork-decision="reject">Keep the draft without illustrations</button>
+    </div>`;
+  window.managerI18n?.translateTree?.(panel);
+  panel.focus();
+}
+
+async function continueArtwork(button) {
+  const editor = state.editor;
+  const campaignId = state.selectedId;
+  const pending = editor?.pendingArtwork;
+  if (!pending || button.disabled) return;
+  const panel = button.closest('[data-ai-artwork-review]');
+  const controls = [...panel.querySelectorAll('button')];
+  controls.forEach((element) => {
+    element.disabled = true;
+  });
+  try {
+    const result = await api(
+      `/api/campaigns/${encodeURIComponent(campaignId)}/ai/continue-session-artwork`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ token: pending.token, decision: button.dataset.artworkDecision }),
+      },
+    );
+    if (state.editor !== editor || state.selectedId !== campaignId) return;
+    editor.pendingArtwork = result.pendingArtwork;
+    editor.aiImages = result.generatedImages ?? [];
+    editor.aiDraft.imagePrompts = result.imagePrompts ?? [];
+    editor.aiDraft.generatedImages = editor.aiImages;
+    renderAiReview(editor.aiDraft, editor.aiLanguage, true);
+    renderArtworkReview(editor.pendingArtwork);
+    if (!editor.pendingArtwork) fields.querySelector('[data-ai-review]')?.focus();
+  } finally {
+    controls.forEach((element) => {
+      element.disabled = false;
+    });
+  }
+}
+
+function renderAiReview(draft, language, preserveQuests = false) {
   const review = fields.querySelector('[data-ai-review]');
   if (!review) return;
   review.hidden = false;
   const images = state.editor.aiImages ?? [];
-  review.innerHTML = `<strong>Draft ready for the Game Master</strong><p>${escapeHtml(draft.summary)}</p>${images.length ? `<div class="ai-image-review"><div class="ai-image-review__intro"><strong>Place the illustrations in the chronicle</strong><small>Each image is attached immediately after the scene you select. Captions and accessibility text remain editable.</small></div>${images.map((image, index) => `<article class="ai-image-card"><img src="${escapeHtml(campaignAsset(image.path))}" alt="" /><div><label class="field"><span>Insert position</span><select data-ai-image-field="afterSection" data-ai-image-index="${index}">${imagePlacementOptions(language, image.afterSection)}</select></label><label class="field"><span>Caption</span><input value="${escapeHtml(image.caption)}" data-ai-image-field="caption" data-ai-image-index="${index}" /></label><label class="field"><span>Accessibility text</span><textarea data-ai-image-field="alt" data-ai-image-index="${index}">${escapeHtml(image.alt)}</textarea></label></div></article>`).join('')}</div>` : ''}${draft.suggestions.length ? `<details><summary>${draft.suggestions.length} optional archive suggestion${draft.suggestions.length === 1 ? '' : 's'}</summary><ul>${draft.suggestions.map((item) => `<li><strong>${escapeHtml(item.kind)} · ${escapeHtml(item.subject)}</strong><br />${escapeHtml(item.proposal)}<small>Evidence: ${escapeHtml(item.evidence)}</small></li>`).join('')}</ul></details>` : ''}${renderQuestProposalReview(draft.questProposals)}<small>Review the fields below. Suggestions are never applied automatically.</small>`;
+  const existingQuests = preserveQuests ? review.querySelector('.ai-quest-review') : undefined;
+  review.innerHTML = `<strong>Draft ready for the Game Master</strong><p>${escapeHtml(draft.summary)}</p>${images.length ? `<div class="ai-image-review"><div class="ai-image-review__intro"><strong>Place the illustrations in the chronicle</strong><small>Each image is attached immediately after the scene you select. Captions and accessibility text remain editable.</small></div>${images.map((image, index) => `<article class="ai-image-card"><img src="${escapeHtml(campaignAsset(image.path))}" alt="" /><div><label class="field"><span>Insert position</span><select data-ai-image-field="afterSection" data-ai-image-index="${index}">${imagePlacementOptions(language, image.afterSection)}</select></label><label class="field"><span>Caption</span><input value="${escapeHtml(image.caption)}" data-ai-image-field="caption" data-ai-image-index="${index}" /></label><label class="field"><span>Accessibility text</span><textarea data-ai-image-field="alt" data-ai-image-index="${index}">${escapeHtml(image.alt)}</textarea></label></div></article>`).join('')}</div>` : ''}${draft.suggestions.length ? `<details><summary>${draft.suggestions.length} optional archive suggestion${draft.suggestions.length === 1 ? '' : 's'}</summary><ul>${draft.suggestions.map((item) => `<li><strong>${escapeHtml(item.kind)} · ${escapeHtml(item.subject)}</strong><br />${escapeHtml(item.proposal)}<small>Evidence: ${escapeHtml(item.evidence)}</small></li>`).join('')}</ul></details>` : ''}${renderQuestProposalReview(draft, language)}<small>Review the fields below. Suggestions are never applied automatically.</small>`;
+  if (existingQuests) review.querySelector('.ai-quest-review')?.replaceWith(existingQuests);
 }
 
 function setFormValue(name, value) {
@@ -4622,7 +4786,9 @@ async function processSessionNotes(includeImages) {
     editor.aiImages = draft.generatedImages ?? [];
     editor.aiDraft = draft;
     editor.aiLanguage = language;
+    editor.pendingArtwork = result.pendingArtwork;
     renderAiReview(draft, language);
+    renderArtworkReview(editor.pendingArtwork);
     toast('Editable draft created. Review it before saving.');
   } finally {
     actionButtons.forEach((item) => {
@@ -5672,6 +5838,16 @@ fields.addEventListener('click', (event) => {
   const entityButton = event.target.closest('[data-ai-entity]');
   if (entityButton) {
     processEntityImport(entityButton.dataset.aiEntity).catch((error) => toast(error.message, true));
+    return;
+  }
+  const questAction = event.target.closest('[data-quest-proposal-action]');
+  if (questAction) {
+    resolveQuestProposal(questAction).catch((error) => toast(error.message, true));
+    return;
+  }
+  const artworkAction = event.target.closest('[data-artwork-decision]');
+  if (artworkAction) {
+    continueArtwork(artworkAction).catch((error) => toast(error.message, true));
     return;
   }
   const button = event.target.closest('[data-ai-notes]');

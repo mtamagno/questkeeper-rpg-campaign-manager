@@ -16,6 +16,9 @@ const QUEST_PROPOSAL_FIELDS = {
   operation: { type: 'string', enum: QUEST_PROPOSAL_OPERATIONS },
   questId: { type: 'string' },
   title: { type: 'string' },
+  scope: { type: 'string', enum: ['party', 'character'] },
+  ownerCharacterIds: { type: 'array', items: { type: 'string' } },
+  reviewOnly: { type: 'boolean' },
   state: { type: 'string', enum: QUEST_STATES },
   progress: { type: 'string' },
   nextObjective: { type: 'string' },
@@ -420,9 +423,9 @@ function parseDraft(value) {
   return parsed;
 }
 
-function partyQuestContext(campaign) {
+function publicQuestContext(campaign) {
   return (campaign.quests ?? [])
-    .filter((quest) => quest.scope === 'party' && quest.audience === 'party')
+    .filter((quest) => quest.audience === 'party')
     .flatMap((quest) => {
       const current = currentQuestUpdate(quest);
       if (!current || QUEST_TERMINAL_STATES.has(current.state)) return [];
@@ -430,6 +433,9 @@ function partyQuestContext(campaign) {
         {
           id: quest.id,
           title: quest.title,
+          scope: quest.scope,
+          ownerCharacterIds: quest.ownerCharacterIds ?? [],
+          baseUpdateId: current.id,
           state: current.state,
           nextObjective: current.nextObjective,
         },
@@ -442,7 +448,7 @@ function normalizedEvidence(value) {
 }
 
 function reviewQuestProposals(rawProposals, campaign, notes) {
-  const visibleQuests = new Map(partyQuestContext(campaign).map((quest) => [quest.id, quest]));
+  const visibleQuests = new Map(publicQuestContext(campaign).map((quest) => [quest.id, quest]));
   const knownIds = {
     session: new Set(
       campaign.sessions
@@ -457,6 +463,7 @@ function reviewQuestProposals(rawProposals, campaign, notes) {
   const cleanNotes = normalizedEvidence(notes);
   const sourceId = createHash('sha256').update(cleanNotes).digest('hex');
   const reviewed = new Map();
+  const reviewNotes = [];
 
   for (const candidate of (Array.isArray(rawProposals) ? rawProposals : []).slice(
     0,
@@ -468,9 +475,46 @@ function reviewQuestProposals(rawProposals, campaign, notes) {
     const evidence = normalizedEvidence(candidate?.evidence);
     const existing = visibleQuests.get(questId);
 
-    if (!QUEST_PROPOSAL_OPERATIONS.includes(operation) || !QUEST_STATES.includes(state)) continue;
-    if (evidence.length < 12 || evidence.length > 420 || !cleanNotes.includes(evidence)) continue;
+    const flag = (reason) =>
+      reviewNotes.push({
+        reason,
+        evidence:
+          evidence.length >= 12 && evidence.length <= 420 && cleanNotes.includes(evidence)
+            ? evidence
+            : '',
+      });
+    const identifiedScope = existing?.scope ?? candidate?.scope ?? 'party';
+    const ownerCharacterIds = existing?.ownerCharacterIds ?? candidate?.ownerCharacterIds ?? [];
+    const scopeIsValid =
+      ['party', 'character'].includes(identifiedScope) &&
+      Array.isArray(ownerCharacterIds) &&
+      new Set(ownerCharacterIds).size === ownerCharacterIds.length &&
+      ownerCharacterIds.every((id) => knownIds.character.has(id)) &&
+      (identifiedScope === 'party' ? ownerCharacterIds.length === 0 : ownerCharacterIds.length > 0);
+    const ownersInEvidence =
+      !ownerCharacterIds.length ||
+      ownerCharacterIds.every((id) => {
+        const owner = campaign.characters.find((item) => item.id === id);
+        return (
+          owner &&
+          [owner.name, owner.id].some(
+            (value) =>
+              typeof value === 'string' &&
+              value.trim() &&
+              evidence.toLowerCase().includes(value.toLowerCase()),
+          )
+        );
+      });
+    if (candidate?.reviewOnly) {
+      flag('ambiguous');
+      continue;
+    }
     if (
+      !QUEST_PROPOSAL_OPERATIONS.includes(operation) ||
+      !QUEST_STATES.includes(state) ||
+      evidence.length < 12 ||
+      evidence.length > 420 ||
+      !cleanNotes.includes(evidence) ||
       !Array.isArray(references) ||
       references.length > 12 ||
       !references.every(
@@ -478,20 +522,25 @@ function reviewQuestProposals(rawProposals, campaign, notes) {
           typeof reference?.id === 'string' &&
           Object.hasOwn(knownIds, reference.kind) &&
           knownIds[reference.kind].has(reference.id),
-      )
-    )
+      ) ||
+      !scopeIsValid
+    ) {
+      flag('unsupported');
       continue;
-
-    if (operation === 'create') {
-      if (questId !== '' || !title || !['active', 'rumour'].includes(state)) continue;
-    } else if (!existing) continue;
+    }
 
     if (
-      operation === 'close' ? !QUEST_TERMINAL_STATES.has(state) : QUEST_TERMINAL_STATES.has(state)
-    )
+      (operation === 'create'
+        ? questId !== '' || !title || !['active', 'rumour'].includes(state) || !ownersInEvidence
+        : !existing) ||
+      (operation === 'close'
+        ? !QUEST_TERMINAL_STATES.has(state)
+        : QUEST_TERMINAL_STATES.has(state)) ||
+      (operation === 'link' ? !references.length || state !== existing?.state : !progress)
+    ) {
+      flag('unsupported');
       continue;
-    if (operation === 'link' && (!references.length || state !== existing.state)) continue;
-    if (operation !== 'link' && !progress) continue;
+    }
 
     const key = JSON.stringify([operation, questId || title.toLowerCase(), evidence]);
     if (reviewed.has(key)) continue;
@@ -499,6 +548,10 @@ function reviewQuestProposals(rawProposals, campaign, notes) {
       operation,
       questId,
       title: existing?.title ?? title,
+      scope: identifiedScope,
+      ownerCharacterIds,
+      baseUpdateId: existing?.baseUpdateId ?? '',
+      baseState: existing?.state ?? '',
       state,
       progress,
       nextObjective: normalizedEvidence(candidate.nextObjective).slice(0, 500),
@@ -508,7 +561,7 @@ function reviewQuestProposals(rawProposals, campaign, notes) {
       reviewNotes: normalizedEvidence(candidate.reviewNotes).slice(0, 500),
     });
   }
-  return [...reviewed.values()];
+  return { proposals: [...reviewed.values()], reviewNotes };
 }
 
 export function buildNotesPrompt({ campaign, notes, language, includeImages }) {
@@ -525,7 +578,7 @@ export function buildNotesPrompt({ campaign, notes, language, includeImages }) {
       name: item.name,
       description: item.description,
     })),
-    partyQuests: partyQuestContext(campaign),
+    publicQuests: publicQuestContext(campaign),
     recentSessions: campaign.sessions.slice(-3).map((item) => ({
       id: item.id,
       title: item.title,
@@ -555,9 +608,9 @@ export function buildNotesPrompt({ campaign, notes, language, includeImages }) {
     'Feelings may coexist or conflict. Do not make them reciprocal unless the notes support both points of view, and never infer an unspoken feeling merely to complete both sides.',
     'Relationship suggestions may connect two player characters, a player character and an NPC, or two NPCs.',
     'For every suggested NPC-to-NPC relationship, state whether the party observed it, was told about it, or inferred it, and give the concrete basis. Describe only the party-facing interpretation, never private GM truth.',
-    'Propose quest changes only for the whole party. Never infer personal or secret goals and never use protected quests.',
+    'Propose public quest changes using only supplied records. A new personal quest needs explicit commitment and named owners in the source excerpt. Never infer a private goal or reference a protected quest. Use scope party with no owners, or scope character with the known owner IDs.',
     'For a new quest, use create, an empty questId and an explicitly evidenced title in the requested language. Use the existing quest ID for append-update, link or close. Use only supplied reference IDs. For link keep the current state.',
-    'Quote one short verbatim excerpt from the raw notes in evidence. Never infer completion, failure, ownership or rewards. If the evidence is ambiguous, leave it in an archive review suggestion instead of proposing a quest change.',
+    'Quote one short verbatim excerpt from the raw notes in evidence. Never infer completion, failure, ownership or rewards. When evidence is ambiguous, set reviewOnly to true so the item is visible as a note and cannot be applied.',
     'Quest proposals are for review only. Never change previously saved quest history. Leave questProposals empty when the notes do not support any change.',
     'Return an empty imagePrompts array. Illustration planning is a separate, independently selectable review step.',
     `Campaign context:\n${JSON.stringify(context)}`,
@@ -952,7 +1005,9 @@ export async function processNotesWithText({ config, campaign, notes, language, 
     taskRole: 'prose',
   });
   const draft = parseDraft(result.value);
-  draft.questProposals = reviewQuestProposals(draft.questProposals, campaign, cleanNotes);
+  const review = reviewQuestProposals(draft.questProposals, campaign, cleanNotes);
+  draft.questProposals = review.proposals;
+  draft.questReviewNotes = review.reviewNotes;
   return { draft, engine: result.engine };
 }
 

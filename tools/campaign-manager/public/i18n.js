@@ -797,6 +797,27 @@
     'Image renderer': 'Generatore di immagini',
     'Process notes': 'Elabora appunti',
     'Process notes with images': 'Elabora appunti con immagini',
+    'Review and apply each quest proposal individually.':
+      'Rivedi e applica individualmente ogni proposta di missione.',
+    'Reject all quest proposals': 'Rifiuta tutte le proposte di missione',
+    'Apply quest proposal': 'Applica la proposta',
+    'Reject proposal': 'Rifiuta la proposta',
+    'Quest proposal applied.': 'Proposta di missione applicata.',
+    'This quest evidence was already applied.': 'Questa evidenza era già stata applicata.',
+    'Quest proposals rejected.': 'Proposte di missione rifiutate.',
+    'Quest proposal rejected.': 'Proposta di missione rifiutata.',
+    'Quest items requiring review': 'Elementi della missione da verificare',
+    'The model flagged ambiguous evidence.': 'Il modello ha segnalato evidenze ambigue.',
+    'The proposal could not be verified against the supplied notes or references.':
+      'La proposta non è verificabile negli appunti o nei riferimenti forniti.',
+    'The notes explicitly support this outcome.':
+      'Gli appunti confermano esplicitamente questo esito.',
+    'The notes explicitly support these owners.':
+      'Gli appunti confermano esplicitamente questi titolari.',
+    'Review the exact illustration input': 'Controlla i dati esatti per le illustrazioni',
+    'Data sent to this model': 'Dati inviati a questo modello',
+    'Approve and send illustration input': 'Approva e invia i dati per le illustrazioni',
+    'Keep the draft without illustrations': 'Conserva la bozza senza illustrazioni',
     'Quest proposals': 'Proposte per le missioni',
     'New quest': 'Nuova missione',
     'Quest update': 'Aggiornamento della missione',

@@ -3161,3 +3161,24 @@ html[data-manager-theme='contrast'] button:disabled {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.ai-quest-review > ul {
+  padding: 0;
+  list-style: none;
+}
+
+.ai-quest-card {
+  display: grid;
+  gap: 0.6rem;
+  margin-block: 0.75rem;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+}
+
+.ai-quest-card blockquote {
+  margin: 0;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid currentColor;
+  overflow-wrap: anywhere;
+}

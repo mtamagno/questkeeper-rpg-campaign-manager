@@ -23,6 +23,7 @@ import {
   normalizeSessionNarrativeMood,
 } from './narrative-moods.mjs';
 import { validateQuest, validateQuestCollection } from './quest-contract.mjs';
+import { prepareQuestProposal } from './quest-proposal-review.mjs';
 import storagePaths from '../storage-paths.cjs';
 
 const { createCampaignBackup, resolveStoragePaths } = storagePaths;
@@ -561,47 +562,68 @@ function validateEntity(type, entity) {
 export async function saveEntity(projectRoot, campaignId, type, entity, previousId) {
   validateEntity(type, entity);
   return withCampaignWrite(campaignId, async () => {
-    const base = dataRoot(projectRoot, campaignId);
     const campaign = await getCampaign(projectRoot, campaignId);
-    const label = ['sessions', 'quests'].includes(type) ? entity.title : entity.name;
-    const normalizedEntity = type === 'sessions' ? normalizeSessionNarrativeMood(entity) : entity;
-    const prepared = {
-      ...normalizedEntity,
-      id: entity.id || generateEntityId(campaign, type, localizedIdentityLabel(label)),
-    };
-    if (type === 'quests') validateQuest(prepared, campaign);
-    validateId(prepared.id, 'Entity ID');
-    assertEntityIdAvailable(campaign, type, prepared.id, previousId);
-
-    if (type === 'maps') {
-      const path = join(base, 'maps.json');
-      const maps = await readJson(path, []);
-      const matchId = previousId ?? prepared.id;
-      const existsAlready = maps.some((item) => item.id === matchId);
-      const next = existsAlready
-        ? maps.map((item) => (item.id === matchId ? prepared : item))
-        : [...maps, prepared];
-      await writeJson(path, next);
-      return prepared;
-    }
-
-    const folder = join(base, type);
-    const manifestPath = join(folder, 'manifest.json');
-    const manifest = await readJson(manifestPath, []);
-    const oldFile = previousId ? `${validateId(previousId)}.json` : undefined;
-    const fileName = `${prepared.id}.json`;
-    if (oldFile && oldFile !== fileName) {
-      await moveToTrash(projectRoot, join(folder, oldFile), `${campaignId}-${type}-${previousId}`);
-    }
-    await writeJson(join(folder, fileName), prepared);
-    const nextManifest = oldFile
-      ? manifest.includes(oldFile)
-        ? manifest.map((item) => (item === oldFile ? fileName : item))
-        : [...manifest, fileName]
-      : [...manifest, fileName];
-    await writeJson(manifestPath, [...new Set(nextManifest)]);
-    return prepared;
+    return writeCampaignEntity(projectRoot, campaignId, campaign, type, entity, previousId);
   });
+}
+
+export async function applyQuestProposal(projectRoot, campaignId, input) {
+  return withCampaignWrite(campaignId, async () => {
+    const campaign = await getCampaign(projectRoot, campaignId);
+    const change = prepareQuestProposal(campaign, input);
+    if (change.duplicate) return { applied: false, questId: change.duplicate.id };
+    const saved = await writeCampaignEntity(
+      projectRoot,
+      campaignId,
+      campaign,
+      'quests',
+      change.entity,
+      change.previousId,
+    );
+    return { applied: true, questId: saved.id };
+  });
+}
+
+async function writeCampaignEntity(projectRoot, campaignId, campaign, type, entity, previousId) {
+  const base = dataRoot(projectRoot, campaignId);
+  const label = ['sessions', 'quests'].includes(type) ? entity.title : entity.name;
+  const normalizedEntity = type === 'sessions' ? normalizeSessionNarrativeMood(entity) : entity;
+  const prepared = {
+    ...normalizedEntity,
+    id: entity.id || generateEntityId(campaign, type, localizedIdentityLabel(label)),
+  };
+  if (type === 'quests') validateQuest(prepared, campaign);
+  validateId(prepared.id, 'Entity ID');
+  assertEntityIdAvailable(campaign, type, prepared.id, previousId);
+
+  if (type === 'maps') {
+    const path = join(base, 'maps.json');
+    const maps = await readJson(path, []);
+    const matchId = previousId ?? prepared.id;
+    const existsAlready = maps.some((item) => item.id === matchId);
+    const next = existsAlready
+      ? maps.map((item) => (item.id === matchId ? prepared : item))
+      : [...maps, prepared];
+    await writeJson(path, next);
+    return prepared;
+  }
+
+  const folder = join(base, type);
+  const manifestPath = join(folder, 'manifest.json');
+  const manifest = await readJson(manifestPath, []);
+  const oldFile = previousId ? `${validateId(previousId)}.json` : undefined;
+  const fileName = `${prepared.id}.json`;
+  if (oldFile && oldFile !== fileName) {
+    await moveToTrash(projectRoot, join(folder, oldFile), `${campaignId}-${type}-${previousId}`);
+  }
+  await writeJson(join(folder, fileName), prepared);
+  const nextManifest = oldFile
+    ? manifest.includes(oldFile)
+      ? manifest.map((item) => (item === oldFile ? fileName : item))
+      : [...manifest, fileName]
+    : [...manifest, fileName];
+  await writeJson(manifestPath, [...new Set(nextManifest)]);
+  return prepared;
 }
 
 export async function saveRelationshipSet(projectRoot, campaignId, type, entries) {
