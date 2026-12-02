@@ -32,7 +32,7 @@
   }
   &__header p {
     margin: 0;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
   }
   &__header-actions {
     display: flex;
@@ -44,7 +44,7 @@
     padding: $spacing-xs $spacing-md;
     border: $border-width-thin solid $color-border-subtle;
     border-radius: $border-radius-pill;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     background: $color-bg-surface;
     cursor: pointer;
   }
@@ -96,7 +96,7 @@
     border-left: $border-width-thick solid $color-gold;
   }
   &__facts p {
-    color: $color-text-primary;
+    color: var(--qk-color-text);
     line-height: $line-height-relaxed;
   }
 
@@ -125,7 +125,7 @@
     font-family: $font-family-heading;
   }
   &__viewpoints p {
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     line-height: $line-height-relaxed;
   }
   &__differences {
@@ -151,7 +151,7 @@
     margin: 0;
   }
   &__differences-heading p {
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
   }
   &__differences > article {
     @include surface-card;
@@ -173,7 +173,7 @@
     background: rgba($color-bg-void, 0.24);
   }
   &__differences blockquote p {
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     line-height: $line-height-relaxed;
   }
   &__loading,

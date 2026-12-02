@@ -97,17 +97,17 @@
 // Used for content cards, panels, and container backgrounds.
 
 @mixin surface-card {
-  background-color: $color-bg-surface;
-  border: $border-width-thin solid $color-border-subtle;
+  background-color: var(--qk-color-surface);
+  border: $border-width-thin solid var(--qk-color-border);
   border-radius: $border-radius-md;
-  box-shadow: $shadow-sm;
+  box-shadow: var(--qk-shadow-sm);
 }
 
 @mixin surface-elevated {
-  background-color: $color-bg-elevated;
-  border: $border-width-thin solid $color-border-default;
+  background-color: var(--qk-color-surface-raised);
+  border: $border-width-thin solid var(--qk-color-border-strong);
   border-radius: $border-radius-md;
-  box-shadow: $shadow-md;
+  box-shadow: var(--qk-shadow-md);
 }
 
 @mixin surface-parchment {

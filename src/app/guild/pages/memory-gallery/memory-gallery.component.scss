@@ -7,6 +7,7 @@
 
 .memory-gallery {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: $spacing-xl;
   max-width: 1180px;
   margin: 0 auto;
@@ -42,7 +43,7 @@
   &__header p,
   &__result-count {
     margin: 0;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
   }
 
   &__filters {
@@ -56,8 +57,9 @@
 
   &__filters label {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: $spacing-xs;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     font-weight: $font-weight-semibold;
   }
 
@@ -66,12 +68,13 @@
     min-height: 44px;
     border: $border-width-thin solid $color-border-accent;
     border-radius: $border-radius-md;
-    color: $color-text-primary;
+    color: var(--qk-color-text);
     background: $color-bg-surface;
   }
 
   select {
     width: 100%;
+    min-width: 0;
     padding: $spacing-sm $spacing-md;
   }
 
@@ -132,7 +135,7 @@
 
   &__card > p:not(.memory-gallery__people) {
     margin: 0;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     line-height: $line-height-relaxed;
   }
 
@@ -156,7 +159,7 @@
     margin-top: auto;
     padding-top: $spacing-sm;
     border-top: $border-width-thin solid $color-border-subtle;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
   }
 
   &__empty {
@@ -191,7 +194,7 @@
     }
 
     &__filters {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       align-items: stretch;
     }
 

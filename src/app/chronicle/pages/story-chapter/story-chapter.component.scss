@@ -57,14 +57,11 @@
 
   // --- 📖 Prose body — book-style typography ---
   &__body {
+    @include surface-card;
     margin-bottom: $spacing-2xl;
-
-    &[data-narrative-mood] {
-      padding: $spacing-lg;
-      border: $border-width-thin solid var(--narrative-border);
-      border-radius: $border-radius-md;
-      background: var(--narrative-surface);
-    }
+    padding: clamp(#{$spacing-md}, 4vw, #{$spacing-xl});
+    border-color: var(--narrative-border, var(--qk-color-border));
+    background-color: var(--narrative-surface, var(--qk-color-surface));
   }
 
   &__prose {
@@ -73,7 +70,7 @@
     font-weight: $font-weight-normal;
     line-height: $line-height-relaxed;
     color: var(--narrative-text, var(--qk-color-text));
-    text-align: justify;
+    text-align: start;
 
     // Paragraph spacing — book style with text indent
     p {

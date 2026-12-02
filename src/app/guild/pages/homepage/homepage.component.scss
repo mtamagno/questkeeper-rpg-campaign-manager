@@ -195,10 +195,10 @@
     gap: $spacing-xl;
     align-items: center;
     padding: $spacing-xl;
-    border: $border-width-thin solid $color-border-default;
+    border: $border-width-thin solid var(--qk-color-border);
     border-radius: $border-radius-lg;
-    background: linear-gradient(135deg, rgba($color-bg-surface, 0.94), rgba($color-bg-deep, 0.96));
-    box-shadow: $shadow-md;
+    background: var(--qk-color-surface);
+    box-shadow: var(--qk-shadow-md);
 
     @include respond-below(md) {
       grid-template-columns: 1fr;

@@ -16,7 +16,7 @@
   --campaign-text-secondary: #c3c0b8;
   --campaign-text-muted: #a6a39a;
   --campaign-border-subtle: #35404c;
-  --campaign-border: #566474;
+  --campaign-border: #64758a;
   --campaign-border-strong: #78899a;
   --campaign-accent: #8fa9bf;
   --campaign-accent-strong: #607d94;
@@ -37,7 +37,7 @@
   --campaign-text-secondary: #c7bea8;
   --campaign-text-muted: #aaa18d;
   --campaign-border-subtle: #343449;
-  --campaign-border: #50506c;
+  --campaign-border: #61647e;
   --campaign-border-strong: #6e6e8b;
   --campaign-accent: #d3b54a;
   --campaign-accent-strong: #9b7b20;
@@ -51,15 +51,16 @@
   color-scheme: dark;
   --campaign-canvas: #0d0b0e;
   --campaign-canvas-deep: #151116;
-  --campaign-surface: #211a22;
-  --campaign-surface-raised: #2c222c;
+  // Cool reading panels share the character sheets' palette. Accents remain rose.
+  --campaign-surface: #222638;
+  --campaign-surface-raised: #30354d;
   --campaign-overlay: rgba(10, 7, 11, 0.9);
   --campaign-text: #f0e7e1;
   --campaign-text-secondary: #c8b9b3;
-  --campaign-text-muted: #aa9691;
-  --campaign-border-subtle: #3a2c38;
-  --campaign-border: #62434f;
-  --campaign-border-strong: #8d5a68;
+  --campaign-text-muted: #b5a39f;
+  --campaign-border-subtle: #444861;
+  --campaign-border: #656b89;
+  --campaign-border-strong: #858dab;
   --campaign-accent: #c06173;
   --campaign-accent-strong: #7d2838;
   --campaign-accent-light: #e7a0ad;

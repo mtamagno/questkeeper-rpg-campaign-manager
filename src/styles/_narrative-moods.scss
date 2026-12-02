@@ -19,16 +19,17 @@
 
 [data-narrative-mood='dark'] {
   color-scheme: dark;
-  --narrative-background: #120f14;
-  --narrative-surface: #211b24;
+  --narrative-background: #12131c;
+  --narrative-surface: #222638;
   --narrative-text: #f2eae5;
   --narrative-muted: #cbbdb6;
-  --narrative-border: #8d6674;
+  --narrative-border: #656b89;
   --narrative-accent: #f0b1bd;
 }
 
 // Chapter prose comes from published HTML, outside component style encapsulation.
 .story-chapter__prose {
+  :is(h2, h3, h4, h5, h6),
   a {
     color: var(--narrative-accent, var(--qk-color-accent-text));
   }

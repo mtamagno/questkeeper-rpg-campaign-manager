@@ -19,7 +19,7 @@
   &__instructions {
     margin: 0;
     text-align: center;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
     font-size: $font-size-sm;
     font-style: italic;
   }
@@ -35,14 +35,12 @@
       gap: $spacing-2xs;
       min-width: 0;
       padding: $spacing-sm $spacing-md;
-      border: $border-width-thin solid $color-border-subtle;
-      border-radius: $border-radius-md;
-      background: color-mix(in srgb, var(--qk-color-canvas-deep) 66%, transparent);
+      @include surface-card;
       text-align: center;
     }
 
     dt {
-      color: $color-text-muted;
+      color: var(--qk-color-text-muted);
       font-size: $font-size-xs;
       letter-spacing: $letter-spacing-wide;
       text-transform: uppercase;
@@ -70,7 +68,7 @@
   // --- Empty state ---
   &__empty {
     text-align: center;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
     padding: $spacing-2xl;
   }
 
@@ -81,11 +79,9 @@
     max-width: 700px;
     margin: 0 auto;
     padding: $spacing-md;
-    border: $border-width-thin solid $color-border-subtle;
+    border: $border-width-thin solid var(--qk-color-border);
     border-radius: $border-radius-lg;
-    background:
-      radial-gradient(circle at 50% 50%, rgba($color-gold, 0.06), transparent 48%),
-      rgba($color-bg-void, 0.18);
+    background: var(--qk-color-surface);
     box-shadow: $shadow-inner;
   }
 
@@ -122,7 +118,7 @@
 
   &__tooltip-desc {
     font-size: $font-size-sm;
-    color: $color-text-primary;
+    color: var(--qk-color-text);
     line-height: $line-height-relaxed;
     margin: 0;
   }
@@ -132,7 +128,7 @@
     margin-top: $spacing-xs;
     padding-top: $spacing-xs;
     border-top: $border-width-thin solid $color-border-subtle;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
     font-size: $font-size-xs;
     font-style: italic;
   }
@@ -141,12 +137,12 @@
   &__tooltip-session {
     display: block;
     margin-top: $spacing-xs;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     font-size: $font-size-xs;
   }
 
   &__tooltip-session {
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
   }
 
   // --- Focus mode mini-tooltip (appears above centered node) ---
@@ -181,7 +177,7 @@
     border-radius: $border-radius-sm;
     padding: $spacing-2xs $spacing-sm;
     font-size: $font-size-xs;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     cursor: pointer;
     transition:
       color $transition-fast,
@@ -198,13 +194,13 @@
     border: none;
     padding: 0 $spacing-2xs;
     font-size: $font-size-sm;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
     cursor: pointer;
     line-height: 1;
     transition: color $transition-fast;
 
     &:hover {
-      color: $color-text-primary;
+      color: var(--qk-color-text);
     }
   }
 
@@ -223,7 +219,7 @@
   &__legend-title {
     font-family: $font-family-heading;
     font-size: $font-size-sm;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     letter-spacing: $letter-spacing-wide;
     text-transform: uppercase;
   }
@@ -262,7 +258,7 @@
 
   &__bidi {
     font-size: 12px;
-    fill: $color-text-muted;
+    fill: var(--qk-color-text-muted);
     transition: opacity 400ms ease;
   }
 
@@ -384,7 +380,7 @@
   > p {
     margin: 0;
     padding: 0 $spacing-lg $spacing-md;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
   }
 
   ul {
@@ -405,7 +401,7 @@
     border: $border-width-thin solid $color-border-subtle;
     border-radius: $border-radius-md;
     background: $color-bg-deep;
-    color: $color-text-primary;
+    color: var(--qk-color-text);
     cursor: pointer;
     text-align: left;
 
@@ -419,13 +415,13 @@
     }
 
     .relationship-graph__linear-pulse {
-      color: $color-text-secondary;
+      color: var(--qk-color-text-secondary);
       font-family: $font-family-body;
       font-size: $font-size-xs;
     }
 
     small {
-      color: $color-text-secondary;
+      color: var(--qk-color-text-secondary);
       line-height: $line-height-relaxed;
     }
   }

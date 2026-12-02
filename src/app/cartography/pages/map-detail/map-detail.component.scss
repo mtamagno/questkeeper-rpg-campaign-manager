@@ -17,7 +17,7 @@
 
   &__breadcrumbs a,
   &__not-found a {
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     text-decoration: none;
     &:hover {
       color: $color-gold-light;
@@ -43,7 +43,7 @@
 
   &__eyebrow {
     margin: 0;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
     font-family: $font-family-heading;
     font-size: $font-size-xs;
     letter-spacing: $letter-spacing-wide;
@@ -52,7 +52,7 @@
 
   &__region {
     font-size: $font-size-md;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     font-style: italic;
     margin: 0;
   }
@@ -82,7 +82,7 @@
     }
 
     &--unexplored {
-      color: $color-text-muted;
+      color: var(--qk-color-text-muted);
       border-color: $color-border-default;
       background-color: rgba($color-text-muted, 0.1);
     }
@@ -107,14 +107,14 @@
 
   &__description {
     font-size: $font-size-base;
-    color: $color-text-primary;
+    color: var(--qk-color-text);
     line-height: $line-height-relaxed;
     margin: 0;
   }
 
   &__section-help {
     margin: (-$spacing-sm) 0 $spacing-lg;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     font-size: $font-size-sm;
   }
 
@@ -143,7 +143,7 @@
 
   &__discovery-desc {
     font-size: $font-size-sm;
-    color: $color-text-primary;
+    color: var(--qk-color-text);
     line-height: $line-height-relaxed;
     margin: 0;
   }
@@ -159,7 +159,7 @@
       gap: $spacing-xs;
       min-height: 76px;
       padding: $spacing-md $spacing-lg;
-      color: $color-text-secondary;
+      color: var(--qk-color-text-secondary);
       text-decoration: none;
 
       strong {
@@ -182,7 +182,7 @@
     @include flex-center;
     @include flex-column;
     min-height: 300px;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
     text-align: center;
   }
 }

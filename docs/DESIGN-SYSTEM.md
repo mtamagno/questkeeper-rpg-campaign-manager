@@ -43,7 +43,7 @@ field:
 | ID        | Character                              | Intended use                                     |
 | --------- | -------------------------------------- | ------------------------------------------------ |
 | `heroic`  | Midnight blue, parchment and warm gold | Classic high adventure; legacy campaign fallback |
-| `gothic`  | Charcoal, bone, burgundy and cool fog  | Horror, tragedy and oppressive settings          |
+| `gothic`  | Charcoal, slate-blue panels and rose   | Horror, tragedy and oppressive settings          |
 | `neutral` | Slate, silver and restrained blue-grey | System pages or campaigns needing quiet framing  |
 
 Product pages without an active campaign use `neutral`. A campaign without a
@@ -80,6 +80,12 @@ curated preset.
 ## UI primitives
 
 ### Panels
+
+Use `--qk-color-surface` for reading panels, `--qk-color-surface-raised` for
+nested controls or highlighted cards, and `--qk-color-canvas-deep` for insets.
+The `surface-card` and `surface-elevated` mixins pair those fills with visible
+borders. Dark narrative scenes use slate-blue panels too. Light narrative
+scenes keep their parchment surface and matching dark text.
 
 ```html
 <section class="qk-panel qk-panel--raised">...</section>

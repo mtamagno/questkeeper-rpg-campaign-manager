@@ -13,7 +13,7 @@
   border: $border-width-thin solid var(--qk-color-border-strong);
   border-radius: $border-radius-lg;
   background: var(--qk-color-canvas-deep);
-  box-shadow: var(--qk-shadow-surface);
+  box-shadow: var(--qk-shadow-md);
 
   &__heading {
     max-width: 68ch;

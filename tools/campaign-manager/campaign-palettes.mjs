@@ -24,10 +24,10 @@ export const CURATED_PALETTE_ROLES = Object.freeze({
   }),
   gothic: Object.freeze({
     background: '#0D0B0E',
-    surface: '#211A22',
+    surface: '#222638',
     text: '#F0E7E1',
     accent: '#E7A0AD',
-    border: '#8D5A68',
+    border: '#858DAB',
     success: '#79D29C',
     warning: '#EFC36A',
     danger: '#F08C99',

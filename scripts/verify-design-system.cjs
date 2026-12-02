@@ -98,16 +98,28 @@ for (const palette of paletteNames) {
     failures.push(`Missing campaign palette: ${palette}`);
     continue;
   }
-  const surface = paletteValue(block, '--campaign-surface');
-  const textColor = paletteValue(block, '--campaign-text');
+  const canvas = paletteValue(block, '--campaign-canvas');
+  const border = paletteValue(block, '--campaign-border');
+  const surfaces = ['--campaign-surface', '--campaign-surface-raised'].map((role) =>
+    paletteValue(block, role),
+  );
+  const textColors = [
+    '--campaign-text',
+    '--campaign-text-secondary',
+    '--campaign-text-muted',
+    '--campaign-accent-light',
+  ].map((role) => paletteValue(block, role));
   const accent = paletteValue(block, '--campaign-accent');
   const onAccent = paletteValue(block, '--campaign-on-accent');
-  if ([surface, textColor, accent, onAccent].some((value) => value === undefined)) {
+  if ([canvas, border, ...surfaces, ...textColors, accent, onAccent].includes(undefined)) {
     failures.push(`Palette ${palette} is missing a contrast-critical color.`);
     continue;
   }
-  if (contrastRatio(surface, textColor) < 4.5) {
-    failures.push(`Palette ${palette} fails WCAG AA for body text on its surface.`);
+  if (surfaces.some((surface) => textColors.some((color) => contrastRatio(surface, color) < 4.5))) {
+    failures.push(`Palette ${palette} fails WCAG AA for text on its reading surfaces.`);
+  }
+  if (contrastRatio(canvas, border) < 3) {
+    failures.push(`Palette ${palette} needs a stronger panel border against its canvas.`);
   }
   if (contrastRatio(accent, onAccent) < 4.5) {
     failures.push(`Palette ${palette} fails WCAG AA for text on its accent.`);

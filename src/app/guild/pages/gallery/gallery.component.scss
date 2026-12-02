@@ -108,27 +108,23 @@
   // --- �🖼️ Image grid ---
   &__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
     gap: $spacing-md;
   }
 
   &__item {
     display: block;
     width: 100%;
-    padding: 0;
+    @include surface-elevated;
+    padding: $spacing-xs;
     text-align: center;
     cursor: pointer;
     color: inherit;
-    background: transparent;
-    border: 0;
     @include transition-colors;
-    @include image-loading-container;
-    border-radius: $border-radius-md;
 
     &:focus-visible {
-      outline: 2px solid $color-gold;
+      outline: 2px solid var(--qk-color-focus);
       outline-offset: 4px;
-      border-radius: $border-radius-md;
     }
   }
 
@@ -163,7 +159,7 @@
     display: block;
     font-family: $font-family-heading;
     font-size: $font-size-sm;
-    color: $color-text-secondary;
+    color: var(--qk-color-text);
     margin-top: $spacing-xs;
     letter-spacing: $letter-spacing-wide;
   }

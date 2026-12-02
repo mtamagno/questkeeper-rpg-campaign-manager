@@ -56,7 +56,7 @@
     max-width: 720px;
     margin: $spacing-sm auto 0;
     font-size: $font-size-md;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     font-style: italic;
   }
 
@@ -67,10 +67,8 @@
     max-width: 760px;
     margin: $spacing-lg auto 0;
     padding: $spacing-md $spacing-lg;
-    border: $border-width-thin solid $color-border-default;
-    border-radius: $border-radius-md;
-    color: $color-text-secondary;
-    background: rgba($color-bg-void, 0.22);
+    @include surface-card;
+    color: var(--qk-color-text-secondary);
     text-align: left;
 
     > span {
@@ -113,20 +111,20 @@
     }
 
     &--npc {
-      color: $color-text-secondary;
+      color: var(--qk-color-text-secondary);
     }
   }
 
   &__loading {
     @include flex-center;
     min-height: 300px;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
   }
 
   &__picker {
-    border: $border-width-thin solid $color-border-default;
+    border: $border-width-thin solid var(--qk-color-border);
     border-radius: $border-radius-lg;
-    background: rgba($color-bg-void, 0.28);
+    background: var(--qk-color-surface);
     overflow: hidden;
 
     > summary {
@@ -151,7 +149,7 @@
       }
 
       small {
-        color: $color-text-muted;
+        color: var(--qk-color-text-muted);
         font-weight: $font-weight-normal;
       }
 
@@ -183,7 +181,7 @@
   &__picker-help,
   &__picker-no-results {
     margin: 0;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     line-height: $line-height-relaxed;
   }
 
@@ -200,7 +198,7 @@
     text-align: left;
 
     span {
-      color: $color-text-secondary;
+      color: var(--qk-color-text-secondary);
       font-family: $font-family-heading;
       font-size: $font-size-xs;
       letter-spacing: $letter-spacing-wide;
@@ -213,7 +211,7 @@
       padding: $spacing-sm $spacing-md;
       border: $border-width-thin solid $color-border-default;
       border-radius: $border-radius-md;
-      color: $color-text-primary;
+      color: var(--qk-color-text);
       background: rgba($color-bg-void, 0.46);
 
       &:focus-visible {
@@ -258,14 +256,15 @@
       min-width: 0;
       margin: 0;
       padding: $spacing-md;
-      border: $border-width-thin solid $color-border-subtle;
+      border: $border-width-thin solid var(--qk-color-border);
       border-radius: $border-radius-md;
+      background: var(--qk-color-canvas-deep);
     }
 
     legend {
       max-width: 100%;
       padding: 0 $spacing-xs;
-      color: $color-text-secondary;
+      color: var(--qk-color-text-secondary);
       font-family: $font-family-heading;
       font-size: $font-size-xs;
       letter-spacing: $letter-spacing-wide;
@@ -298,7 +297,7 @@
       padding: $spacing-xs $spacing-sm;
       border: $border-width-thin solid transparent;
       border-radius: $border-radius-sm;
-      color: $color-text-secondary;
+      color: var(--qk-color-text-secondary);
       cursor: pointer;
 
       &:hover {

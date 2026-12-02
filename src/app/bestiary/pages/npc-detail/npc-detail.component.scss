@@ -106,7 +106,7 @@
 
   &__title {
     font-size: $font-size-md;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     font-style: italic;
     margin: 0;
   }
@@ -157,7 +157,7 @@
     }
 
     &--dead {
-      color: $color-text-muted;
+      color: var(--qk-color-text-muted);
       border-color: $color-border-subtle;
       background-color: rgba($color-text-muted, 0.1);
     }
@@ -203,7 +203,7 @@
 
     p {
       font-size: $font-size-base;
-      color: $color-text-primary;
+      color: var(--qk-color-text);
       line-height: $line-height-relaxed;
       margin: 0;
     }
@@ -221,7 +221,7 @@
 
     p {
       margin: 0;
-      color: $color-text-secondary;
+      color: var(--qk-color-text-secondary);
       line-height: $line-height-relaxed;
     }
   }
@@ -251,12 +251,7 @@
     gap: $spacing-md;
     min-width: 0;
     padding: $spacing-lg;
-    border: $border-width-thin solid $color-border-subtle;
-    border-radius: $border-radius-md;
-    background:
-      linear-gradient(145deg, rgba($color-gold-dark, 0.1), transparent 42%),
-      rgba($color-bg-void, 0.42);
-    box-shadow: $shadow-sm;
+    @include surface-elevated;
   }
 
   &__relationship-card-header {
@@ -317,7 +312,7 @@
 
   &__relationship-description {
     margin: 0;
-    color: $color-text-primary;
+    color: var(--qk-color-text);
     line-height: $line-height-relaxed;
   }
 
@@ -336,7 +331,7 @@
 
     p {
       margin: $spacing-2xs 0 0;
-      color: $color-text-secondary;
+      color: var(--qk-color-text-secondary);
       font-size: $font-size-sm;
       line-height: $line-height-relaxed;
     }
@@ -364,7 +359,7 @@
 
     > h3 {
       margin: 0;
-      color: $color-text-secondary;
+      color: var(--qk-color-text-secondary);
       font-family: $font-family-heading;
       font-size: $font-size-xs;
       letter-spacing: $letter-spacing-wide;
@@ -384,7 +379,7 @@
 
     p {
       margin: $spacing-2xs 0 0;
-      color: $color-text-secondary;
+      color: var(--qk-color-text-secondary);
       font-size: $font-size-sm;
       line-height: $line-height-relaxed;
     }
@@ -397,7 +392,7 @@
     gap: $spacing-xs;
 
     strong {
-      color: $color-text-primary;
+      color: var(--qk-color-text);
       font-size: $font-size-sm;
     }
   }
@@ -423,7 +418,7 @@
 
   &__perspective-empty {
     margin: 0;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
     font-size: $font-size-sm;
     font-style: italic;
     line-height: $line-height-relaxed;
@@ -484,7 +479,7 @@
     @include flex-center;
     @include flex-column;
     min-height: 300px;
-    color: $color-text-muted;
+    color: var(--qk-color-text-muted);
     text-align: center;
   }
 }

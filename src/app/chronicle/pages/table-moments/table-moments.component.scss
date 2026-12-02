@@ -76,9 +76,7 @@
     overflow: hidden;
     border: $border-width-thin solid var(--qk-color-border);
     border-radius: $border-radius-lg;
-    background:
-      radial-gradient(circle at 50% 0%, var(--qk-color-accent-soft), transparent 52%),
-      var(--qk-color-surface);
+    background: var(--qk-color-surface);
     box-shadow: var(--qk-shadow-md);
   }
 
@@ -146,11 +144,7 @@
     overflow: hidden;
     border: $border-width-thin solid var(--qk-color-border-strong);
     border-radius: $border-radius-lg;
-    background: linear-gradient(
-      145deg,
-      var(--qk-color-surface-raised),
-      var(--qk-color-canvas-deep)
-    );
+    background: var(--qk-color-surface-raised);
     box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.2);
 
     figure {
