@@ -233,3 +233,28 @@
     font-style: italic;
   }
 }
+
+.story-chapter__linked-event {
+  max-width: 46rem;
+  margin: 0 auto 1.5rem;
+  padding: clamp(0.8rem, 3vw, 1.3rem);
+  border: 1px solid var(--qk-color-border);
+  border-inline-start: 3px solid var(--qk-color-accent);
+  border-radius: 0.6rem;
+  background: var(--qk-color-surface-raised);
+  color: var(--qk-color-text);
+  overflow-wrap: anywhere;
+
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  p {
+    margin: 0.45rem 0;
+  }
+
+  a {
+    color: var(--qk-color-accent-text);
+  }
+}

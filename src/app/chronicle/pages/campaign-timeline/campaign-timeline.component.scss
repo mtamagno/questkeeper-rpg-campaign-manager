@@ -95,6 +95,30 @@
     }
   }
 
+  &__links {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 0.6rem;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: grid;
+      align-content: start;
+      gap: 0.2rem;
+      padding: 0.65rem;
+      border: 1px solid var(--qk-color-border);
+      border-radius: 0.45rem;
+      background: var(--qk-color-surface);
+      overflow-wrap: anywhere;
+    }
+
+    span {
+      font-size: 0.85rem;
+      color: var(--qk-color-text-muted);
+    }
+  }
+
   &__pagination {
     align-items: center;
   }

@@ -1,19 +1,19 @@
 <article class="campaign-timeline">
   <header class="campaign-timeline__header">
     <div>
-      <h1>{{ uiText.text('chronicle.timeline.title') }}</h1>
-      <p>{{ uiText.text('chronicle.timeline.description') }}</p>
+      <h1>{{ uiText.text('commandBar.routeLabels.timeline') }}</h1>
+      <p>{{ uiText.text('chronicle.overview.subtitle') }}</p>
     </div>
     <app-language-toggle />
   </header>
 
   <a [routerLink]="['/', campaignId(), 'campaign']">{{
-    uiText.text('chronicle.timeline.chronicles')
+    uiText.text('chronicle.overview.title')
   }}</a>
 
   @if (dataState().error) {
     <p class="campaign-timeline__notice" role="status">
-      {{ uiText.text('chronicle.timeline.error') }}
+      {{ uiText.text('campaignSearch.error') }}
     </p>
   } @else if (!loaded()) {
     <p class="campaign-timeline__notice" role="status">
@@ -23,9 +23,11 @@
     @if (arcs().length > 1) {
       <div class="campaign-timeline__picker">
         <label for="timeline-arc">{{ uiText.text('chronicle.timeline.arcLabel') }}</label>
-        <select id="timeline-arc" #arcPicker [value]="arc.id" (change)="selectArc(arcPicker.value)">
+        <select id="timeline-arc" #arcPicker (change)="selectArc(arcPicker.value)">
           @for (option of arcs(); track option.id) {
-            <option [value]="option.id">{{ arcTitle(option) }}</option>
+            <option [value]="option.id" [selected]="option.id === arc.id">
+              {{ arcTitle(option) }}
+            </option>
           }
         </select>
       </div>
@@ -41,23 +43,54 @@
                 <time [attr.datetime]="session.date">{{ session.date }}</time>
               }
             </div>
-            <h3>{{ locale.resolve(session.title) }}</h3>
+            <h3>
+              <a [routerLink]="['/', campaignId(), 'campaign', 'story', session.id]">
+                {{ locale.resolve(session.title) }}
+              </a>
+            </h3>
             @if (locale.resolve(session.location); as location) {
               <p class="campaign-timeline__location">{{ location }}</p>
             }
             @if (session.keyEvents.length > 0) {
               <details>
                 <summary>
-                  {{
-                    uiText.text('chronicle.timeline.events', { count: session.keyEvents.length })
-                  }}
+                  {{ uiText.text('chronicle.sessionSummary.keyEvents') }}
                 </summary>
                 <ol class="campaign-timeline__events">
                   @for (event of session.keyEvents; track $index) {
-                    <li>{{ locale.resolve(event.description) }}</li>
+                    <li>
+                      <a
+                        [routerLink]="['/', campaignId(), 'campaign', 'story', session.id]"
+                        [queryParams]="{ event: $index + 1 }"
+                        >{{ locale.resolve(event.description) }}</a
+                      >
+                    </li>
                   }
                 </ol>
               </details>
+            }
+            @if (references().get(session.id); as links) {
+              @if (links.length > 0) {
+                <details>
+                  <summary>
+                    {{ uiText.text('chronicle.timeline.related') }}
+                  </summary>
+                  <ul class="campaign-timeline__links">
+                    @for (link of links; track link.kind + ':' + link.id) {
+                      <li>
+                        <span>{{ uiText.text(linkLabelKeys[link.kind]) }}</span>
+                        <a
+                          [routerLink]="link.route"
+                          [fragment]="link.fragment"
+                          [queryParams]="link.queryParams"
+                        >
+                          {{ link.label }}
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                </details>
+              }
             }
           </li>
         }
@@ -66,7 +99,7 @@
     @if (pages() > 1) {
       <nav
         class="campaign-timeline__pagination"
-        [attr.aria-label]="uiText.text('chronicle.timeline.pagination')"
+        [attr.aria-label]="uiText.text('commandBar.routeLabels.timeline')"
       >
         <button
           type="button"
@@ -74,18 +107,16 @@
           [disabled]="page() === 0"
           (click)="changePage(-1)"
         >
-          {{ uiText.text('chronicle.timeline.previous') }}
+          {{ uiText.text('characterUi.notebook.previous') }}
         </button>
-        <span role="status">{{
-          uiText.text('chronicle.timeline.page', { current: page() + 1, total: pages() })
-        }}</span>
+        <span role="status">{{ page() + 1 }} / {{ pages() }}</span>
         <button
           type="button"
           class="qk-button qk-button--secondary"
           [disabled]="page() + 1 === pages()"
           (click)="changePage(1)"
         >
-          {{ uiText.text('chronicle.timeline.next') }}
+          {{ uiText.text('characterUi.notebook.next') }}
         </button>
       </nav>
     }

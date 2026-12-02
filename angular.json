@@ -72,6 +72,7 @@
           "configurations": {
             "production": {
               "serviceWorker": "ngsw-config.json",
+              "optimization": { "fonts": { "inline": false } },
               "budgets": [
                 {
                   "type": "initial",

@@ -99,6 +99,15 @@ export class StoryChapterComponent {
     return this.dataService.getSessionById(id)();
   });
 
+  private readonly query = toSignal(this.route.queryParamMap);
+  readonly linkedEvent = computed(() => {
+    const value = this.query()?.get('event');
+    if (!value || !/^[1-9]\d*$/.test(value) || !this.dataService.isCurrentCampaignLoaded()) {
+      return undefined;
+    }
+    return this.session()?.keyEvents[Number(value) - 1];
+  });
+
   /** Whether data is still loading. */
   readonly isLoading: Signal<boolean> = this.dataService.isLoading;
 

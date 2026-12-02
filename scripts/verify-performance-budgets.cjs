@@ -41,7 +41,12 @@ assert.ok(
   'Build output is missing; run the production build first.',
 );
 const builtIndex = fs.readFileSync(builtIndexPath, 'utf8');
-assert.match(builtIndex, /font-display:swap/);
+assert.match(
+  builtIndex,
+  /fonts\.googleapis\.com\/css2\?[^>]+display=swap[^>]+media="print"[^>]+onload="this\.media\s*=\s*'all'"/,
+  'The built page must preserve the asynchronous web-font stylesheet.',
+);
+assert.doesNotMatch(builtIndex, /@font-face\{[^}]+fonts\.gstatic\.com/);
 
 const statsPath = path.join(path.dirname(dist), 'stats.json');
 assert.ok(fs.existsSync(statsPath), 'Build statistics are missing; build with --stats-json.');

@@ -15,6 +15,18 @@
       <div class="story-chapter__ornament">⚜</div>
     </header>
 
+    @if (linkedEvent(); as event) {
+      <aside class="story-chapter__linked-event" aria-labelledby="chapter-linked-event">
+        <h2 id="chapter-linked-event">{{ uiText.text('chronicle.timeline.linkedEvent') }}</h2>
+        <p>{{ event.description | bilingual }}</p>
+        <a
+          [routerLink]="['/', campaignId(), 'campaign', 'timeline']"
+          [queryParams]="{ session: session.id }"
+          >{{ uiText.text('commandBar.routeLabels.timeline') }}</a
+        >
+      </aside>
+    }
+
     @if (proseChunks().length > 0) {
       <section
         class="story-chapter__body"
