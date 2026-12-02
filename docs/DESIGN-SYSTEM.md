@@ -99,9 +99,10 @@ Available modifiers: `--raised`, `--accent`, `--interactive`.
 Use `--qk-editorial-width` for the chapter, recap and timeline frames and
 `--qk-content-width` for card and illustration grids. Use
 `--qk-reading-width` for prose and long summaries independently of the frame.
-Base split reading layouts on available content width, including the space
-used by the campaign sidebar, and keep text and illustrations in reading order
-when the layout stacks.
+Keep chapter prose on one axis across all scenes. Size each reading panel to
+its text column and place illustrations in a wider row after the scene they
+belong to. Base other split layouts on available content width, including
+the space used by the campaign sidebar.
 
 On screens wider than 2400 CSS pixels, the root type size scales gradually
 from the browser default to at most 137.5%. Use rems for frame limits and
