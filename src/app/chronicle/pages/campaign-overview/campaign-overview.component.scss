@@ -21,12 +21,12 @@
 
   &__title {
     font-family: $font-family-heading;
-    font-size: $font-size-3xl;
+    font-size: clamp(1.7rem, 3.75vw, #{$font-size-3xl});
     font-weight: $font-weight-bold;
     color: var(--qk-color-accent-text);
     letter-spacing: $letter-spacing-wide;
     margin: 0;
-    @include text-gold-glow;
+    text-shadow: 0 0 0.55rem var(--qk-color-accent-soft);
   }
 
   &__subtitle {
