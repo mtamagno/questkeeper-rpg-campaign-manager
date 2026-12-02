@@ -149,15 +149,15 @@ is no party-wide or character-personal quest tracker. The work is promoted as
 critical epic [#154](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/154)
 and uses the prioritized issue slot beside the recovered scheduled tasks:
 
-| Date   | Scheduled pair                        | Critical issue slice                                                                                                           |
-| ------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| 26 Nov | Day 19 keepsakes                      | [#154](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/154) contract, decomposition and re-plan            |
-| 27 Nov | Day 20 journal moods                  | [#155](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/155) quest data, derivation and portability         |
-| 28 Nov | Day 21 epilogues and release planning | [#156](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/156) complete manual Manager authoring              |
-| 29 Nov | Day 22 Game Night foundations         | [#157](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/157) party Quest Log                                |
-| 30 Nov | Day 23 catch-up views                 | [#158](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/158) personal character Quest Logs                  |
-| 01 Dec | Day 24 campaign search                | [#159](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/159) evidence-backed local/remote AI proposals      |
-| 02 Dec | Day 25 campaign timeline              | [#160](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/160) Game Night integration and cross-campaign gate |
+| Date   | Scheduled pair                        | Critical issue slice                                                                                                                                                                                                                                          |
+| ------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 26 Nov | Day 19 keepsakes                      | [#154](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/154) contract, decomposition and re-plan                                                                                                                                           |
+| 27 Nov | Day 20 journal moods                  | [#155](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/155) quest data, derivation and portability                                                                                                                                        |
+| 28 Nov | Day 21 epilogues and release planning | [#156](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/156) complete manual Manager authoring                                                                                                                                             |
+| 29 Nov | Day 22 Game Night foundations         | [#157](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/157) party Quest Log                                                                                                                                                               |
+| 30 Nov | Day 23 catch-up views                 | [#158](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/158) personal character Quest Logs                                                                                                                                                 |
+| 01 Dec | Day 24 campaign search                | [#159](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/159) evidence-backed local/remote AI proposals                                                                                                                                     |
+| 02 Dec | Day 25 campaign timeline              | [#70](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/70), [#73](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/73), [#93](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/93) contract delivery |
 
 The issue slices do not borrow or erase the scheduled pair. If a critical slice
 cannot complete honestly in one day, it carries forward and the epic stays
@@ -166,15 +166,15 @@ open. The shared data, UI and AI contract is documented in
 
 ## Week 4 — Game Night command centre
 
-| Day         | Commit 1                                                                   | Commit 2                                                           |
-| ----------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| 22 · 29 Nov | [x] [Game Night brief with party and location state](CAMPAIGN-CATCH-UP.md) | [ ] `feat: surface canonical active quests clues and promises`     |
-| 23 · 30 Nov | [x] [Five-minute campaign catch-up](CAMPAIGN-CATCH-UP.md)                  | [x] [Previously-on presentation](CAMPAIGN-CATCH-UP.md)             |
-| 24 · 01 Dec | [x] [Campaign-wide full-text search](CAMPAIGN-SEARCH.md)                   | [x] [Grouped results and discovery deep links](CAMPAIGN-SEARCH.md) |
-| 25 · 02 Dec | [ ] `feat: add campaign timeline with arcs and turning points`             | [ ] `feat: connect timeline events to every related page`          |
-| 26 · 03 Dec | [ ] `feat: introduce bookmarks and personal reading lists`                 | [ ] `feat: add history-aware continue-reading recommendations`     |
-| 27 · 04 Dec | [ ] `feat: create printable game-night packet`                             | [ ] `feat: add compact mobile table mode with wake-lock guidance`  |
-| 28 · 05 Dec | [ ] `feat: add campaign ending and epilogue experience`                    | [ ] `release: ship QuestKeeper 1.3 game-night preview`             |
+| Day         | Commit 1                                                                   | Commit 2                                                                 |
+| ----------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 22 · 29 Nov | [x] [Game Night brief with party and location state](CAMPAIGN-CATCH-UP.md) | [ ] `feat: surface canonical active quests clues and promises`           |
+| 23 · 30 Nov | [x] [Five-minute campaign catch-up](CAMPAIGN-CATCH-UP.md)                  | [x] [Previously-on presentation](CAMPAIGN-CATCH-UP.md)                   |
+| 24 · 01 Dec | [x] [Campaign-wide full-text search](CAMPAIGN-SEARCH.md)                   | [x] [Grouped results and discovery deep links](CAMPAIGN-SEARCH.md)       |
+| 25 · 02 Dec | [x] [Campaign timeline with arcs and key events](CAMPAIGN-TIMELINE.md)     | [x] [Connect timeline events to published records](CAMPAIGN-TIMELINE.md) |
+| 26 · 03 Dec | [ ] `feat: introduce bookmarks and personal reading lists`                 | [ ] `feat: add history-aware continue-reading recommendations`           |
+| 27 · 04 Dec | [ ] `feat: create printable game-night packet`                             | [ ] `feat: add compact mobile table mode with wake-lock guidance`        |
+| 28 · 05 Dec | [ ] `feat: add campaign ending and epilogue experience`                    | [ ] `release: ship QuestKeeper 1.3 game-night preview`                   |
 
 The 30 November issue slot completed the personal reader preference follow-up
 for [#158](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/158).
@@ -191,8 +191,14 @@ On 1 December the two search tasks were completed in source. The same delivery
 completed and verified #159 (quest proposal review, explicit apply and remote
 image-stage approval) and #160 (direct quest links, offline objectives and
 printing). The objectives printout gives the Day 27 packet an existing
-component. The broader packet and mobile table mode remain on Day 27. The
-Day 25 timeline can use search's public data boundary and canonical links.
+component. The broader packet and mobile table mode remain on Day 27.
+
+The 2 December timeline uses canonical session order and public references.
+Day 26 bookmarks should preserve an exact chapter event selection when present.
+Day 29 dossiers and Day 31 maps can contribute through their published session
+references. The same delivery completed the staged import and extension
+manifest contracts and documented the audience boundary. The last of these
+needs independent security review before a stronger publication claim.
 
 ## Week 5 — A connected living world
 
