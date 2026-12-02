@@ -96,6 +96,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'campaign/timeline',
+        loadComponent: () =>
+          import('./chronicle/pages/campaign-timeline/campaign-timeline.component').then(
+            (m) => m.CampaignTimelineComponent,
+          ),
+      },
+      {
         path: 'campaign/search',
         loadComponent: () =>
           import('./guild/pages/campaign-search/campaign-search.component').then(

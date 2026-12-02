@@ -2,9 +2,18 @@
  * Campaign metadata model.
  */
 
-import { type BilingualText, type CampaignLocaleRegistry } from '@guild/models/language.model';
+import {
+  type BilingualText,
+  type CampaignLocaleRegistry,
+  type LocalizedText,
+} from '@guild/models/language.model';
 import { type CampaignGameSystem } from '@guild/models/rulesetProfile.model';
 import { type CampaignNarrativeMood } from '@guild/models/narrativeMood.model';
+
+export interface CampaignTimelineArc {
+  readonly startsAtSessionId: string;
+  readonly title: LocalizedText;
+}
 
 /** Top-level campaign information. */
 export interface Campaign {
@@ -31,4 +40,6 @@ export interface Campaign {
   readonly storySoFar?: BilingualText;
   /** Optional semantic presentation; phases activate only from published session IDs. */
   readonly narrativeMood?: CampaignNarrativeMood;
+  /** Optional editorial groupings. Only a published starting session activates an arc. */
+  readonly timelineArcs?: ReadonlyArray<CampaignTimelineArc>;
 }

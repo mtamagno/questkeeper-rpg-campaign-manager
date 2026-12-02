@@ -1,0 +1,95 @@
+<article class="campaign-timeline">
+  <header class="campaign-timeline__header">
+    <div>
+      <h1>{{ uiText.text('chronicle.timeline.title') }}</h1>
+      <p>{{ uiText.text('chronicle.timeline.description') }}</p>
+    </div>
+    <app-language-toggle />
+  </header>
+
+  <a [routerLink]="['/', campaignId(), 'campaign']">{{
+    uiText.text('chronicle.timeline.chronicles')
+  }}</a>
+
+  @if (dataState().error) {
+    <p class="campaign-timeline__notice" role="status">
+      {{ uiText.text('chronicle.timeline.error') }}
+    </p>
+  } @else if (!loaded()) {
+    <p class="campaign-timeline__notice" role="status">
+      {{ uiText.text('chronicle.overview.loading') }}
+    </p>
+  } @else if (activeArc(); as arc) {
+    @if (arcs().length > 1) {
+      <div class="campaign-timeline__picker">
+        <label for="timeline-arc">{{ uiText.text('chronicle.timeline.arcLabel') }}</label>
+        <select id="timeline-arc" #arcPicker [value]="arc.id" (change)="selectArc(arcPicker.value)">
+          @for (option of arcs(); track option.id) {
+            <option [value]="option.id">{{ arcTitle(option) }}</option>
+          }
+        </select>
+      </div>
+    }
+    <section aria-labelledby="timeline-current-arc">
+      <h2 id="timeline-current-arc">{{ arcTitle(arc) }}</h2>
+      <ol class="campaign-timeline__sessions">
+        @for (session of visibleSessions(); track session.id) {
+          <li class="campaign-timeline__session">
+            <div class="campaign-timeline__meta">
+              <span>{{ sessionLabel(session) }}</span>
+              @if (session.date) {
+                <time [attr.datetime]="session.date">{{ session.date }}</time>
+              }
+            </div>
+            <h3>{{ locale.resolve(session.title) }}</h3>
+            @if (locale.resolve(session.location); as location) {
+              <p class="campaign-timeline__location">{{ location }}</p>
+            }
+            @if (session.keyEvents.length > 0) {
+              <details>
+                <summary>
+                  {{
+                    uiText.text('chronicle.timeline.events', { count: session.keyEvents.length })
+                  }}
+                </summary>
+                <ol class="campaign-timeline__events">
+                  @for (event of session.keyEvents; track $index) {
+                    <li>{{ locale.resolve(event.description) }}</li>
+                  }
+                </ol>
+              </details>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+    @if (pages() > 1) {
+      <nav
+        class="campaign-timeline__pagination"
+        [attr.aria-label]="uiText.text('chronicle.timeline.pagination')"
+      >
+        <button
+          type="button"
+          class="qk-button qk-button--secondary"
+          [disabled]="page() === 0"
+          (click)="changePage(-1)"
+        >
+          {{ uiText.text('chronicle.timeline.previous') }}
+        </button>
+        <span role="status">{{
+          uiText.text('chronicle.timeline.page', { current: page() + 1, total: pages() })
+        }}</span>
+        <button
+          type="button"
+          class="qk-button qk-button--secondary"
+          [disabled]="page() + 1 === pages()"
+          (click)="changePage(1)"
+        >
+          {{ uiText.text('chronicle.timeline.next') }}
+        </button>
+      </nav>
+    }
+  } @else {
+    <p class="campaign-timeline__notice">{{ uiText.text('chronicle.overview.emptyHelp') }}</p>
+  }
+</article>

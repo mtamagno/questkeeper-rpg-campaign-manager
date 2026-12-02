@@ -629,7 +629,8 @@
             "story": "Chronicles",
             "maps": "Places",
             "gallery": "Gallery",
-            "settings": "Settings"
+            "settings": "Settings",
+            "timeline": "Campaign timeline"
           },
           "tour": {
             "activeAction": "Return to active tour",
@@ -1194,6 +1195,20 @@
             "next": "Next moment",
             "choose": "Choose a moment",
             "returnToStory": "Return to the session story"
+          },
+          "timeline": {
+            "title": "Campaign timeline",
+            "description": "Follow the story in order, from the first session to the latest turning point.",
+            "chronicles": "Session chronicles",
+            "arcLabel": "Story arc",
+            "prologueArc": "Prologue",
+            "defaultArc": "The adventure",
+            "events": "Key events ({count})",
+            "error": "The timeline could not load. Return to the campaign and try again.",
+            "pagination": "Timeline pages",
+            "previous": "Previous",
+            "next": "Next",
+            "page": "Page {current} of {total}"
           }
         },
         "mapsOverview": {
@@ -2089,7 +2104,8 @@
             "story": "Cronache",
             "maps": "Luoghi",
             "gallery": "Galleria",
-            "settings": "Impostazioni"
+            "settings": "Impostazioni",
+            "timeline": "Cronologia della campagna"
           },
           "tour": {
             "activeAction": "Torna al tour in corso",
@@ -2654,6 +2670,20 @@
             "next": "Momento successivo",
             "choose": "Scegli un momento",
             "returnToStory": "Torna al racconto della sessione"
+          },
+          "timeline": {
+            "title": "Cronologia della campagna",
+            "description": "Segui la storia in ordine, dalla prima sessione all’ultima svolta.",
+            "chronicles": "Cronache delle sessioni",
+            "arcLabel": "Arco narrativo",
+            "prologueArc": "Prologo",
+            "defaultArc": "L’avventura",
+            "events": "Eventi chiave ({count})",
+            "error": "Impossibile caricare la cronologia. Torna alla campagna e riprova.",
+            "pagination": "Pagine della cronologia",
+            "previous": "Precedente",
+            "next": "Successiva",
+            "page": "Pagina {current} di {total}"
           }
         },
         "mapsOverview": {

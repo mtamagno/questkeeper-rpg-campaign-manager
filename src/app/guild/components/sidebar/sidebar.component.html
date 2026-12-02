@@ -227,6 +227,15 @@
 
         <a
           class="sidebar__section-link"
+          [routerLink]="['/', cId, 'campaign', 'timeline']"
+          routerLinkActive="sidebar__section-link--active"
+          (click)="close()"
+        >
+          {{ uiText.text('chronicle.timeline.title') }}
+        </a>
+
+        <a
+          class="sidebar__section-link"
           [routerLink]="['/', cId, 'campaign', 'table-moments']"
           routerLinkActive="sidebar__section-link--active"
           (click)="close()"

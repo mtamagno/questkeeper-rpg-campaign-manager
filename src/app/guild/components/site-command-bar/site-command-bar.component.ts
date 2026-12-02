@@ -48,6 +48,7 @@ const ROUTE_LABEL_KEYS: Readonly<Record<string, string>> = {
   npcs: 'npcs',
   campaign: 'campaign',
   quests: 'quests',
+  timeline: 'timeline',
   search: 'search',
   'story-so-far': 'storySoFar',
   'table-moments': 'tableMoments',
