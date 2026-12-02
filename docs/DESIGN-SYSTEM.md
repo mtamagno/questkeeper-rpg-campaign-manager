@@ -103,6 +103,10 @@ Base split reading layouts on available content width, including the space
 used by the campaign sidebar, and keep text and illustrations in reading order
 when the layout stacks.
 
+On screens wider than 2400 CSS pixels, the root type size scales gradually
+from the browser default to at most 137.5%. Use rems for frame limits and
+navigation sizing so those surfaces grow with their text.
+
 ### Buttons
 
 ```html

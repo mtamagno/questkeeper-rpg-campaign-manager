@@ -132,7 +132,7 @@
   // via the fade-slide-in-animation mixin.
   &__route-wrapper {
     display: block;
-    width: min(100%, 1920px);
+    width: min(100%, var(--qk-shell-width));
     margin-inline: auto;
 
     > :not(router-outlet) {
