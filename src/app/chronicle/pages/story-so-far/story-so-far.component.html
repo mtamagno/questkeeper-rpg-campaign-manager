@@ -174,48 +174,53 @@
         }
       </div>
     } @else {
-      @if (campaignRecap(); as recap) {
-        <section
-          class="story-so-far__overview"
-          [attr.data-narrative-mood]="campaignMood() === 'default' ? null : campaignMood()"
-        >
-          <h2 class="story-so-far__overview-title">
-            🗺️ {{ uiText.text('chronicle.storySoFar.campaignRecap') }}
-          </h2>
-          <p class="story-so-far__overview-text">{{ recap | bilingual }}</p>
-        </section>
-        <hr class="story-so-far__divider" aria-hidden="true" />
-      }
+      <div class="story-so-far__archive">
+        @if (campaignRecap(); as recap) {
+          <section
+            class="story-so-far__overview"
+            [attr.data-narrative-mood]="campaignMood() === 'default' ? null : campaignMood()"
+          >
+            <h2 class="story-so-far__overview-title">
+              🗺️ {{ uiText.text('chronicle.storySoFar.campaignRecap') }}
+            </h2>
+            <p class="story-so-far__overview-text">{{ recap | bilingual }}</p>
+          </section>
+        }
 
-      @if (entries().length === 0) {
-        <div class="empty-state story-so-far__empty">
-          <span class="empty-state__icon" aria-hidden="true">☾</span>
-          <h2 class="empty-state__title">
-            {{ uiText.text('chronicle.storySoFar.emptyTitle') }}
-          </h2>
-          <p class="empty-state__text">
-            {{ uiText.text('chronicle.storySoFar.emptyHelp') }}
-          </p>
-        </div>
-      } @else {
-        <section class="story-so-far__sessions">
-          <h2 class="story-so-far__sessions-title">
-            📜 {{ uiText.text('chronicle.storySoFar.sessionBySession') }}
-          </h2>
-          <ol class="story-so-far__list">
-            @for (entry of entries(); track entry.id; let i = $index; let isLast = $last) {
-              <li
-                class="story-so-far__entry"
-                [attr.data-narrative-mood]="entry.mood === 'default' ? null : entry.mood"
-              >
-                <app-accordion [title]="entryAccordionTitle(entry)" icon="📖" [startOpen]="isLast">
-                  <p class="story-so-far__entry-text">{{ entry.storySoFar | bilingual }}</p>
-                </app-accordion>
-              </li>
-            }
-          </ol>
-        </section>
-      }
+        @if (entries().length === 0) {
+          <div class="empty-state story-so-far__empty">
+            <span class="empty-state__icon" aria-hidden="true">☾</span>
+            <h2 class="empty-state__title">
+              {{ uiText.text('chronicle.storySoFar.emptyTitle') }}
+            </h2>
+            <p class="empty-state__text">
+              {{ uiText.text('chronicle.storySoFar.emptyHelp') }}
+            </p>
+          </div>
+        } @else {
+          <section class="story-so-far__sessions">
+            <h2 class="story-so-far__sessions-title">
+              📜 {{ uiText.text('chronicle.storySoFar.sessionBySession') }}
+            </h2>
+            <ol class="story-so-far__list">
+              @for (entry of entries(); track entry.id; let i = $index; let isLast = $last) {
+                <li
+                  class="story-so-far__entry"
+                  [attr.data-narrative-mood]="entry.mood === 'default' ? null : entry.mood"
+                >
+                  <app-accordion
+                    [title]="entryAccordionTitle(entry)"
+                    icon="📖"
+                    [startOpen]="isLast"
+                  >
+                    <p class="story-so-far__entry-text">{{ entry.storySoFar | bilingual }}</p>
+                  </app-accordion>
+                </li>
+              }
+            </ol>
+          </section>
+        }
+      </div>
     }
   </article>
 }

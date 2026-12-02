@@ -1,7 +1,8 @@
 .campaign-timeline {
   display: grid;
   gap: 1.25rem;
-  width: min(100%, 58rem);
+  container-type: inline-size;
+  width: min(100%, var(--qk-editorial-width));
   margin-inline: auto;
   padding: clamp(0.75rem, 3vw, 2rem);
   color: var(--qk-color-text);
@@ -95,6 +96,20 @@
   &__session {
     box-shadow: var(--qk-shadow-md);
 
+    @container (min-width: 50rem) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 0.85rem;
+
+      > :not(details),
+      > details:only-of-type {
+        grid-column: 1 / -1;
+      }
+
+      > details {
+        align-self: start;
+      }
+    }
+
     h3 {
       font-size: clamp(1.1rem, 2.4vw, 1.45rem);
 
@@ -127,6 +142,7 @@
 
   &__events {
     margin: 0;
+    max-inline-size: var(--qk-reading-width);
     padding: 0 0.8rem 0.6rem 2rem;
 
     li {

@@ -6,6 +6,7 @@
 } @else if (session(); as session) {
   <article
     class="story-chapter"
+    [class.story-chapter--illustrated]="session.images?.length"
     [attr.data-narrative-mood]="chapterMood() === 'default' ? null : chapterMood()"
   >
     <header class="story-chapter__header">
@@ -33,29 +34,33 @@
         [attr.data-narrative-mood]="proseMood() === 'default' ? null : proseMood()"
       >
         @for (chunk of proseChunks(); track $index) {
-          <div
-            class="story-chapter__prose"
-            [class.story-chapter__prose--first]="$first"
-            [innerHTML]="chunk.html"
-          ></div>
+          <div class="story-chapter__scene">
+            <div
+              class="story-chapter__prose"
+              [class.story-chapter__prose--first]="$first"
+              [innerHTML]="chunk.html"
+            ></div>
 
-          @if (chunk.images.length > 0) {
-            @for (image of chunk.images; track image.url) {
-              <figure class="story-chapter__inline-image">
-                <img
-                  [src]="image.url"
-                  [alt]="image.alt | bilingual"
-                  loading="lazy"
-                  decoding="async"
-                />
-                @if (image.caption) {
-                  <figcaption class="story-chapter__inline-caption">
-                    {{ image.caption | bilingual }}
-                  </figcaption>
+            @if (chunk.images.length > 0) {
+              <div class="story-chapter__illustrations">
+                @for (image of chunk.images; track image.url) {
+                  <figure class="story-chapter__inline-image">
+                    <img
+                      [src]="image.url"
+                      [alt]="image.alt | bilingual"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    @if (image.caption) {
+                      <figcaption class="story-chapter__inline-caption">
+                        {{ image.caption | bilingual }}
+                      </figcaption>
+                    }
+                  </figure>
                 }
-              </figure>
+              </div>
             }
-          }
+          </div>
 
           @if (!$last) {
             <div class="story-chapter__scene-break" aria-hidden="true">⁂</div>

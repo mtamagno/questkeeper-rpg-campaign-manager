@@ -10,10 +10,14 @@
 
 // --- 📄 Page container ---
 .story-chapter {
-  max-width: 720px;
+  max-inline-size: 58rem;
   margin: 0 auto;
-  padding: $spacing-2xl $spacing-lg;
+  padding: clamp(#{$spacing-md}, 3vw, #{$spacing-2xl});
   color: var(--narrative-text, var(--qk-color-text));
+
+  &--illustrated {
+    max-inline-size: var(--qk-editorial-width);
+  }
 
   &[data-narrative-mood] {
     border-radius: $border-radius-md;
@@ -58,19 +62,30 @@
   // --- 📖 Prose body — book-style typography ---
   &__body {
     @include surface-card;
+    container-type: inline-size;
     margin-bottom: $spacing-2xl;
     padding: clamp(#{$spacing-md}, 4vw, #{$spacing-xl});
     border-color: var(--narrative-border, var(--qk-color-border));
     background-color: var(--narrative-surface, var(--qk-color-surface));
   }
 
+  &__scene {
+    display: grid;
+    gap: $spacing-lg;
+    min-width: 0;
+  }
+
   &__prose {
+    width: 100%;
+    max-inline-size: var(--qk-reading-width);
+    margin-inline: auto;
     font-family: $font-family-body;
     font-size: $font-size-md;
     font-weight: $font-weight-normal;
     line-height: $line-height-relaxed;
     color: var(--narrative-text, var(--qk-color-text));
     text-align: start;
+    overflow-wrap: anywhere;
 
     // Paragraph spacing — book style with text indent
     p {
@@ -102,9 +117,26 @@
     margin: $spacing-xl 0;
   }
 
-  // --- 🖼️ Inline session images between prose sections ---
+  &__illustrations {
+    display: grid;
+    gap: $spacing-lg;
+    align-content: start;
+    min-width: 0;
+    width: 100%;
+    max-inline-size: 42rem;
+    margin-inline: auto;
+  }
+
+  @container (min-width: 55rem) {
+    &__scene:has(> .story-chapter__illustrations) {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      column-gap: clamp(#{$spacing-lg}, 3cqi, #{$spacing-2xl});
+      align-items: start;
+    }
+  }
+
   &__inline-image {
-    margin: $spacing-xl auto;
+    margin: 0;
     text-align: center;
     max-width: 100%;
 
@@ -157,12 +189,14 @@
 
   &__gallery-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     gap: $spacing-md;
   }
 
   &__gallery-item {
     text-align: center;
+    max-inline-size: 36rem;
+    margin-inline: auto;
 
     img {
       width: 100%;
@@ -234,6 +268,7 @@
   h2 {
     margin: 0;
     font-size: 1.05rem;
+    color: var(--narrative-accent, var(--qk-color-accent-text));
   }
 
   p {

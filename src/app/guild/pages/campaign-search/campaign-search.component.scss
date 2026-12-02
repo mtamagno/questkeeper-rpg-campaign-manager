@@ -7,7 +7,7 @@
 .campaign-search {
   display: grid;
   gap: $spacing-lg;
-  max-width: 62rem;
+  max-inline-size: var(--qk-content-width);
   margin-inline: auto;
   padding: clamp(#{$spacing-md}, 4vw, #{$spacing-xl});
   color: var(--qk-color-text);
@@ -28,6 +28,7 @@
   &__field {
     display: grid;
     gap: $spacing-xs;
+    max-inline-size: 52rem;
 
     input {
       min-width: 0;
@@ -91,13 +92,16 @@
 
   &__results {
     display: grid;
-    gap: $spacing-xs;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: $spacing-sm;
     margin: 0;
     padding: 0;
     list-style: none;
 
     a {
       display: grid;
+      align-content: start;
+      height: 100%;
       gap: $spacing-xs;
       padding: $spacing-md;
       border: 1px solid var(--qk-color-border-subtle);
@@ -114,6 +118,7 @@
     span,
     p {
       color: var(--qk-color-text-secondary);
+      max-inline-size: var(--qk-reading-width);
     }
   }
 

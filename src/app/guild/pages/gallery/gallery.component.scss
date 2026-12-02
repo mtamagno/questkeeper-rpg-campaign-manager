@@ -9,9 +9,9 @@
 
 // --- 📄 Page container ---
 .gallery {
-  max-width: 960px;
+  max-inline-size: var(--qk-content-width);
   margin: 0 auto;
-  padding: $spacing-2xl $spacing-lg;
+  padding: $spacing-2xl clamp(#{$spacing-sm}, 2vw, #{$spacing-lg});
 
   // --- 📌 Header ---
   &__header {

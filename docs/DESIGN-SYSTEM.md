@@ -94,6 +94,15 @@ scenes keep their parchment surface and matching dark text.
 
 Available modifiers: `--raised`, `--accent`, `--interactive`.
 
+### Reading and listing widths
+
+Use `--qk-editorial-width` for the chapter, recap and timeline frames and
+`--qk-content-width` for card and illustration grids. Use
+`--qk-reading-width` for prose and long summaries independently of the frame.
+Base split reading layouts on available content width, including the space
+used by the campaign sidebar, and keep text and illustrations in reading order
+when the layout stacks.
+
 ### Buttons
 
 ```html

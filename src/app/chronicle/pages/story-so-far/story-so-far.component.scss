@@ -14,7 +14,8 @@
   @include flex-column;
   gap: $spacing-2xl;
   animation: fade-in-up $transition-base;
-  max-width: 760px;
+  container-type: inline-size;
+  max-inline-size: var(--qk-editorial-width);
   margin: 0 auto;
 
   &__header {
@@ -81,11 +82,26 @@
   &__recap-panels {
     display: grid;
     gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+    align-items: start;
+  }
+
+  &__archive {
+    display: grid;
+    gap: clamp(#{$spacing-lg}, 3vw, #{$spacing-2xl});
+    align-items: start;
+
+    @container (min-width: 55rem) {
+      &:has(> .story-so-far__overview):has(> .story-so-far__sessions) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      }
+    }
   }
 
   &__presentation {
     align-content: start;
     border-radius: $border-radius-md;
+    grid-template-columns: minmax(0, 1fr);
 
     .story-so-far__catch-up {
       font-size: clamp(1rem, 2.6vw, 1.5rem);
@@ -177,11 +193,6 @@
     @include drop-cap(2.75rem, var(--narrative-accent, var(--qk-color-accent-text)));
   }
 
-  // --- Ornate divider between recap and per-session sections ---
-  &__divider {
-    @include ornate-divider;
-  }
-
   &__overview-title {
     font-family: $font-family-heading;
     font-size: $font-size-xl;
@@ -191,6 +202,7 @@
 
   &__overview-text {
     margin: 0;
+    max-inline-size: var(--qk-reading-width);
     line-height: $line-height-relaxed;
     color: var(--narrative-text, var(--qk-color-text));
     font-size: $font-size-md;
@@ -220,6 +232,7 @@
 
   &__entry-text {
     margin: 0;
+    max-inline-size: var(--qk-reading-width);
     line-height: $line-height-relaxed;
     color: var(--narrative-text, var(--qk-color-text));
   }
