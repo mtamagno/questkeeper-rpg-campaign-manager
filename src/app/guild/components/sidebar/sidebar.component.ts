@@ -10,10 +10,11 @@ import {
   input,
   output,
   computed,
-  signal,
   type Signal,
 } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 import { DiceLoaderComponent } from '@guild/components/dice-loader/dice-loader.component';
 import { DataService } from '@guild/services/data.service';
@@ -70,9 +71,43 @@ function groupNpcsByCategory(
 })
 export class SidebarComponent {
   private readonly dataService = inject(DataService);
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
   private readonly campaignService = inject(CampaignService);
   private readonly campaignLocale = inject(CampaignLocaleService);
   readonly uiText = inject(UiTextService);
+
+  readonly currentGroup = computed(() => {
+    const [, , section, detail] = this.url().split(/[?#]/u, 1)[0].split('/');
+    switch (section) {
+      case 'campaign':
+        return detail === 'search' || detail === 'quests' ? undefined : 'chronicle';
+      case 'party':
+        return 'party';
+      case 'npcs':
+        return 'people';
+      case 'relationships': {
+        const segments = this.router.parseUrl(this.url()).root.children['primary']?.segments;
+        return this.npcs().some(
+          ({ id }) => id === segments?.[2]?.path || id === segments?.[3]?.path,
+        )
+          ? 'people'
+          : 'party';
+      }
+      case 'maps':
+      case 'gallery':
+      case 'memories':
+        return 'world';
+      default:
+        return undefined;
+    }
+  });
 
   /** Active campaign ID for building route links. */
   readonly activeCampaignId: Signal<string | undefined> = this.campaignService.activeCampaignId;
@@ -114,9 +149,6 @@ export class SidebarComponent {
     ),
   );
 
-  /** Set of open NPC category toggles. */
-  readonly openNpcCategories = signal<ReadonlySet<string>>(new Set());
-
   /** Route to the latest story chapter (last session by number). */
   readonly latestChapterRoute: Signal<ReadonlyArray<string>> = computed(
     (): ReadonlyArray<string> => {
@@ -132,42 +164,9 @@ export class SidebarComponent {
     },
   );
 
-  /** Emitted when the sidebar requests to be closed (close button, link click). */
-  readonly sidebarClose = output<void>();
+  readonly sidebarClose = output<boolean>();
 
-  /** Toggles an NPC category section open/closed. */
-  toggleNpcCategory(category: string): void {
-    this.openNpcCategories.update((current): ReadonlySet<string> => {
-      const next = new Set(current);
-      if (next.has(category)) {
-        next.delete(category);
-      } else {
-        next.add(category);
-      }
-      return next;
-    });
-  }
-
-  /** Checks if an NPC category section is currently open. */
-  isNpcCategoryOpen(category: string): boolean {
-    return this.openNpcCategories().has(category);
-  }
-
-  /** Closes the sidebar by emitting to parent. */
-  close(): void {
-    this.sidebarClose.emit();
-  }
-
-  /**
-   * Extracts initials from a character/NPC name for avatar fallback.
-   * @param name - The full name to extract initials from.
-   * @returns Up to 2 uppercase initials.
-   */
-  getInitials(name: string): string {
-    return name
-      .split(' ')
-      .slice(0, 2)
-      .map((word) => word.charAt(0).toUpperCase())
-      .join('');
+  close(restoreFocus = false): void {
+    this.sidebarClose.emit(restoreFocus);
   }
 }

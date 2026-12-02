@@ -101,7 +101,9 @@ for (const phrase of [
 
 assert.ok(!sidebar.includes('<h1'), 'Persistent sidebar must not duplicate the routed page h1.');
 assert.ok(!sidebar.includes('role="button"'), 'Sidebar toggles must use native buttons.');
-assert.match(sidebar, /<button\s+class="sidebar__category-title"/);
+assert.match(sidebar, /<summary\s+class="sidebar__category-title"/);
+assert.match(sidebar, /<details[\s\S]+?<summary\s+class="sidebar__group-title"/);
+assert.match(sidebar, /ariaCurrentWhenActive="page"/);
 assert.ok(command.includes('trapTabKey(dialog, event)'));
 
 for (const [name, template, code] of modalContracts) {

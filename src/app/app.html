@@ -23,7 +23,7 @@
   </button>
 
   <!-- Sidebar navigation -->
-  <app-sidebar id="app-sidebar" [isOpen]="isSidebarOpen()" (sidebarClose)="closeSidebar()" />
+  <app-sidebar id="app-sidebar" [isOpen]="isSidebarOpen()" (sidebarClose)="closeSidebar($event)" />
 
   <!-- Mobile backdrop overlay -->
   @if (isSidebarOpen()) {

@@ -18,8 +18,7 @@
   background-image: linear-gradient(180deg, rgba($color-bg-surface, 0.22), transparent 28%);
   border-right: $border-width-thin solid $color-border-subtle;
   @include flex-column;
-  @include scrollbar-custom;
-  overflow-y: auto;
+  overflow: hidden;
   z-index: $z-index-sidebar;
   @include transition-all($transition-base);
 
@@ -27,10 +26,13 @@
   @include respond-below(lg) {
     width: min(88vw, 320px);
     z-index: $z-index-header + 2;
+    transition-property: transform, box-shadow;
+    visibility: hidden;
     transform: translateX(-100%);
     box-shadow: none;
 
     &--open {
+      visibility: visible;
       transform: translateX(0);
       box-shadow: $shadow-xl;
     }
@@ -108,7 +110,11 @@
   // --- Navigation ---
   &__nav {
     @include flex-column;
+    @include scrollbar-custom;
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: $spacing-sm 0;
   }
 
@@ -171,40 +177,97 @@
     }
   }
 
-  // --- Section ---
-  &__section {
-    padding: $spacing-sm 0;
+  &__quick-links {
+    display: grid;
+    gap: 0.18rem;
+    margin: 0.35rem 0.55rem 0.6rem;
+    padding: 0.24rem;
+    border: 1px solid var(--qk-color-border-subtle);
+    border-radius: 0.65rem;
+    background: var(--qk-color-surface);
 
-    &:not(:last-child) {
-      border-bottom: $border-width-thin solid $color-border-subtle;
+    .sidebar__section-link {
+      min-height: 2.75rem;
+      padding-inline: 0.65rem;
+      border-radius: 0.4rem;
+      font-weight: $font-weight-semibold;
     }
   }
 
-  &__section-title {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: $spacing-sm;
-    font-family: $font-family-heading;
-    font-size: $font-size-xs;
-    font-weight: $font-weight-semibold;
-    color: $color-text-muted;
-    letter-spacing: $letter-spacing-wider;
-    text-transform: uppercase;
-    padding: $spacing-xs $spacing-md;
-    margin: 0 0 $spacing-xs;
+  &__icon,
+  &__shortcut-icon,
+  &__group-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    color: var(--qk-color-accent-text);
+  }
 
-    &--toggle {
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      @include transition-colors($transition-fast);
+  &__shortcut-icon,
+  &__group-icon {
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+    line-height: 1;
+  }
 
-      &:hover {
-        color: $color-text-secondary;
+  &__group {
+    border-bottom: 1px solid var(--qk-color-border-subtle);
+
+    &[open],
+    &--current {
+      > summary {
+        color: var(--qk-color-accent-text);
+        background: var(--qk-color-accent-soft);
       }
     }
+  }
+
+  &__group-title,
+  &__category-title {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.85rem;
+    list-style: none;
+    cursor: pointer;
+    color: var(--qk-color-text);
+    overflow-wrap: anywhere;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '';
+      width: 0.4rem;
+      height: 0.4rem;
+      flex: none;
+      margin-inline-start: auto;
+      border-block-end: 1.5px solid currentColor;
+      border-inline-end: 1.5px solid currentColor;
+      transform: rotate(45deg);
+    }
+
+    &:hover {
+      background: var(--qk-color-surface);
+    }
+  }
+
+  &__group[open] > summary::after,
+  &__category[open] > summary::after {
+    transform: rotate(225deg);
+  }
+
+  &__group-title {
+    font-family: $font-family-heading;
+    font-size: 0.84rem;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__group-content {
+    padding: 0.2rem 0 0.35rem;
   }
 
   &__section-count {
@@ -222,41 +285,19 @@
     letter-spacing: normal;
   }
 
-  // --- NPC category toggle ---
   &__category-title {
-    width: 100%;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    padding-inline-start: 1.6rem;
     font-family: $font-family-heading;
-    font-size: $font-size-xs;
-    font-weight: $font-weight-medium;
-    color: $color-text-secondary;
-    letter-spacing: $letter-spacing-wide;
-    padding: $spacing-xs $spacing-md $spacing-xs $spacing-lg;
-    margin: 0;
-    text-align: left;
-    @include transition-colors($transition-fast);
-
-    &:hover {
-      color: $color-text-primary;
-    }
+    font-size: 0.78rem;
+    color: var(--qk-color-text-muted);
   }
 
-  &__toggle-icon {
-    font-size: $font-size-sm;
-    transition: transform $transition-fast;
-
-    &--open {
-      transform: rotate(90deg);
-    }
-  }
-
-  &__submenu {
-    @include flex-column;
+  &__group-title:focus-visible,
+  &__category-title:focus-visible,
+  &__section-link:focus-visible,
+  &__link:focus-visible {
+    outline: 2px solid var(--qk-color-accent);
+    outline-offset: -2px;
   }
 
   // --- Character/NPC list ---
@@ -272,6 +313,10 @@
 
   &__link {
     display: flex;
+
+    @include respond-below(lg) {
+      min-height: 2.75rem;
+    }
     align-items: center;
     gap: $spacing-sm;
     padding: $spacing-sm $spacing-md;
@@ -339,8 +384,16 @@
 
   // --- Section links (relationships, campaign, maps) ---
   &__section-link {
-    display: block;
-    padding: $spacing-sm $spacing-md;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.25rem;
+    padding: 0.38rem $spacing-md;
+    overflow-wrap: anywhere;
+
+    @include respond-below(lg) {
+      min-height: 2.75rem;
+    }
     color: $color-text-secondary;
     text-decoration: none;
     font-size: $font-size-sm;
@@ -389,8 +442,7 @@
 }
 .sidebar__header,
 .sidebar__footer,
-.sidebar__home-link,
-.sidebar__section:not(:last-child) {
+.sidebar__home-link {
   border-color: var(--qk-color-border-subtle);
 }
 .sidebar__title-link,
@@ -401,11 +453,9 @@
 }
 .sidebar__home-link,
 .sidebar__section-link,
-.sidebar__category-title,
 .sidebar__close {
   color: var(--qk-color-text-secondary);
 }
-.sidebar__section-title,
 .sidebar__detail,
 .sidebar__loading {
   color: var(--qk-color-text-muted);

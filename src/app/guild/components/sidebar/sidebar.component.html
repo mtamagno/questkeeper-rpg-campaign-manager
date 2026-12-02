@@ -14,7 +14,7 @@
     <button
       class="sidebar__close"
       type="button"
-      (click)="close()"
+      (click)="close(true)"
       [attr.aria-label]="uiText.text('sidebar.closeNavigation')"
     >
       ✕
@@ -27,240 +27,312 @@
       class="sidebar__home-link"
       routerLink="/"
       routerLinkActive="sidebar__home-link--active"
+      ariaCurrentWhenActive="page"
       [routerLinkActiveOptions]="{ exact: true }"
       (click)="close()"
     >
       🏠 {{ uiText.text('sidebar.campaigns') }}
     </a>
 
-    <!-- Campaign-specific sections — only visible when a campaign is active -->
     @if (activeCampaignId(); as cId) {
-      <!-- Party section -->
-      <section class="sidebar__section">
-        <h2 class="sidebar__section-title">
-          <span>⚔️ {{ uiText.text('sidebar.party') }}</span>
-          <span class="sidebar__section-count">{{ characters().length }}</span>
-        </h2>
-
-        @if (isLoading()) {
-          <app-dice-loader
-            [label]="uiText.text('sidebar.loadingAdventurers')"
-            [size]="28"
-            [playSound]="false"
-          />
-        } @else {
-          <ul class="sidebar__list">
-            @for (character of characters(); track character.id) {
-              <li class="sidebar__item">
-                <a
-                  class="sidebar__link"
-                  [routerLink]="['/', cId, 'party', character.id]"
-                  routerLinkActive="sidebar__link--active"
-                  (click)="close()"
-                >
-                  <span class="sidebar__name">{{ character.name }}</span>
-                  @if (character.sheet.level > 0) {
-                    <span class="sidebar__detail"
-                      >{{ character.sheet.classType }} ·
-                      {{ uiText.text('sidebar.levelAbbreviation') }}
-                      {{ character.sheet.level }}</span
-                    >
-                  } @else {
-                    <span class="sidebar__detail sidebar__detail--pending">
-                      {{ uiText.text('sidebar.sheetInPreparation') }}
-                    </span>
-                  }
-                </a>
-              </li>
-            }
-          </ul>
-        }
-
+      <div class="sidebar__quick-links">
         <a
           class="sidebar__section-link"
-          [routerLink]="['/', cId, 'party', 'relationships']"
+          [routerLink]="['/', cId, 'campaign', 'search']"
           routerLinkActive="sidebar__section-link--active"
+          ariaCurrentWhenActive="page"
           (click)="close()"
         >
-          🔗 {{ uiText.text('sidebar.partyRelationships') }}
+          <span class="sidebar__shortcut-icon" aria-hidden="true">⌕</span>
+          <span>{{ uiText.text('campaignSearch.title') }}</span>
         </a>
-      </section>
+        <a
+          class="sidebar__section-link"
+          [routerLink]="['/', cId, 'campaign', 'quests']"
+          routerLinkActive="sidebar__section-link--active"
+          ariaCurrentWhenActive="page"
+          (click)="close()"
+        >
+          <svg
+            class="sidebar__icon"
+            aria-hidden="true"
+            focusable="false"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="8" y="3" width="8" height="4" rx="1" />
+            <path d="m8 13 2 2 5-5m-6 8h7" />
+          </svg>
+          <span>{{ uiText.text('questLog.title') }}</span>
+        </a>
+      </div>
 
-      <!-- NPC section -->
-      <section class="sidebar__section">
-        <h2 class="sidebar__section-title">
-          <span>🐉 {{ uiText.text('sidebar.npcs') }}</span>
-          <span class="sidebar__section-count">{{ aliveNpcCount() }}</span>
-        </h2>
-
-        @if (isLoading()) {
-          <app-dice-loader
-            [label]="uiText.text('sidebar.loadingNpcs')"
-            [size]="28"
-            [playSound]="false"
-          />
-        } @else {
-          @for (group of npcGroups(); track group.category) {
-            <h3>
-              <button
-                class="sidebar__category-title"
-                type="button"
-                (click)="toggleNpcCategory(group.category)"
-                [attr.aria-expanded]="isNpcCategoryOpen(group.category)"
-              >
-                {{ group.category }}
-                <span
-                  class="sidebar__toggle-icon"
-                  [class.sidebar__toggle-icon--open]="isNpcCategoryOpen(group.category)"
-                  >▸</span
-                >
-              </button>
-            </h3>
-
-            @if (isNpcCategoryOpen(group.category)) {
-              <ul class="sidebar__list">
-                @for (npc of group.npcs; track npc.id) {
-                  <li class="sidebar__item">
-                    <a
-                      class="sidebar__link"
-                      [routerLink]="['/', cId, 'npcs', npc.id]"
-                      routerLinkActive="sidebar__link--active"
-                      [class.sidebar__link--dead]="!npc.isAlive"
-                      (click)="close()"
-                    >
-                      <span class="sidebar__name">
-                        {{ npc.name }}
-                        @if (!npc.isAlive) {
-                          <span class="sidebar__dead-marker">💀</span>
-                        }
-                      </span>
-                      @if (npc.title) {
-                        <span class="sidebar__detail">{{ npc.title }}</span>
-                      }
-                    </a>
-                  </li>
-                }
-              </ul>
-            }
+      <details
+        class="sidebar__group"
+        name="sidebar-sections"
+        [class.sidebar__group--current]="currentGroup() === 'chronicle'"
+        [open]="currentGroup() === 'chronicle'"
+      >
+        <summary class="sidebar__group-title">
+          <span class="sidebar__group-icon" aria-hidden="true">▤</span>
+          <span>{{ uiText.text('sidebar.groups.chronicle') }}</span>
+        </summary>
+        <div class="sidebar__group-content">
+          @if (hasSessions()) {
+            <a
+              class="sidebar__section-link"
+              [routerLink]="latestChapterRoute()"
+              routerLinkActive="sidebar__section-link--active"
+              ariaCurrentWhenActive="page"
+              (click)="close()"
+            >
+              📖 {{ uiText.text('sidebar.latestChapter') }}
+            </a>
           }
-        }
-
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', cId, 'npcs']"
-          routerLinkActive="sidebar__section-link--active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          (click)="close()"
-        >
-          📋 {{ uiText.text('sidebar.npcList') }}
-        </a>
-
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', cId, 'npcs', 'relationships']"
-          routerLinkActive="sidebar__section-link--active"
-          (click)="close()"
-        >
-          🗺️ {{ uiText.text('sidebar.npcRelationships') }}
-        </a>
-      </section>
-
-      <!-- Campaign & Maps links -->
-      <section class="sidebar__section">
-        <h2 class="sidebar__section-title">📜 {{ uiText.text('sidebar.campaign') }}</h2>
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', activeCampaignId(), 'campaign', 'search']"
-          routerLinkActive="sidebar__section-link--active"
-          (click)="close()"
-        >
-          {{ uiText.text('campaignSearch.title') }}
-        </a>
-
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', activeCampaignId(), 'campaign', 'quests']"
-          routerLinkActive="sidebar__section-link--active"
-          (click)="close()"
-        >
-          ✦ {{ uiText.text('questLog.title') }}
-        </a>
-
-        @if (hasSessions()) {
           <a
             class="sidebar__section-link"
-            [routerLink]="latestChapterRoute()"
+            [routerLink]="['/', cId, 'campaign', 'story-so-far']"
             routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
             (click)="close()"
           >
-            📖 {{ uiText.text('sidebar.latestChapter') }}
+            📚 {{ uiText.text('sidebar.storySoFar') }}
           </a>
-        }
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'campaign', 'timeline']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            (click)="close()"
+          >
+            {{ uiText.text('commandBar.routeLabels.timeline') }}
+          </a>
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'campaign']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="close()"
+          >
+            📜 {{ uiText.text('sidebar.sessionChronicles') }}
+          </a>
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'campaign', 'table-moments']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            (click)="close()"
+          >
+            🎭 {{ uiText.text('sidebar.tableMoments') }}
+          </a>
+        </div>
+      </details>
 
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', cId, 'campaign', 'story-so-far']"
-          routerLinkActive="sidebar__section-link--active"
-          (click)="close()"
-        >
-          📚 {{ uiText.text('sidebar.storySoFar') }}
-        </a>
+      <details
+        class="sidebar__group"
+        name="sidebar-sections"
+        [class.sidebar__group--current]="currentGroup() === 'party'"
+        [open]="currentGroup() === 'party'"
+      >
+        <summary class="sidebar__group-title">
+          <span class="sidebar__group-icon" aria-hidden="true">⚔</span>
+          <span>{{ uiText.text('sidebar.party') }}</span>
+          <span class="sidebar__section-count">{{ characters().length }}</span>
+        </summary>
+        <div class="sidebar__group-content">
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'party']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="close()"
+          >
+            {{ uiText.text('homepage.adventurers') }}
+          </a>
+          @if (isLoading()) {
+            <app-dice-loader
+              [label]="uiText.text('sidebar.loadingAdventurers')"
+              [size]="28"
+              [playSound]="false"
+            />
+          } @else {
+            <ul class="sidebar__list">
+              @for (character of characters(); track character.id) {
+                <li class="sidebar__item">
+                  <a
+                    class="sidebar__link"
+                    [routerLink]="['/', cId, 'party', character.id]"
+                    routerLinkActive="sidebar__link--active"
+                    ariaCurrentWhenActive="page"
+                    (click)="close()"
+                  >
+                    <span class="sidebar__name">{{ character.name }}</span>
+                    @if (character.sheet.level > 0) {
+                      <span class="sidebar__detail"
+                        >{{ character.sheet.classType }} ·
+                        {{ uiText.text('sidebar.levelAbbreviation') }}
+                        {{ character.sheet.level }}</span
+                      >
+                    } @else {
+                      <span class="sidebar__detail sidebar__detail--pending">
+                        {{ uiText.text('sidebar.sheetInPreparation') }}
+                      </span>
+                    }
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'party', 'relationships']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            (click)="close()"
+          >
+            🔗 {{ uiText.text('sidebar.partyRelationships') }}
+          </a>
+        </div>
+      </details>
 
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', cId, 'memories']"
-          routerLinkActive="sidebar__section-link--active"
-          (click)="close()"
-        >
-          ✦ {{ uiText.text('sidebar.memoryGallery') }}
-        </a>
+      <details
+        class="sidebar__group"
+        name="sidebar-sections"
+        [class.sidebar__group--current]="currentGroup() === 'people'"
+        [open]="currentGroup() === 'people'"
+      >
+        <summary class="sidebar__group-title">
+          <span class="sidebar__group-icon" aria-hidden="true">♟</span>
+          <span>{{ uiText.text('sidebar.npcs') }}</span>
+          <span class="sidebar__section-count">{{ aliveNpcCount() }}</span>
+        </summary>
+        <div class="sidebar__group-content">
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'npcs']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="close()"
+          >
+            📋 {{ uiText.text('sidebar.npcList') }}
+          </a>
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'npcs', 'relationships']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            (click)="close()"
+          >
+            🗺️ {{ uiText.text('sidebar.npcRelationships') }}
+          </a>
+          @if (isLoading()) {
+            <app-dice-loader
+              [label]="uiText.text('sidebar.loadingNpcs')"
+              [size]="28"
+              [playSound]="false"
+            />
+          } @else {
+            @for (group of npcGroups(); track group.category) {
+              <details
+                class="sidebar__category"
+                routerLinkActive
+                #categoryActive="routerLinkActive"
+                [open]="categoryActive.isActive"
+              >
+                <summary class="sidebar__category-title">{{ group.category }}</summary>
+                <ul class="sidebar__list">
+                  @for (npc of group.npcs; track npc.id) {
+                    <li class="sidebar__item">
+                      <a
+                        class="sidebar__link"
+                        [routerLink]="['/', cId, 'npcs', npc.id]"
+                        routerLinkActive="sidebar__link--active"
+                        ariaCurrentWhenActive="page"
+                        [class.sidebar__link--dead]="!npc.isAlive"
+                        (click)="close()"
+                      >
+                        <span class="sidebar__name">
+                          {{ npc.name }}
+                          @if (!npc.isAlive) {
+                            <span class="sidebar__dead-marker">💀</span>
+                          }
+                        </span>
+                        @if (npc.title) {
+                          <span class="sidebar__detail">{{ npc.title }}</span>
+                        }
+                      </a>
+                    </li>
+                  }
+                </ul>
+              </details>
+            }
+          }
+        </div>
+      </details>
 
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', cId, 'campaign']"
-          routerLinkActive="sidebar__section-link--active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          (click)="close()"
-        >
-          📜 {{ uiText.text('sidebar.sessionChronicles') }}
-        </a>
-
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', cId, 'campaign', 'timeline']"
-          routerLinkActive="sidebar__section-link--active"
-          (click)="close()"
-        >
-          {{ uiText.text('commandBar.routeLabels.timeline') }}
-        </a>
-
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', cId, 'campaign', 'table-moments']"
-          routerLinkActive="sidebar__section-link--active"
-          (click)="close()"
-        >
-          🎭 {{ uiText.text('sidebar.tableMoments') }}
-        </a>
-
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', cId, 'maps']"
-          routerLinkActive="sidebar__section-link--active"
-          (click)="close()"
-        >
-          🗺️ {{ uiText.text('sidebar.exploredLocations') }}
-        </a>
-
-        <a
-          class="sidebar__section-link"
-          [routerLink]="['/', cId, 'gallery']"
-          routerLinkActive="sidebar__section-link--active"
-          (click)="close()"
-        >
-          🖼️ {{ uiText.text('sidebar.gallery') }}
-        </a>
-      </section>
+      <details
+        class="sidebar__group"
+        name="sidebar-sections"
+        [class.sidebar__group--current]="currentGroup() === 'world'"
+        [open]="currentGroup() === 'world'"
+      >
+        <summary class="sidebar__group-title">
+          <span class="sidebar__group-icon" aria-hidden="true">⌖</span>
+          <span>{{ uiText.text('sidebar.groups.places') }}</span>
+        </summary>
+        <div class="sidebar__group-content">
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'maps']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            (click)="close()"
+          >
+            🗺️ {{ uiText.text('sidebar.exploredLocations') }}
+          </a>
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'memories']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            (click)="close()"
+          >
+            <svg
+              class="sidebar__icon"
+              aria-hidden="true"
+              focusable="false"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 16V5a2 2 0 0 1 2-2h11" />
+              <rect x="7" y="7" width="14" height="14" rx="2" />
+              <path d="m7 18 4-4 3 3 2-2 5 5m-6-10v4m-2-2h4" />
+            </svg>
+            <span>{{ uiText.text('sidebar.memoryGallery') }}</span>
+          </a>
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'gallery']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            (click)="close()"
+          >
+            🖼️ {{ uiText.text('sidebar.gallery') }}
+          </a>
+        </div>
+      </details>
     }
   </nav>
 
@@ -270,6 +342,7 @@
       class="sidebar__settings"
       [routerLink]="activeCampaignId() ? ['/', activeCampaignId(), 'settings'] : ['/settings']"
       routerLinkActive="sidebar__settings--active"
+      ariaCurrentWhenActive="page"
       (click)="close()"
     >
       <span aria-hidden="true">⚙</span>

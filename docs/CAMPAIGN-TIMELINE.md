@@ -1,6 +1,6 @@
 # Campaign timeline
 
-Open **Campaign → Campaign timeline** in the sidebar. Choose an arc to see its
+Open **Chronicle → Campaign timeline** in the sidebar. Choose an arc to see its
 sessions in play order, five at a time. Expand a session's key events to follow
 one into the chapter. The chapter shows that specific event and links back to
 the arc that contains it. Open **Related records** to reach the people, places,

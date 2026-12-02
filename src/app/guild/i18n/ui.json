@@ -1021,7 +1021,11 @@
           "armory": "Armory",
           "cityAndWild": "City and Wild",
           "userSettings": "User settings",
-          "levelAbbreviation": "Lv"
+          "levelAbbreviation": "Lv",
+          "groups": {
+            "chronicle": "Chronicle",
+            "places": "Places & memories"
+          }
         },
         "campaignSelector": {
           "eyebrow": "QuestKeeper · Party Companion",
@@ -2488,7 +2492,11 @@
           "armory": "Armeria",
           "cityAndWild": "City and Wild",
           "userSettings": "Impostazioni utente",
-          "levelAbbreviation": "Lv"
+          "levelAbbreviation": "Lv",
+          "groups": {
+            "chronicle": "Cronaca",
+            "places": "Luoghi e ricordi"
+          }
         },
         "campaignSelector": {
           "eyebrow": "QuestKeeper · Compagno del party",
