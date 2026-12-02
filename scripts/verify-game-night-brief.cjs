@@ -54,16 +54,21 @@ for (const contract of [
   'sortedSessions()',
   'session.keyEvents.at(-1)',
   'campaign.storySoFar',
-  'spotlight.publicProfile.bonds',
-  'this.myCharacter.character() ??',
+  'selectedCharacter.publicProfile.bonds',
+  'const selectedCharacter = this.myCharacter.character();',
   'latestSessionDate: session.date',
 ]) {
   assert(brief.ts.includes(contract), `missing derived-data contract: ${contract}`);
 }
 
+assert(
+  !/dataService\.characters\(\)(?:\.find|\[)/.test(brief.ts),
+  'the shared briefing must not infer a personal character from the party roster',
+);
+
 for (const contract of [
   'aria-labelledby="game-night-brief-title"',
-  '<ol class="game-night-brief__steps">',
+  '<ul class="game-night-brief__steps">',
   "'campaign', 'story', item.latestSessionId",
   "'/', cId, 'maps'",
   "'/', cId, 'party', item.characterId",
@@ -123,16 +128,13 @@ assert(
 );
 
 assert(
-  /grid-template-columns:\s*repeat\(4, minmax\(0, 1fr\)\)/.test(brief.scss),
-  'desktop brief must expose four scannable steps',
+  brief.scss.includes('repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr))'),
+  'the brief must size the grid with and without a personal card',
 );
 assert(
-  /respond-below\(lg\)[\s\S]*?repeat\(2, minmax\(0, 1fr\)\)/.test(brief.scss),
-  'tablet brief must collapse to two columns',
-);
-assert(
-  /respond-below\(sm\)[\s\S]*?grid-template-columns:\s*1fr/.test(brief.scss),
-  'phone brief must collapse to one column',
+  brief.html.includes("uiText.text('characterUi.party.myCharacter')") &&
+    brief.html.includes('fragment="game-night-objectives"'),
+  'personal selection and the offline print destination must be explicit',
 );
 assert(
   /&__metric[\s\S]*?&:focus-visible/.test(homepage.scss),
@@ -140,5 +142,5 @@ assert(
 );
 
 console.log(
-  'Campaign hierarchy verified: focused cover, four linked metrics, chronicle brief and responsive evidence cards.',
+  'Campaign hierarchy verified: focused cover, four linked metrics, explicit personal selection and responsive evidence cards.',
 );

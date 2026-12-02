@@ -27,6 +27,27 @@
   --narrative-accent: #f0b1bd;
 }
 
+// Chapter prose comes from published HTML, outside component style encapsulation.
+.story-chapter__prose {
+  a {
+    color: var(--narrative-accent, var(--qk-color-accent-text));
+  }
+
+  strong {
+    color: inherit;
+  }
+
+  blockquote,
+  code {
+    color: var(--narrative-text, var(--qk-color-text));
+    background: var(--narrative-background, var(--qk-color-surface-raised));
+  }
+
+  blockquote {
+    border-color: var(--narrative-border, var(--qk-color-border-strong));
+  }
+}
+
 @media print {
   [data-narrative-mood] {
     color-scheme: light;

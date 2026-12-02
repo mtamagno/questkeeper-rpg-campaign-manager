@@ -48,7 +48,7 @@
     }
 
     h2 {
-      color: var(--qk-color-accent);
+      color: var(--qk-color-accent-text);
       font-family: $font-family-heading;
       font-size: clamp(1.15rem, 3vw, 1.5rem);
     }
@@ -67,7 +67,7 @@
 
     a {
       justify-self: start;
-      color: var(--qk-color-link, var(--qk-color-accent));
+      color: var(--qk-color-accent-text);
       text-underline-offset: 0.18em;
     }
   }
@@ -143,7 +143,7 @@
     font-family: $font-family-heading;
     font-size: $font-size-3xl;
     font-weight: $font-weight-bold;
-    color: $color-gold-light;
+    color: var(--qk-color-accent-text);
     letter-spacing: $letter-spacing-wide;
     margin: 0;
     @include text-gold-glow;
@@ -151,7 +151,7 @@
 
   &__subtitle {
     font-size: $font-size-md;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     font-style: italic;
     margin: $spacing-xs 0 0;
     line-height: $line-height-relaxed;
@@ -159,7 +159,7 @@
 
   &__loading {
     text-align: center;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     font-style: italic;
     padding: $spacing-xl;
   }
@@ -170,14 +170,11 @@
 
   // --- Campaign-wide recap ---
   &__overview {
-    border: 1px solid $color-gold;
+    border: 1px solid var(--narrative-border, var(--qk-color-border-strong));
     border-radius: $border-radius-md;
-    background: rgba(0, 0, 0, 0.25);
+    background: var(--narrative-surface, var(--qk-color-surface-raised));
     padding: $spacing-lg $spacing-xl;
-    box-shadow: 0 0 12px rgba(212, 175, 55, 0.15);
-    @include drop-cap(2.75rem);
-    background: var(--narrative-surface, rgba(0, 0, 0, 0.25));
-    border-color: var(--narrative-border, $color-gold);
+    @include drop-cap(2.75rem, var(--narrative-accent, var(--qk-color-accent-text)));
   }
 
   // --- Ornate divider between recap and per-session sections ---
@@ -188,15 +185,14 @@
   &__overview-title {
     font-family: $font-family-heading;
     font-size: $font-size-xl;
-    color: $color-gold-light;
+    color: var(--narrative-accent, var(--qk-color-accent-text));
     margin: 0 0 $spacing-sm;
-    @include text-gold-glow;
   }
 
   &__overview-text {
     margin: 0;
     line-height: $line-height-relaxed;
-    color: var(--narrative-text, $color-text-primary);
+    color: var(--narrative-text, var(--qk-color-text));
     font-size: $font-size-md;
   }
 
@@ -204,7 +200,7 @@
   &__sessions-title {
     font-family: $font-family-heading;
     font-size: $font-size-xl;
-    color: $color-gold-light;
+    color: var(--qk-color-accent-text);
     margin: 0 0 $spacing-md;
     @include text-gold-glow;
   }
@@ -225,7 +221,7 @@
   &__entry-text {
     margin: 0;
     line-height: $line-height-relaxed;
-    color: var(--narrative-text, $color-text-primary);
+    color: var(--narrative-text, var(--qk-color-text));
   }
 
   &__entry[data-narrative-mood] &__entry-text {

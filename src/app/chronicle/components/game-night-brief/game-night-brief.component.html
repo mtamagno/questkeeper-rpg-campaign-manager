@@ -12,10 +12,9 @@
       </header>
 
       @if (brief(); as item) {
-        <ol class="game-night-brief__steps">
+        <ul class="game-night-brief__steps">
           <li>
             <a [routerLink]="['/', cId, 'campaign', 'story', item.latestSessionId]" appSfxHover>
-              <span class="game-night-brief__number" aria-hidden="true">1</span>
               <span class="game-night-brief__label">{{
                 uiText.text('chronicle.brief.changed')
               }}</span>
@@ -31,7 +30,6 @@
           </li>
           <li>
             <a [routerLink]="['/', cId, 'maps']" appSfxHover>
-              <span class="game-night-brief__number" aria-hidden="true">2</span>
               <span class="game-night-brief__label">{{
                 uiText.text('chronicle.brief.location')
               }}</span>
@@ -42,15 +40,16 @@
               }}</span>
             </a>
           </li>
-          @if (item.characterId && item.characterName && item.characterThread) {
+          @if (item.characterId && item.characterName) {
             <li>
               <a [routerLink]="['/', cId, 'party', item.characterId]" appSfxHover>
-                <span class="game-night-brief__number" aria-hidden="true">3</span>
                 <span class="game-night-brief__label">{{
-                  uiText.text('chronicle.brief.personalThread')
+                  uiText.text('characterUi.party.myCharacter')
                 }}</span>
                 <strong>{{ item.characterName }}</strong>
-                <small>{{ item.characterThread }}</small>
+                @if (item.characterThread) {
+                  <small>{{ item.characterThread }}</small>
+                }
                 <span class="game-night-brief__link">{{
                   uiText.text('chronicle.brief.openCharacter')
                 }}</span>
@@ -63,7 +62,6 @@
               [queryParams]="{ view: 'catch-up' }"
               appSfxHover
             >
-              <span class="game-night-brief__number" aria-hidden="true">4</span>
               <span class="game-night-brief__label">{{
                 uiText.text('chronicle.brief.mattersNow')
               }}</span>
@@ -74,7 +72,7 @@
               }}</span>
             </a>
           </li>
-        </ol>
+        </ul>
       }
       @if (party().length > 0) {
         <nav
@@ -118,7 +116,11 @@
               <a [routerLink]="['/', cId, 'campaign', 'quests']">{{
                 uiText.text('questLog.title')
               }}</a>
-              <a [routerLink]="['/', cId, 'offline']" fragment="game-night-objectives">
+              <a
+                [routerLink]="['/', cId, 'settings']"
+                [queryParams]="{ section: 'offline' }"
+                fragment="game-night-objectives"
+              >
                 {{ uiText.text('offlinePack.printObjectives') }}
               </a>
             </section>

@@ -59,10 +59,7 @@ export class GameNightBriefComponent {
       return undefined;
     }
 
-    const spotlight =
-      this.myCharacter.character() ??
-      this.dataService.characters().find((character) => character.diary.length > 0) ??
-      this.dataService.characters()[0];
+    const selectedCharacter = this.myCharacter.character();
     const latestEvent = session.keyEvents.at(-1)?.description ?? session.summary;
 
     return {
@@ -72,12 +69,12 @@ export class GameNightBriefComponent {
       latestEvent: this.campaignLocale.resolve(latestEvent),
       currentLocation: this.campaignLocale.resolve(session.location),
       storySoFar: this.campaignLocale.resolve(campaign.storySoFar),
-      characterId: spotlight?.id,
-      characterName: spotlight?.name,
+      characterId: selectedCharacter?.id,
+      characterName: selectedCharacter?.name,
       characterThread:
-        spotlight === undefined
+        selectedCharacter === undefined
           ? undefined
-          : this.campaignLocale.resolve(spotlight.publicProfile.bonds),
+          : this.campaignLocale.resolve(selectedCharacter.publicProfile.bonds),
     };
   });
 }

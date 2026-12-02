@@ -4,13 +4,16 @@
 **Roadmap:** Day 07 — richer player journey  
 **Goals:** GN-02, GN-03 and GN-07
 
-The campaign chronicle presents a four-step brief above its session timeline
-for the few minutes before play:
+The campaign chronicle presents a shared brief above its session timeline.
 
-1. **What changed** — the final recorded key event, linked to its full chapter.
-2. **Where you are** — the latest chapter location, linked to discovered places.
-3. **A personal thread** — one public character bond, linked to that profile.
-4. **What matters now** — the campaign recap, linked to Story So Far.
+1. **What changed** opens the latest chapter from its final key event.
+2. **Where you are** opens the atlas from the latest recorded location.
+3. **What matters now** opens the complete campaign recap.
+
+A fourth card appears when **User Settings → Character** contains a valid
+selection for this campaign. The card links to that character's profile and
+shows the public bond when available. The full party remains in a separate
+roster. A missing or cleared selection leaves the shared brief in place.
 
 The brief derives from existing public records. It introduces no duplicate
 campaign state, reads no protected profile field and does not claim that a
@@ -21,9 +24,11 @@ existing pre-session empty state instead of showing invented context.
 
 - English and Italian interface labels ship together; campaign text uses the
   configured language fallback.
-- Cards are an ordered list with a labelled section and ordinary route links.
-- The layout is four columns on wide screens, two on tablet and one on a narrow
-  phone.
+- Cards form a labelled section with ordinary route links. The grid fits the
+  available width whether the personal card is present or absent.
+- Brief cards use the active palette. Session recaps and chapters pair the
+  foreground, accent and surface of their narrative mood. Their fallback uses
+  the active campaign palette.
 - Every summary links to its supporting chapter, map collection, character or
   complete recap.
 - The persistent Campaign menu names this destination **Session Chronicles** /

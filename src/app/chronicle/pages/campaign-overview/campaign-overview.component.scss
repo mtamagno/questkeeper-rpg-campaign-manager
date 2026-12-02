@@ -23,7 +23,7 @@
     font-family: $font-family-heading;
     font-size: $font-size-3xl;
     font-weight: $font-weight-bold;
-    color: $color-gold-light;
+    color: var(--qk-color-accent-text);
     letter-spacing: $letter-spacing-wide;
     margin: 0;
     @include text-gold-glow;
@@ -31,7 +31,7 @@
 
   &__subtitle {
     font-size: $font-size-md;
-    color: $color-text-secondary;
+    color: var(--qk-color-text-secondary);
     font-style: italic;
     margin: $spacing-xs 0 0;
     max-width: 600px;
@@ -55,7 +55,7 @@
       top: 0;
       bottom: 0;
       width: 2px;
-      background: linear-gradient(to bottom, $color-gold, $color-gold-dark, transparent);
+      background: linear-gradient(to bottom, var(--qk-color-accent), transparent);
     }
   }
 
@@ -70,9 +70,9 @@
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background-color: $color-gold;
-    border: 2px solid $color-bg-base;
-    box-shadow: 0 0 6px rgba($color-gold, 0.5);
+    background-color: var(--qk-color-accent);
+    border: 2px solid var(--qk-color-canvas);
+    box-shadow: 0 0 6px var(--qk-color-accent-soft);
     z-index: 1;
   }
 
@@ -83,6 +83,6 @@
   &__loading {
     @include flex-center;
     min-height: 300px;
-    color: $color-text-muted;
+    color: var(--qk-color-text-secondary);
   }
 }

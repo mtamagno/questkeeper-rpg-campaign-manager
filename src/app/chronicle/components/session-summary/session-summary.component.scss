@@ -11,12 +11,13 @@
 }
 
 .session-summary {
-  @include surface-parchment;
   padding: $spacing-lg $spacing-xl;
   @include flex-column;
   gap: $spacing-sm;
-  background: var(--narrative-surface, $color-parchment);
-  border-color: var(--narrative-border, $color-border-subtle);
+  border: $border-width-thin solid var(--narrative-border, var(--qk-color-border-strong));
+  border-radius: $border-radius-md;
+  background: var(--narrative-surface, var(--qk-color-surface-raised));
+  color: var(--narrative-text, var(--qk-color-text));
 
   // --- Header row ---
   &__header {
@@ -30,7 +31,7 @@
     font-family: $font-family-heading;
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
-    color: $color-gold;
+    color: var(--narrative-accent, var(--qk-color-accent-text));
     letter-spacing: $letter-spacing-wide;
     text-transform: uppercase;
     margin: 0;
@@ -38,7 +39,7 @@
 
   &__date {
     font-size: $font-size-sm;
-    color: $color-text-muted;
+    color: var(--narrative-muted, var(--qk-color-text-secondary));
   }
 
   // --- Title ---
@@ -46,24 +47,23 @@
     font-family: $font-family-heading;
     font-size: $font-size-lg;
     font-weight: $font-weight-bold;
-    color: var(--narrative-text, $color-text-inverse);
+    color: var(--narrative-text, var(--qk-color-text));
     margin: 0;
   }
 
   // --- Location tag ---
   &__location {
     font-size: $font-size-sm;
-    color: var(--narrative-muted, $color-text-muted);
+    color: var(--narrative-muted, var(--qk-color-text-secondary));
     font-style: italic;
   }
 
   // --- Summary text ---
   &__text {
     font-size: $font-size-base;
-    color: var(--narrative-text, $color-text-inverse);
+    color: var(--narrative-text, var(--qk-color-text));
     line-height: $line-height-relaxed;
     margin: $spacing-xs 0 0;
-    opacity: 0.85;
 
     &[data-narrative-mood] {
       padding: $spacing-sm;
@@ -78,15 +78,14 @@
     font-family: $font-family-heading;
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
-    color: $color-gold;
-    text-decoration: none;
+    color: var(--narrative-accent, var(--qk-color-accent-text));
+    text-underline-offset: 0.16em;
     letter-spacing: $letter-spacing-wide;
     transition: color $transition-fast;
     margin-top: $spacing-xs;
 
     &:hover {
-      color: $color-gold-light;
-      text-decoration: underline;
+      text-decoration-thickness: 2px;
     }
   }
 
@@ -94,14 +93,14 @@
   &__events {
     margin-top: $spacing-sm;
     padding-top: $spacing-sm;
-    border-top: $border-width-thin solid var(--narrative-border, $color-border-subtle);
+    border-top: $border-width-thin solid var(--narrative-border, var(--qk-color-border-strong));
   }
 
   &__events-title {
     font-family: $font-family-heading;
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
-    color: var(--narrative-accent, $color-gold-dark);
+    color: var(--narrative-accent, var(--qk-color-accent-text));
     letter-spacing: $letter-spacing-wide;
     text-transform: uppercase;
     margin: 0 0 $spacing-xs;
@@ -115,11 +114,11 @@
 
     li {
       font-size: $font-size-sm;
-      color: var(--narrative-text, $color-text-primary);
+      color: var(--narrative-text, var(--qk-color-text));
       line-height: $line-height-base;
 
       &::marker {
-        color: var(--narrative-accent, $color-gold-dark);
+        color: var(--narrative-accent, var(--qk-color-accent-text));
       }
     }
   }

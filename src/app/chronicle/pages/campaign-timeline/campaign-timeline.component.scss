@@ -32,7 +32,7 @@
   &__header p,
   &__location,
   time {
-    color: var(--qk-color-text-muted);
+    color: var(--qk-color-text-secondary);
   }
 
   &__picker {
@@ -47,7 +47,7 @@
       padding: 0.4rem 0.65rem;
       color: var(--qk-color-text);
       background: var(--qk-color-surface-raised);
-      border: 1px solid var(--qk-color-border);
+      border: 1px solid var(--qk-color-border-strong);
       border-radius: 0.5rem;
     }
   }
@@ -66,7 +66,7 @@
     gap: 0.35rem;
     padding: clamp(0.8rem, 2.5vw, 1.25rem);
     min-width: 0;
-    border: 1px solid var(--qk-color-border);
+    border: 1px solid var(--qk-color-border-strong);
     border-inline-start: 3px solid var(--qk-color-accent);
     border-radius: 0.75rem;
     background: var(--qk-color-surface-raised);
@@ -107,7 +107,7 @@
       align-content: start;
       gap: 0.2rem;
       padding: 0.65rem;
-      border: 1px solid var(--qk-color-border);
+      border: 1px solid var(--qk-color-border-strong);
       border-radius: 0.45rem;
       background: var(--qk-color-surface);
       overflow-wrap: anywhere;
@@ -115,7 +115,7 @@
 
     span {
       font-size: 0.85rem;
-      color: var(--qk-color-text-muted);
+      color: var(--qk-color-text-secondary);
     }
   }
 

@@ -9,7 +9,7 @@
 
 // --- 📦 Accordion container ---
 .accordion {
-  border: $border-width-thin solid $color-border-subtle;
+  border: $border-width-thin solid var(--qk-color-border);
   border-radius: $border-radius-md;
   overflow: hidden;
   @include transition-colors;
@@ -19,7 +19,7 @@
   }
 
   &--open {
-    border-color: $color-border-accent;
+    border-color: var(--qk-color-border-strong);
 
     .accordion__chevron {
       transform: rotate(180deg);
@@ -45,9 +45,9 @@
   @include flex-row-gap($spacing-sm);
   width: 100%;
   padding: $spacing-md $spacing-lg;
-  background-color: $color-bg-elevated;
+  background-color: var(--qk-color-surface-raised);
   border: none;
-  color: $color-text-primary;
+  color: var(--qk-color-text);
   font-family: $font-family-heading;
   font-size: $font-size-md;
   font-weight: $font-weight-semibold;
@@ -57,12 +57,12 @@
   @include transition-colors;
 
   &:hover {
-    background-color: $color-bg-surface;
-    color: $color-gold-light;
+    background-color: var(--qk-color-surface);
+    color: var(--qk-color-accent-text);
   }
 
   &:focus-visible {
-    outline: $border-width-default solid $color-gold;
+    outline: $border-width-default solid var(--qk-color-focus);
     outline-offset: -$border-width-default;
   }
 }
@@ -82,7 +82,7 @@
 .accordion__chevron {
   flex-shrink: 0;
   font-size: $font-size-xs;
-  color: $color-text-muted;
+  color: var(--qk-color-text-secondary);
   transition: transform $transition-base;
 }
 

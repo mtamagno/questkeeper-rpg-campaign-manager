@@ -10,12 +10,9 @@
   gap: $spacing-lg;
   padding: clamp(#{$spacing-lg}, 4vw, #{$spacing-2xl});
   overflow: hidden;
-  border: $border-width-thin solid var(--qk-color-border);
+  border: $border-width-thin solid var(--qk-color-border-strong);
   border-radius: $border-radius-lg;
-  background:
-    linear-gradient(90deg, transparent 49.8%, var(--qk-color-border) 50%, transparent 50.2%),
-    radial-gradient(circle at 12% 0%, var(--qk-color-accent-soft), transparent 22rem),
-    var(--qk-color-surface);
+  background: var(--qk-color-canvas-deep);
   box-shadow: var(--qk-shadow-surface);
 
   &__heading {
@@ -38,25 +35,17 @@
 
     p {
       margin: 0;
-      color: var(--qk-color-text-muted);
+      color: var(--qk-color-text-secondary);
     }
   }
 
   &__steps {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
     gap: $spacing-sm;
     margin: 0;
     padding: 0;
     list-style: none;
-
-    @include respond-below(lg) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @include respond-below(sm) {
-      grid-template-columns: 1fr;
-    }
 
     li {
       min-width: 0;
@@ -66,13 +55,12 @@
       position: relative;
       display: flex;
       height: 100%;
-      min-height: 230px;
       flex-direction: column;
       gap: $spacing-sm;
       padding: $spacing-lg;
-      border: $border-width-thin solid var(--qk-color-border);
+      border: $border-width-thin solid var(--qk-color-border-strong);
       border-radius: $border-radius-md;
-      background: color-mix(in srgb, var(--qk-color-surface-raised) 92%, transparent);
+      background: var(--qk-color-surface-raised);
       color: var(--qk-color-text);
       text-decoration: none;
       transition:
@@ -99,7 +87,7 @@
       small {
         display: -webkit-box;
         overflow: hidden;
-        color: var(--qk-color-text-muted);
+        color: var(--qk-color-text-secondary);
         line-height: $line-height-relaxed;
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 5;
@@ -155,7 +143,7 @@
     section {
       min-width: 0;
       padding: $spacing-md;
-      border: $border-width-thin solid var(--qk-color-border);
+      border: $border-width-thin solid var(--qk-color-border-strong);
       border-radius: $border-radius-md;
       background: var(--qk-color-surface-raised);
       overflow-wrap: anywhere;
@@ -164,6 +152,11 @@
     h3 {
       margin: 0;
       color: var(--qk-color-accent-text);
+    }
+
+    a {
+      color: var(--qk-color-accent-text);
+      text-underline-offset: 0.16em;
     }
 
     section > a {
@@ -187,20 +180,8 @@
     }
   }
 
-  &__number {
-    display: inline-grid;
-    width: 2rem;
-    height: 2rem;
-    place-items: center;
-    border: $border-width-thin solid var(--qk-color-accent);
-    border-radius: 50%;
-    color: var(--qk-color-accent-text);
-    font-family: $font-family-heading;
-    font-weight: $font-weight-bold;
-  }
-
   &__label {
-    color: var(--qk-color-text-muted);
+    color: var(--qk-color-text-secondary);
     font-size: $font-size-xs;
     font-weight: $font-weight-semibold;
     letter-spacing: $letter-spacing-wide;

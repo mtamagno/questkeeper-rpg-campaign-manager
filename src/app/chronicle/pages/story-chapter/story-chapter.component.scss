@@ -13,7 +13,7 @@
   max-width: 720px;
   margin: 0 auto;
   padding: $spacing-2xl $spacing-lg;
-  color: var(--narrative-text, $color-text-primary);
+  color: var(--narrative-text, var(--qk-color-text));
 
   &[data-narrative-mood] {
     border-radius: $border-radius-md;
@@ -25,7 +25,7 @@
     text-align: center;
     margin-bottom: $spacing-2xl;
     padding-bottom: $spacing-lg;
-    border-bottom: $border-width-thin solid $color-border-subtle;
+    border-bottom: $border-width-thin solid var(--narrative-border, var(--qk-color-border));
     position: relative;
   }
 
@@ -35,7 +35,7 @@
     font-weight: $font-weight-semibold;
     letter-spacing: $letter-spacing-wider;
     text-transform: uppercase;
-    color: $color-text-secondary;
+    color: var(--narrative-muted, var(--qk-color-text-secondary));
     margin-bottom: $spacing-sm;
   }
 
@@ -44,14 +44,14 @@
     font-size: $font-size-3xl;
     font-weight: $font-weight-bold;
     letter-spacing: $letter-spacing-wide;
-    color: $color-text-accent;
+    color: var(--narrative-accent, var(--qk-color-accent-text));
     margin-bottom: $spacing-md;
     line-height: $line-height-tight;
   }
 
   &__ornament {
     font-size: $font-size-xl;
-    color: $color-gold-muted;
+    color: var(--narrative-muted, var(--qk-color-text-secondary));
     margin-top: $spacing-sm;
   }
 
@@ -72,7 +72,7 @@
     font-size: $font-size-md;
     font-weight: $font-weight-normal;
     line-height: $line-height-relaxed;
-    color: var(--narrative-text, $color-text-primary);
+    color: var(--narrative-text, var(--qk-color-text));
     text-align: justify;
 
     // Paragraph spacing — book style with text indent
@@ -85,20 +85,9 @@
       }
     }
 
-    // Emphasis and strong — keep readable
-    em {
-      font-style: italic;
-      color: $color-parchment-light;
-    }
-
-    strong {
-      font-weight: $font-weight-semibold;
-      color: $color-text-accent;
-    }
-
     // Drop cap only on the first section's first paragraph
     &--first {
-      @include drop-cap;
+      @include drop-cap(3.5rem, var(--narrative-accent, var(--qk-color-accent-text)));
     }
   }
 
@@ -111,7 +100,7 @@
   &__scene-break {
     text-align: center;
     font-size: $font-size-lg;
-    color: $color-gold-muted;
+    color: var(--narrative-muted, var(--qk-color-text-secondary));
     letter-spacing: $letter-spacing-wider;
     margin: $spacing-xl 0;
   }
@@ -126,7 +115,7 @@
       max-width: 100%;
       height: auto;
       border-radius: $border-radius-md;
-      border: $border-width-thin solid $color-border-subtle;
+      border: $border-width-thin solid var(--narrative-border, var(--qk-color-border));
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     }
   }
@@ -135,7 +124,7 @@
     font-family: $font-family-body;
     font-size: $font-size-sm;
     font-style: italic;
-    color: $color-text-muted;
+    color: var(--narrative-muted, var(--qk-color-text-secondary));
     margin-top: $spacing-sm;
     line-height: $line-height-base;
     max-width: 560px;
@@ -147,7 +136,7 @@
     font-family: $font-family-body;
     font-size: $font-size-md;
     font-style: italic;
-    color: $color-text-muted;
+    color: var(--narrative-muted, var(--qk-color-text-secondary));
     text-align: center;
     padding: $spacing-2xl 0;
   }
@@ -156,7 +145,7 @@
   &__gallery {
     margin-bottom: $spacing-2xl;
     padding-top: $spacing-lg;
-    border-top: $border-width-thin solid $color-border-subtle;
+    border-top: $border-width-thin solid var(--narrative-border, var(--qk-color-border));
   }
 
   &__gallery-title {
@@ -164,7 +153,7 @@
     font-size: $font-size-lg;
     font-weight: $font-weight-semibold;
     letter-spacing: $letter-spacing-wide;
-    color: $color-text-accent;
+    color: var(--narrative-accent, var(--qk-color-accent-text));
     text-align: center;
     margin-bottom: $spacing-lg;
   }
@@ -182,7 +171,7 @@
       width: 100%;
       height: auto;
       border-radius: $border-radius-md;
-      border: $border-width-thin solid $color-border-subtle;
+      border: $border-width-thin solid var(--narrative-border, var(--qk-color-border));
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
     }
   }
@@ -191,7 +180,7 @@
     font-family: $font-family-body;
     font-size: $font-size-xs;
     font-style: italic;
-    color: $color-text-muted;
+    color: var(--narrative-muted, var(--qk-color-text-secondary));
     margin-top: $spacing-xs;
     line-height: $line-height-base;
   }
@@ -199,7 +188,7 @@
   // --- 🔙 Footer: back link ---
   &__footer {
     padding-top: $spacing-lg;
-    border-top: $border-width-thin solid $color-border-subtle;
+    border-top: $border-width-thin solid var(--narrative-border, var(--qk-color-border));
     text-align: center;
   }
 
@@ -208,12 +197,12 @@
     font-size: $font-size-sm;
     letter-spacing: $letter-spacing-wide;
     text-transform: uppercase;
-    color: $color-text-link;
+    color: var(--narrative-accent, var(--qk-color-accent-text));
     text-decoration: none;
     transition: color $transition-fast;
 
     &:hover {
-      color: $color-text-link-hover;
+      text-decoration: underline;
     }
   }
 
@@ -221,7 +210,7 @@
   &__loading {
     text-align: center;
     padding: $spacing-3xl 0;
-    color: $color-text-muted;
+    color: var(--narrative-muted, var(--qk-color-text-secondary));
     font-style: italic;
   }
 
@@ -229,7 +218,7 @@
   &__not-found {
     text-align: center;
     padding: $spacing-3xl 0;
-    color: $color-text-muted;
+    color: var(--narrative-muted, var(--qk-color-text-secondary));
     font-style: italic;
   }
 }
@@ -238,11 +227,11 @@
   max-width: 46rem;
   margin: 0 auto 1.5rem;
   padding: clamp(0.8rem, 3vw, 1.3rem);
-  border: 1px solid var(--qk-color-border);
-  border-inline-start: 3px solid var(--qk-color-accent);
+  border: 1px solid var(--narrative-border, var(--qk-color-border-strong));
+  border-inline-start: 3px solid var(--narrative-accent, var(--qk-color-accent));
   border-radius: 0.6rem;
-  background: var(--qk-color-surface-raised);
-  color: var(--qk-color-text);
+  background: var(--narrative-surface, var(--qk-color-surface-raised));
+  color: var(--narrative-text, var(--qk-color-text));
   overflow-wrap: anywhere;
 
   h2 {
@@ -255,6 +244,6 @@
   }
 
   a {
-    color: var(--qk-color-accent-text);
+    color: var(--narrative-accent, var(--qk-color-accent-text));
   }
 }
