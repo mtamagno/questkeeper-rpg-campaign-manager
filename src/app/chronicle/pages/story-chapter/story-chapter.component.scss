@@ -10,8 +10,6 @@
 
 // --- 📄 Page container ---
 .story-chapter {
-  --chapter-divider-color: var(--narrative-muted, var(--qk-color-text-secondary));
-
   max-inline-size: 58rem;
   margin: 0 auto;
   padding: clamp(#{$spacing-md}, 3vw, #{$spacing-2xl});
@@ -63,18 +61,9 @@
 
   // --- 📖 Prose body — book-style typography ---
   &__body {
-    --chapter-prose-padding: clamp(#{$spacing-md}, 4vw, #{$spacing-xl});
-
-    margin-bottom: $spacing-2xl;
-  }
-
-  &__scene,
-  &__no-prose {
     @include surface-card;
-    width: 100%;
-    max-inline-size: calc(78ch + 2 * var(--chapter-prose-padding) + 2px);
-    margin: 0 auto;
-    padding: var(--chapter-prose-padding);
+    margin-bottom: $spacing-2xl;
+    padding: clamp(#{$spacing-md}, 4vw, #{$spacing-xl});
     border-color: var(--narrative-border, var(--qk-color-border));
     background-color: var(--narrative-surface, var(--qk-color-surface));
     font-family: $font-family-body;
@@ -117,7 +106,7 @@
   &__scene-break {
     text-align: center;
     font-size: $font-size-lg;
-    color: var(--chapter-divider-color);
+    color: var(--narrative-muted, var(--qk-color-text-secondary));
     letter-spacing: $letter-spacing-wider;
     margin: $spacing-xl 0;
   }
@@ -214,6 +203,7 @@
   }
 
   &__no-prose {
+    margin: 0;
     font-style: italic;
     color: var(--narrative-muted, var(--qk-color-text-secondary));
     text-align: center;

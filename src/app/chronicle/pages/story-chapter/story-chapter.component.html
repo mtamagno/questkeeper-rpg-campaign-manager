@@ -28,43 +28,39 @@
       </aside>
     }
 
-    @if (proseChunks().length > 0) {
-      <section
-        class="story-chapter__body"
-        [attr.data-narrative-mood]="proseMood() === 'default' ? null : proseMood()"
-      >
-        @for (chunk of proseChunks(); track $index) {
-          <div class="story-chapter__scene">
-            @if (chunk.leadImage; as image) {
-              <ng-container
-                *ngTemplateOutlet="chapterImage; context: { $implicit: image, floated: true }"
-              />
+    <section
+      class="story-chapter__body"
+      [attr.data-narrative-mood]="proseMood() === 'default' ? null : proseMood()"
+    >
+      @for (chunk of proseChunks(); track $index) {
+        <div class="story-chapter__scene">
+          @if (chunk.leadImage; as image) {
+            <ng-container
+              *ngTemplateOutlet="chapterImage; context: { $implicit: image, floated: true }"
+            />
+          }
+          <div
+            class="story-chapter__prose"
+            [class.story-chapter__prose--first]="$first"
+            [innerHTML]="chunk.html"
+          ></div>
+        </div>
+
+        @if (chunk.followingImages.length > 0) {
+          <div class="story-chapter__illustrations">
+            @for (image of chunk.followingImages; track $index) {
+              <ng-container *ngTemplateOutlet="chapterImage; context: { $implicit: image }" />
             }
-            <div
-              class="story-chapter__prose"
-              [class.story-chapter__prose--first]="$first"
-              [innerHTML]="chunk.html"
-            ></div>
           </div>
-
-          @if (chunk.followingImages.length > 0) {
-            <div class="story-chapter__illustrations">
-              @for (image of chunk.followingImages; track $index) {
-                <ng-container *ngTemplateOutlet="chapterImage; context: { $implicit: image }" />
-              }
-            </div>
-          }
-
-          @if (!$last) {
-            <div class="story-chapter__scene-break" aria-hidden="true">⁂</div>
-          }
         }
-      </section>
-    } @else {
-      <section class="story-chapter__body">
+
+        @if (!$last) {
+          <div class="story-chapter__scene-break" aria-hidden="true">⁂</div>
+        }
+      } @empty {
         <p class="story-chapter__no-prose">✍️ {{ uiText.text('chronicle.chapter.emptyProse') }}</p>
-      </section>
-    }
+      }
+    </section>
 
     @if (galleryImages().length > 0) {
       <hr class="story-chapter__divider" aria-hidden="true" />
