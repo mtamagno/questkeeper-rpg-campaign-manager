@@ -38,7 +38,9 @@ export interface Npc {
   readonly allegiance: NpcAllegiance;
   readonly isAlive: boolean;
   readonly category?: string;
-  /** When true, the NPC is hidden from the sidebar but still listed in the full NPC page. */
+  /** False when the public display label is a description, before the party learns a name. */
+  readonly isNamed?: boolean;
+  /** Keeps incidental NPCs out of automatic relationship views. */
   readonly isMinor?: boolean;
 }
 
@@ -55,4 +57,48 @@ export function localizeNpc(
   const name = typeof npc.name === 'string' ? npc.name : resolve(npc.name);
   const title = typeof npc.title === 'string' ? npc.title : resolve(npc.title);
   return { ...npc, name: name || npc.id, title: title || undefined };
+}
+
+type NpcIdentity = 'named' | 'unnamed';
+
+interface BrowsableNpc {
+  readonly name: string;
+  readonly area: string;
+  readonly isNamed?: boolean;
+}
+
+export function npcBrowseArea(
+  npc: Npc,
+  localize: (text: LocalizedText) => string,
+  fallback: string,
+): string {
+  return npc.category?.trim() || localize(npc.profile.location).trim() || fallback;
+}
+
+/** Match by known identity inside each area. Legacy records retain their existing public name. */
+export function groupNpcsForBrowsing<T extends BrowsableNpc>(
+  npcs: ReadonlyArray<T>,
+  locale: string,
+) {
+  const areas = new Map<string, Record<NpcIdentity, T[]>>();
+  const collator = new Intl.Collator(locale, { sensitivity: 'base' });
+  for (const npc of npcs) {
+    let area = areas.get(npc.area);
+    if (!area) {
+      area = { named: [], unnamed: [] };
+      areas.set(npc.area, area);
+    }
+    area[npc.isNamed === false ? 'unnamed' : 'named'].push(npc);
+  }
+  return [...areas.entries()]
+    .sort(([left], [right]) => collator.compare(left, right))
+    .map(([area, entries]) => ({
+      area,
+      sections: (['named', 'unnamed'] as const)
+        .filter((key) => entries[key].length > 0)
+        .map((key) => ({
+          key,
+          npcs: entries[key].sort((a, b) => collator.compare(a.name, b.name)),
+        })),
+    }));
 }

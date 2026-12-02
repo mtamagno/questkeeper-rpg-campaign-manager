@@ -587,6 +587,9 @@ export async function applyQuestProposal(projectRoot, campaignId, input) {
 async function writeCampaignEntity(projectRoot, campaignId, campaign, type, entity, previousId) {
   const base = dataRoot(projectRoot, campaignId);
   const label = ['sessions', 'quests'].includes(type) ? entity.title : entity.name;
+  if (type === 'npcs' && entity.isNamed !== undefined && typeof entity.isNamed !== 'boolean') {
+    throw new Error('NPC name status must be a boolean.');
+  }
   const normalizedEntity = type === 'sessions' ? normalizeSessionNarrativeMood(entity) : entity;
   const prepared = {
     ...normalizedEntity,

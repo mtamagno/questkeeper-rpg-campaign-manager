@@ -26,7 +26,7 @@
         </p>
       </aside>
 
-      @if (relationships().length > 0) {
+      @if (availableNpcs().length > 0 || relationships().length > 0) {
         <div class="npc-relationships__node-legend">
           <span class="npc-relationships__node-legend-item npc-relationships__node-legend-item--pc">
             ● {{ uiText.text('npcRelationships.playerCharacters') }}
@@ -40,7 +40,7 @@
       }
     </header>
 
-    @if (relationships().length > 0) {
+    @if (availableNpcs().length > 0 || relationships().length > 0) {
       <details class="npc-relationships__picker">
         <summary>
           <span>
@@ -100,24 +100,37 @@
             </p>
           } @else {
             <div class="npc-relationships__location-groups">
-              @for (group of npcGroups(); track group.location) {
+              @for (group of npcGroups(); track group.area) {
                 <fieldset>
-                  <legend>{{ group.location }}</legend>
-                  <div class="npc-relationships__npc-options">
-                    @for (npc of group.items; track npc.id) {
-                      <label [class.npc-relationships__npc-option--selected]="npc.selected">
-                        <input
-                          type="checkbox"
-                          [checked]="npc.selected"
-                          (change)="toggleNpc(npc.id, $event)"
-                        />
-                        <span>{{ npc.name }}</span>
-                        @if (npc.recent) {
-                          <small>{{ uiText.text('npcRelationships.picker.recentBadge') }}</small>
+                  <legend>{{ group.area }}</legend>
+                  @for (bucket of group.sections; track bucket.key) {
+                    <div
+                      class="npc-relationships__identity-group"
+                      role="group"
+                      [attr.aria-label]="uiText.text('npcIdentity.' + bucket.key)"
+                    >
+                      <p class="npc-relationships__identity-title">
+                        {{ uiText.text('npcIdentity.' + bucket.key) }}
+                      </p>
+                      <div class="npc-relationships__npc-options">
+                        @for (npc of bucket.npcs; track npc.id) {
+                          <label [class.npc-relationships__npc-option--selected]="npc.selected">
+                            <input
+                              type="checkbox"
+                              [checked]="npc.selected"
+                              (change)="toggleNpc(npc.id, $event)"
+                            />
+                            <span>{{ npc.name }}</span>
+                            @if (npc.recent) {
+                              <small>{{
+                                uiText.text('npcRelationships.picker.recentBadge')
+                              }}</small>
+                            }
+                          </label>
                         }
-                      </label>
-                    }
-                  </div>
+                      </div>
+                    </div>
+                  }
                 </fieldset>
               }
             </div>
@@ -126,7 +139,7 @@
       </details>
     }
 
-    @if (relationships().length === 0) {
+    @if (availableNpcs().length === 0 && relationships().length === 0) {
       <div class="empty-state npc-relationships__empty">
         <span class="empty-state__icon" aria-hidden="true">⌘</span>
         <h2 class="empty-state__title">

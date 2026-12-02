@@ -34,6 +34,26 @@
     </div>
   </section>
 
+  @if (campaignId(); as cId) {
+    @if (latestChapter()) {
+      <nav
+        class="homepage__quick-links"
+        [attr.aria-label]="uiText.text('homepage.quickLinksLabel')"
+      >
+        @if (latestChapter(); as chapter) {
+          <a
+            class="qk-button qk-button--secondary"
+            [routerLink]="['/', cId, 'campaign', 'story', chapter.id]"
+            appSfxHover
+          >
+            <span aria-hidden="true">📖</span>
+            {{ uiText.text('sidebar.latestChapter') }}
+          </a>
+        }
+      </nav>
+    }
+  }
+
   @if (randomQuote(); as quote) {
     <section
       class="homepage__quote-section"

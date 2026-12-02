@@ -223,6 +223,45 @@
     }
   }
 
+  &__party-title {
+    margin: 0;
+    font-family: $font-family-heading;
+    font-size: 0.84rem;
+    font-weight: $font-weight-semibold;
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-height: 2.75rem;
+      padding: 0.5rem 0.85rem;
+      text-decoration: none;
+      color: var(--qk-color-accent-text);
+      background: var(--qk-color-accent-soft);
+
+      &:hover {
+        background: var(--qk-color-surface-raised);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--qk-color-focus);
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  &__npc-bucket-title {
+    margin: 0.15rem 0 0;
+    padding: 0.4rem 0.75rem 0.2rem 1.6rem;
+    color: var(--qk-color-accent-text);
+    font-size: $font-size-xs;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__npc-bucket + &__npc-bucket {
+    border-top: 1px solid var(--qk-color-border-subtle);
+  }
+
   &__group-title,
   &__category-title {
     display: flex;

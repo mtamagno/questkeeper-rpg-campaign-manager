@@ -150,6 +150,13 @@ function localized(value, language = 'en') {
   return value?.[language] || value?.en || Object.values(value ?? {}).find(Boolean) || '';
 }
 
+function updateNpcLabel(previous, submitted, locale) {
+  if (!previous || typeof previous !== 'object') return submitted;
+  return submitted === localized(previous, locale)
+    ? previous
+    : { ...previous, [locale]: submitted };
+}
+
 function slugify(value) {
   return String(value)
     .normalize('NFD')
@@ -2824,12 +2831,23 @@ function entityForm(type, item = {}) {
     ].join('');
   }
   if (type === 'npcs') {
+    const sourceLocale =
+      state.campaign?.localeContract?.registry?.sourceLocale ??
+      state.campaign?.manifestEntry?.defaultLanguage ??
+      languages[0];
     return [
       ...common,
       section('Identity and role'),
-      field('name', 'Name', item.name, { required: true }),
-      field('title', 'Title', item.title),
+      field('name', 'Name', localized(item.name, sourceLocale), { required: true }),
+      field('title', 'Title', localized(item.title, sourceLocale)),
       field('category', 'Group / location', item.category),
+      field('npcIdentity', 'NPC name status', item.isNamed === false ? 'unnamed' : 'named', {
+        type: 'select',
+        values: [
+          ['named', 'Known name'],
+          ['unnamed', 'Name not yet known'],
+        ],
+      }),
       field('allegiance', 'Allegiance', item.allegiance ?? 'neutral', {
         type: 'select',
         values: [
@@ -3818,12 +3836,20 @@ async function buildEntity(type, form, original = {}) {
     );
     const image = await uploadSelectedImage('image', 'npcs');
     item.id = id;
-    item.name = form.get('name').toString();
-    item.title = form.get('title').toString();
+    const sourceLocale =
+      state.campaign?.localeContract?.registry?.sourceLocale ??
+      state.campaign?.manifestEntry?.defaultLanguage ??
+      languages[0];
+    const submittedName = form.get('name').toString();
+    item.name = updateNpcLabel(item.name, submittedName, sourceLocale);
+    item.title = updateNpcLabel(item.title, form.get('title').toString(), sourceLocale);
     item.category = form.get('category').toString();
+    const identity = form.get('npcIdentity');
+    if (identity === 'unnamed') item.isNamed = false;
+    else if (identity === 'named') delete item.isNamed;
     item.allegiance = form.get('allegiance').toString();
     if (image) {
-      item.avatar = { url: image.path, alt: item.name };
+      item.avatar = { url: image.path, alt: submittedName };
       item.profileImageUrl = image.path;
       item.portraitImageUrl = image.path;
     }
@@ -4511,6 +4537,9 @@ async function processEntityImport(type) {
       },
     );
     const draft = result.draft;
+    if (type === 'npcs' && typeof draft.isNamed === 'boolean') {
+      setFormValue('npcIdentity', draft.isNamed ? 'named' : 'unnamed');
+    }
     for (const [name, value] of Object.entries({
       name: draft.name,
       title: draft.title,

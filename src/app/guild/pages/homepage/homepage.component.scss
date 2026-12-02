@@ -10,6 +10,22 @@
   gap: $spacing-xl;
   padding-bottom: $spacing-3xl;
 
+  &__quick-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: $spacing-sm;
+    margin-block: calc(-1 * #{$spacing-sm});
+
+    a {
+      min-width: 0;
+      max-width: 100%;
+      background: var(--qk-color-surface-raised);
+      border-color: var(--qk-color-border-strong);
+      color: var(--qk-color-accent-text);
+    }
+  }
+
   &__hero {
     position: relative;
     width: 100%;

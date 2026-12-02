@@ -19,7 +19,7 @@ import { DataService } from '@guild/services/data.service';
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
 import { NpcGraphPreferencesService } from '@guild/services/npcGraphPreferences.service';
 import { UiTextService } from '@guild/services/uiText.service';
-import { type Npc } from '@guild/models/npc.model';
+import { groupNpcsForBrowsing, npcBrowseArea, type Npc } from '@guild/models/npc.model';
 import {
   type Relationship,
   type RelationshipNode,
@@ -30,18 +30,6 @@ import { RelationshipGraphComponent } from '@guild/components/relationship-graph
 import { LanguageToggleComponent } from '@guild/components/language-toggle/language-toggle.component';
 import { DiceLoaderComponent } from '@guild/components/dice-loader/dice-loader.component';
 import { latestNpcIds } from '@bestiary/utils/npcGraphVisibility';
-
-interface NpcPickerItem {
-  readonly id: string;
-  readonly name: string;
-  readonly selected: boolean;
-  readonly recent: boolean;
-}
-
-interface NpcPickerGroup {
-  readonly location: string;
-  readonly items: ReadonlyArray<NpcPickerItem>;
-}
 
 function normalizeSearchValue(value: string): string {
   return value
@@ -71,12 +59,16 @@ export class NpcRelationshipsComponent {
   readonly relationships = this.dataService.npcRelationships;
   readonly npcQuery = signal('');
 
-  /** All non-minor NPCs known to the campaign and eligible for this map. */
-  readonly availableNpcs = computed(() => this.dataService.npcs().filter((npc) => !npc.isMinor));
+  /** All publicly listed NPCs can be added to the reader's view. */
+  readonly availableNpcs = this.dataService.npcs;
 
   /** Live default derived from the latest authored relationship evidence. */
   readonly recentNpcIds = computed(() =>
-    latestNpcIds(this.availableNpcs(), this.relationships(), this.dataService.sessions()),
+    latestNpcIds(
+      this.availableNpcs().filter((npc) => !npc.isMinor),
+      this.relationships(),
+      this.dataService.sessions(),
+    ),
   );
 
   /** A custom view is campaign-scoped; without one, follow the latest two NPCs. */
@@ -98,36 +90,29 @@ export class NpcRelationshipsComponent {
     );
   });
 
-  /** Searchable NPC choices grouped by their localized known location. */
-  readonly npcGroups = computed<ReadonlyArray<NpcPickerGroup>>(() => {
+  readonly npcGroups = computed(() => {
     const query = normalizeSearchValue(this.npcQuery());
     const selectedIds = this.selectedNpcIds();
     const recentIds = new Set(this.recentNpcIds());
-    const groups = new Map<string, NpcPickerItem[]>();
-
-    for (const npc of this.availableNpcs()) {
+    const other = this.uiText.text('common.other');
+    const matchingNpcs = this.availableNpcs().flatMap((npc) => {
       const name = this.npcName(npc);
-      const location =
-        this.campaignLocale.resolve(npc.profile.location) || this.uiText.text('common.other');
-      if (query.length > 0 && !normalizeSearchValue(`${name} ${location}`).includes(query)) {
-        continue;
-      }
-      const items = groups.get(location) ?? [];
-      items.push({
-        id: npc.id,
-        name,
-        selected: selectedIds.has(npc.id),
-        recent: recentIds.has(npc.id),
-      });
-      groups.set(location, items);
-    }
-
-    return [...groups.entries()]
-      .sort(([left], [right]) => left.localeCompare(right))
-      .map(([location, items]) => ({
-        location,
-        items: items.sort((left, right) => left.name.localeCompare(right.name)),
-      }));
+      const location = this.campaignLocale.resolve(npc.profile.location);
+      const area = npcBrowseArea(npc, () => location, other);
+      return normalizeSearchValue([name, area, location].join(' ')).includes(query)
+        ? [
+            {
+              id: npc.id,
+              name,
+              area,
+              isNamed: npc.isNamed,
+              selected: selectedIds.has(npc.id),
+              recent: recentIds.has(npc.id),
+            },
+          ]
+        : [];
+    });
+    return groupNpcsForBrowsing(matchingNpcs, this.campaignLocale.currentLocale());
   });
 
   /** The party is always present; selected NPCs are added around it. */

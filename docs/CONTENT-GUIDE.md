@@ -282,6 +282,12 @@ NPCs support localized profile details, ally/enemy/neutral allegiance and an
 optional category. Maps contain localized descriptions, image arrays,
 discoveries and exploration status.
 
+The sidebar and relationship picker group NPCs by location and then by name
+status. If players only know a description, use it for the visible name and
+select **Descriptive label only** in the Manager (`isNamed: false` in JSON).
+An established alias counts as a name. When the party learns a name, update
+the label and name status on the existing NPC so its links keep working.
+
 Relationship files contain directed edges between existing character/NPC IDs.
 `party-relationships.json` connects player characters; `npc-relationships.json`
 may connect an NPC with a player character or another NPC.

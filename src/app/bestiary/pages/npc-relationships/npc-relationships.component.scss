@@ -272,6 +272,19 @@
     }
   }
 
+  &__identity-title {
+    margin: 0;
+    color: var(--qk-color-accent-text);
+    font-family: $font-family-heading;
+    font-size: $font-size-xs;
+  }
+
+  &__identity-group + &__identity-group {
+    margin-top: $spacing-sm;
+    padding-top: $spacing-sm;
+    border-top: $border-width-thin solid var(--qk-color-border);
+  }
+
   &__npc-options {
     display: grid;
     gap: $spacing-xs;

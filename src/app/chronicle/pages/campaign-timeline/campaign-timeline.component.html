@@ -1,7 +1,23 @@
 <article class="campaign-timeline">
   <header class="campaign-timeline__header">
     <div>
-      <h1>{{ uiText.text('commandBar.routeLabels.timeline') }}</h1>
+      <h1>
+        <svg
+          class="campaign-timeline__clock"
+          aria-hidden="true"
+          focusable="false"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>{{ uiText.text('commandBar.routeLabels.timeline') }}</span>
+      </h1>
       <p>{{ uiText.text('chronicle.overview.subtitle') }}</p>
     </div>
     <app-language-toggle />

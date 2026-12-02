@@ -20,41 +20,9 @@ import { DiceLoaderComponent } from '@guild/components/dice-loader/dice-loader.c
 import { DataService } from '@guild/services/data.service';
 import { CampaignService } from '@guild/services/campaign.service';
 import { type Character } from '@guild/models/character.model';
-import { type Npc } from '@guild/models/npc.model';
+import { groupNpcsForBrowsing, npcBrowseArea, type Npc } from '@guild/models/npc.model';
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
 import { UiTextService } from '@guild/services/uiText.service';
-
-/** Simple group of NPCs by category for the sidebar. */
-interface NpcCategoryGroup {
-  readonly category: string;
-  readonly npcs: ReadonlyArray<Npc>;
-}
-
-/**
- * Groups NPCs by their category field.
- * @param npcs - The full NPC list.
- * @returns Array of category groups, sorted alphabetically by category name.
- */
-function groupNpcsByCategory(
-  npcs: ReadonlyArray<Npc>,
-  fallbackCategory: string,
-): ReadonlyArray<NpcCategoryGroup> {
-  const categoryMap = new Map<string, Array<Npc>>();
-
-  for (const npc of npcs) {
-    const category = npc.category ?? fallbackCategory;
-    const existing = categoryMap.get(category);
-    if (existing) {
-      existing.push(npc);
-    } else {
-      categoryMap.set(category, [npc]);
-    }
-  }
-
-  return Array.from(categoryMap.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([category, npcs]): NpcCategoryGroup => ({ category, npcs }));
-}
 
 /**
  * Sidebar navigation with character lists and section links.
@@ -87,6 +55,7 @@ export class SidebarComponent {
     const [, , section, detail] = this.url().split(/[?#]/u, 1)[0].split('/');
     switch (section) {
       case 'campaign':
+        if (detail === 'table-moments') return 'memories';
         return detail === 'search' || detail === 'quests' ? undefined : 'chronicle';
       case 'party':
         return 'party';
@@ -101,9 +70,10 @@ export class SidebarComponent {
           : 'party';
       }
       case 'maps':
+        return 'chronicle';
       case 'gallery':
       case 'memories':
-        return 'world';
+        return 'memories';
       default:
         return undefined;
     }
@@ -141,13 +111,15 @@ export class SidebarComponent {
   /** Prevents linking to a fabricated chapter before the first session exists. */
   readonly hasSessions: Signal<boolean> = computed(() => this.dataService.sessions().length > 0);
 
-  /** NPCs grouped by category for the sidebar. Minor NPCs are excluded here but remain listed in the full NPC page. */
-  readonly npcGroups: Signal<ReadonlyArray<NpcCategoryGroup>> = computed(() =>
-    groupNpcsByCategory(
-      this.npcs().filter((n) => n.isMinor !== true),
-      this.uiText.text('common.other'),
-    ),
-  );
+  readonly npcGroups = computed(() => {
+    const other = this.uiText.text('common.other');
+    const locate = (npc: Npc): string =>
+      npcBrowseArea(npc, (value) => this.campaignLocale.resolve(value), other);
+    return groupNpcsForBrowsing(
+      this.npcs().map((npc) => ({ ...npc, area: locate(npc) })),
+      this.campaignLocale.currentLocale(),
+    );
+  });
 
   /** Route to the latest story chapter (last session by number). */
   readonly latestChapterRoute: Signal<ReadonlyArray<string>> = computed(

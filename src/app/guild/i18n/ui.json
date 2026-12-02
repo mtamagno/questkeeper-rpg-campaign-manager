@@ -605,7 +605,8 @@
           "destinationsLabel": "Primary destinations",
           "adventurers": "Adventurers",
           "sessions": "Sessions",
-          "places": "Places"
+          "places": "Places",
+          "quickLinksLabel": "Quick links"
         },
         "audioToggle": {
           "group": "Sound effects",
@@ -1024,7 +1025,7 @@
           "levelAbbreviation": "Lv",
           "groups": {
             "chronicle": "Chronicle",
-            "places": "Places & memories"
+            "memories": "Memories"
           }
         },
         "campaignSelector": {
@@ -1471,6 +1472,10 @@
           "back": "Back to Relationships",
           "notFoundTitle": "Relationship not found",
           "notFoundHelp": "The threads of fate between these two remain unseen."
+        },
+        "npcIdentity": {
+          "named": "Named",
+          "unnamed": "Unnamed"
         }
       }
     },
@@ -2075,7 +2080,8 @@
           "destinationsLabel": "Destinazioni principali",
           "adventurers": "Avventurieri",
           "sessions": "Sessioni",
-          "places": "Luoghi"
+          "places": "Luoghi",
+          "quickLinksLabel": "Collegamenti rapidi"
         },
         "audioToggle": {
           "group": "Effetti sonori",
@@ -2494,7 +2500,7 @@
           "levelAbbreviation": "Lv",
           "groups": {
             "chronicle": "Cronaca",
-            "places": "Luoghi e ricordi"
+            "memories": "Ricordi"
           }
         },
         "campaignSelector": {
@@ -2941,6 +2947,10 @@
           "back": "Torna alle relazioni",
           "notFoundTitle": "Relazione non trovata",
           "notFoundHelp": "I fili del destino tra queste due persone restano invisibili."
+        },
+        "npcIdentity": {
+          "named": "Con un nome",
+          "unnamed": "Senza nome"
         }
       }
     }

@@ -83,6 +83,8 @@ export class HomepageComponent {
   readonly sessionCount: Signal<number> = computed(() => this.dataService.sessions().length);
   readonly mapCount: Signal<number> = computed(() => this.dataService.maps().length);
 
+  readonly latestChapter = computed(() => this.dataService.sortedSessions().at(-1));
+
   /** Campaign title from the data service. */
   readonly campaignTitle: Signal<string> = computed(() => {
     const campaign = this.dataService.campaign();

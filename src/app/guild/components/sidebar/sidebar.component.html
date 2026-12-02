@@ -35,6 +35,70 @@
     </a>
 
     @if (activeCampaignId(); as cId) {
+      <section
+        class="sidebar__group sidebar__party"
+        [class.sidebar__group--current]="currentGroup() === 'party'"
+      >
+        <h2 class="sidebar__party-title">
+          <a
+            [routerLink]="['/', cId, 'party']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="close()"
+          >
+            <span class="sidebar__group-icon" aria-hidden="true">⚔</span>
+            <span>{{ uiText.text('sidebar.party') }}</span>
+            <span class="sidebar__section-count">{{ characters().length }}</span>
+          </a>
+        </h2>
+        <div class="sidebar__group-content">
+          @if (isLoading()) {
+            <app-dice-loader
+              [label]="uiText.text('sidebar.loadingAdventurers')"
+              [size]="28"
+              [playSound]="false"
+            />
+          } @else {
+            <ul class="sidebar__list">
+              @for (character of characters(); track character.id) {
+                <li class="sidebar__item">
+                  <a
+                    class="sidebar__link"
+                    [routerLink]="['/', cId, 'party', character.id]"
+                    routerLinkActive="sidebar__link--active"
+                    ariaCurrentWhenActive="page"
+                    (click)="close()"
+                  >
+                    <span class="sidebar__name">{{ character.name }}</span>
+                    @if (character.sheet.level > 0) {
+                      <span class="sidebar__detail"
+                        >{{ character.sheet.classType }} ·
+                        {{ uiText.text('sidebar.levelAbbreviation') }}
+                        {{ character.sheet.level }}</span
+                      >
+                    } @else {
+                      <span class="sidebar__detail sidebar__detail--pending">
+                        {{ uiText.text('sidebar.sheetInPreparation') }}
+                      </span>
+                    }
+                  </a>
+                </li>
+              }
+            </ul>
+          }
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'party', 'relationships']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            (click)="close()"
+          >
+            🔗 {{ uiText.text('sidebar.partyRelationships') }}
+          </a>
+        </div>
+      </section>
+
       <div class="sidebar__quick-links">
         <a
           class="sidebar__section-link"
@@ -110,7 +174,21 @@
             ariaCurrentWhenActive="page"
             (click)="close()"
           >
-            {{ uiText.text('commandBar.routeLabels.timeline') }}
+            <svg
+              class="sidebar__icon"
+              aria-hidden="true"
+              focusable="false"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span>{{ uiText.text('commandBar.routeLabels.timeline') }}</span>
           </a>
           <a
             class="sidebar__section-link"
@@ -124,80 +202,12 @@
           </a>
           <a
             class="sidebar__section-link"
-            [routerLink]="['/', cId, 'campaign', 'table-moments']"
+            [routerLink]="['/', cId, 'maps']"
             routerLinkActive="sidebar__section-link--active"
             ariaCurrentWhenActive="page"
             (click)="close()"
           >
-            🎭 {{ uiText.text('sidebar.tableMoments') }}
-          </a>
-        </div>
-      </details>
-
-      <details
-        class="sidebar__group"
-        name="sidebar-sections"
-        [class.sidebar__group--current]="currentGroup() === 'party'"
-        [open]="currentGroup() === 'party'"
-      >
-        <summary class="sidebar__group-title">
-          <span class="sidebar__group-icon" aria-hidden="true">⚔</span>
-          <span>{{ uiText.text('sidebar.party') }}</span>
-          <span class="sidebar__section-count">{{ characters().length }}</span>
-        </summary>
-        <div class="sidebar__group-content">
-          <a
-            class="sidebar__section-link"
-            [routerLink]="['/', cId, 'party']"
-            routerLinkActive="sidebar__section-link--active"
-            ariaCurrentWhenActive="page"
-            [routerLinkActiveOptions]="{ exact: true }"
-            (click)="close()"
-          >
-            {{ uiText.text('homepage.adventurers') }}
-          </a>
-          @if (isLoading()) {
-            <app-dice-loader
-              [label]="uiText.text('sidebar.loadingAdventurers')"
-              [size]="28"
-              [playSound]="false"
-            />
-          } @else {
-            <ul class="sidebar__list">
-              @for (character of characters(); track character.id) {
-                <li class="sidebar__item">
-                  <a
-                    class="sidebar__link"
-                    [routerLink]="['/', cId, 'party', character.id]"
-                    routerLinkActive="sidebar__link--active"
-                    ariaCurrentWhenActive="page"
-                    (click)="close()"
-                  >
-                    <span class="sidebar__name">{{ character.name }}</span>
-                    @if (character.sheet.level > 0) {
-                      <span class="sidebar__detail"
-                        >{{ character.sheet.classType }} ·
-                        {{ uiText.text('sidebar.levelAbbreviation') }}
-                        {{ character.sheet.level }}</span
-                      >
-                    } @else {
-                      <span class="sidebar__detail sidebar__detail--pending">
-                        {{ uiText.text('sidebar.sheetInPreparation') }}
-                      </span>
-                    }
-                  </a>
-                </li>
-              }
-            </ul>
-          }
-          <a
-            class="sidebar__section-link"
-            [routerLink]="['/', cId, 'party', 'relationships']"
-            routerLinkActive="sidebar__section-link--active"
-            ariaCurrentWhenActive="page"
-            (click)="close()"
-          >
-            🔗 {{ uiText.text('sidebar.partyRelationships') }}
+            🗺️ {{ uiText.text('sidebar.exploredLocations') }}
           </a>
         </div>
       </details>
@@ -240,38 +250,45 @@
               [playSound]="false"
             />
           } @else {
-            @for (group of npcGroups(); track group.category) {
+            @for (group of npcGroups(); track group.area) {
               <details
                 class="sidebar__category"
                 routerLinkActive
                 #categoryActive="routerLinkActive"
                 [open]="categoryActive.isActive"
               >
-                <summary class="sidebar__category-title">{{ group.category }}</summary>
-                <ul class="sidebar__list">
-                  @for (npc of group.npcs; track npc.id) {
-                    <li class="sidebar__item">
-                      <a
-                        class="sidebar__link"
-                        [routerLink]="['/', cId, 'npcs', npc.id]"
-                        routerLinkActive="sidebar__link--active"
-                        ariaCurrentWhenActive="page"
-                        [class.sidebar__link--dead]="!npc.isAlive"
-                        (click)="close()"
-                      >
-                        <span class="sidebar__name">
-                          {{ npc.name }}
-                          @if (!npc.isAlive) {
-                            <span class="sidebar__dead-marker">💀</span>
-                          }
-                        </span>
-                        @if (npc.title) {
-                          <span class="sidebar__detail">{{ npc.title }}</span>
-                        }
-                      </a>
-                    </li>
-                  }
-                </ul>
+                <summary class="sidebar__category-title">{{ group.area }}</summary>
+                @for (bucket of group.sections; track bucket.key) {
+                  <div class="sidebar__npc-bucket">
+                    <p class="sidebar__npc-bucket-title">
+                      {{ uiText.text('npcIdentity.' + bucket.key) }}
+                    </p>
+                    <ul class="sidebar__list">
+                      @for (npc of bucket.npcs; track npc.id) {
+                        <li class="sidebar__item">
+                          <a
+                            class="sidebar__link"
+                            [routerLink]="['/', cId, 'npcs', npc.id]"
+                            routerLinkActive="sidebar__link--active"
+                            ariaCurrentWhenActive="page"
+                            [class.sidebar__link--dead]="!npc.isAlive"
+                            (click)="close()"
+                          >
+                            <span class="sidebar__name">
+                              {{ npc.name }}
+                              @if (!npc.isAlive) {
+                                <span class="sidebar__dead-marker">💀</span>
+                              }
+                            </span>
+                            @if (npc.title) {
+                              <span class="sidebar__detail">{{ npc.title }}</span>
+                            }
+                          </a>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                }
               </details>
             }
           }
@@ -281,23 +298,14 @@
       <details
         class="sidebar__group"
         name="sidebar-sections"
-        [class.sidebar__group--current]="currentGroup() === 'world'"
-        [open]="currentGroup() === 'world'"
+        [class.sidebar__group--current]="currentGroup() === 'memories'"
+        [open]="currentGroup() === 'memories'"
       >
         <summary class="sidebar__group-title">
-          <span class="sidebar__group-icon" aria-hidden="true">⌖</span>
-          <span>{{ uiText.text('sidebar.groups.places') }}</span>
+          <span class="sidebar__group-icon" aria-hidden="true">❖</span>
+          <span>{{ uiText.text('sidebar.groups.memories') }}</span>
         </summary>
         <div class="sidebar__group-content">
-          <a
-            class="sidebar__section-link"
-            [routerLink]="['/', cId, 'maps']"
-            routerLinkActive="sidebar__section-link--active"
-            ariaCurrentWhenActive="page"
-            (click)="close()"
-          >
-            🗺️ {{ uiText.text('sidebar.exploredLocations') }}
-          </a>
           <a
             class="sidebar__section-link"
             [routerLink]="['/', cId, 'memories']"
@@ -330,6 +338,15 @@
             (click)="close()"
           >
             🖼️ {{ uiText.text('sidebar.gallery') }}
+          </a>
+          <a
+            class="sidebar__section-link"
+            [routerLink]="['/', cId, 'campaign', 'table-moments']"
+            routerLinkActive="sidebar__section-link--active"
+            ariaCurrentWhenActive="page"
+            (click)="close()"
+          >
+            🎭 {{ uiText.text('sidebar.tableMoments') }}
           </a>
         </div>
       </details>
