@@ -35,32 +35,25 @@
       >
         @for (chunk of proseChunks(); track $index) {
           <div class="story-chapter__scene">
+            @if (chunk.leadImage; as image) {
+              <ng-container
+                *ngTemplateOutlet="chapterImage; context: { $implicit: image, floated: true }"
+              />
+            }
             <div
               class="story-chapter__prose"
               [class.story-chapter__prose--first]="$first"
               [innerHTML]="chunk.html"
             ></div>
-
-            @if (chunk.images.length > 0) {
-              <div class="story-chapter__illustrations">
-                @for (image of chunk.images; track image.url) {
-                  <figure class="story-chapter__inline-image">
-                    <img
-                      [src]="image.url"
-                      [alt]="image.alt | bilingual"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                    @if (image.caption) {
-                      <figcaption class="story-chapter__inline-caption">
-                        {{ image.caption | bilingual }}
-                      </figcaption>
-                    }
-                  </figure>
-                }
-              </div>
-            }
           </div>
+
+          @if (chunk.followingImages.length > 0) {
+            <div class="story-chapter__illustrations">
+              @for (image of chunk.followingImages; track $index) {
+                <ng-container *ngTemplateOutlet="chapterImage; context: { $implicit: image }" />
+              }
+            </div>
+          }
 
           @if (!$last) {
             <div class="story-chapter__scene-break" aria-hidden="true">⁂</div>
@@ -78,20 +71,8 @@
       <section class="story-chapter__gallery">
         <h2 class="story-chapter__gallery-title">{{ uiText.text('chronicle.chapter.gallery') }}</h2>
         <div class="story-chapter__gallery-grid">
-          @for (image of galleryImages(); track image.url) {
-            <figure class="story-chapter__gallery-item">
-              <img
-                [src]="image.url"
-                [alt]="image.alt | bilingual"
-                loading="lazy"
-                decoding="async"
-              />
-              @if (image.caption) {
-                <figcaption class="story-chapter__gallery-caption">
-                  {{ image.caption | bilingual }}
-                </figcaption>
-              }
-            </figure>
+          @for (image of galleryImages(); track $index) {
+            <ng-container *ngTemplateOutlet="chapterImage; context: { $implicit: image }" />
           }
         </div>
       </section>
@@ -107,4 +88,36 @@
   <div class="story-chapter__not-found">
     <p>{{ uiText.text('chronicle.chapter.notFound') }}</p>
   </div>
+}
+
+<ng-template #chapterImage let-image let-floated="floated">
+  <figure class="story-chapter__image" [class.story-chapter__image--floated]="floated">
+    <button
+      class="story-chapter__image-trigger"
+      type="button"
+      aria-haspopup="dialog"
+      [attr.aria-label]="uiText.text('gallery.openImage', { label: (image.alt | bilingual) })"
+      (click)="openImage(image)"
+    >
+      <img
+        [src]="previewUrl(image.url)"
+        [alt]="image.alt | bilingual"
+        loading="lazy"
+        decoding="async"
+      />
+      <span class="story-chapter__image-enlarge" aria-hidden="true">⤢</span>
+    </button>
+    @if (image.caption) {
+      <figcaption class="story-chapter__image-caption">{{ image.caption | bilingual }}</figcaption>
+    }
+  </figure>
+</ng-template>
+
+@if (lightboxIndex() >= 0) {
+  <app-image-lightbox
+    [images]="lightboxImages()"
+    [currentIndex]="lightboxIndex()"
+    (indexChange)="lightboxIndex.set($event)"
+    (lightboxClose)="lightboxIndex.set(-1)"
+  />
 }

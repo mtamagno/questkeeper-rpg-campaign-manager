@@ -100,9 +100,11 @@ Use `--qk-editorial-width` for the chapter, recap and timeline frames and
 `--qk-content-width` for card and illustration grids. Use
 `--qk-reading-width` for prose and long summaries independently of the frame.
 Keep chapter prose on one axis across all scenes. Size each reading panel to
-its text column and place illustrations in a wider row after the scene they
-belong to. Base other split layouts on available content width, including
-the space used by the campaign sidebar.
+its text column. On wide screens a long scene can float its first illustration
+at the end edge, with the text resuming at full width below it. Place any
+remaining artwork below the prose and use the shared image viewer for the
+originals. Base other split layouts on available content width, including the
+space used by the campaign sidebar.
 
 On screens wider than 2400 CSS pixels, the root type size scales gradually
 from the browser default to at most 137.5%. Use rems for frame limits and

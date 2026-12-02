@@ -4,10 +4,18 @@
  * Supports inline session images positioned between prose sections.
  */
 
-import { Component, ChangeDetectionStrategy, inject, computed, type Signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  computed,
+  linkedSignal,
+  type Signal,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { fromEvent, map } from 'rxjs';
 
 import { DataService } from '@guild/services/data.service';
 import { CampaignService } from '@guild/services/campaign.service';
@@ -16,6 +24,8 @@ import { UiTextService } from '@guild/services/uiText.service';
 import { toDisplayUrl } from '@guild/services/imageUrl.service';
 import { LanguageToggleComponent } from '@guild/components/language-toggle/language-toggle.component';
 import { DiceLoaderComponent } from '@guild/components/dice-loader/dice-loader.component';
+import { ImageLightboxComponent } from '@guild/components/image-lightbox/image-lightbox.component';
+import { type ImageRef } from '@guild/models/character.model';
 import { BilingualTextPipe } from '@guild/components/bilingual-text/bilingual-text.pipe';
 import { type Session, type SessionImage } from '@guild/models/session.model';
 import { resolveNarrativeMood } from '@guild/models/narrativeMood.model';
@@ -23,10 +33,13 @@ import { resolveNarrativeMood } from '@guild/models/narrativeMood.model';
 /** Regex to split prose HTML at &lt;hr&gt; scene breaks. */
 const PROSE_SECTION_SEPARATOR = /<hr\s*\/?>/gi;
 
-/** A prose section paired with any images that follow it. */
+/** Keep short passages above their art so a float never dominates the scene. */
+const MIN_WRAP_TEXT_LENGTH = 500;
+
 interface ProseChunk {
   readonly html: string;
-  readonly images: ReadonlyArray<SessionImage>;
+  readonly leadImage?: SessionImage;
+  readonly followingImages: ReadonlyArray<SessionImage>;
 }
 
 /**
@@ -52,17 +65,6 @@ function groupImagesBySection(
 }
 
 /**
- * Returns the same image with its `url` rewritten to the lighter display
- * variant. The original full-resolution file remains available for the
- * gallery lightbox; the prose only ever needs the display tier.
- * @param image - The session image to rewrite.
- * @returns A new SessionImage pointing to the display variant.
- */
-function toDisplaySessionImage(image: SessionImage): SessionImage {
-  return { ...image, url: toDisplayUrl(image.url) };
-}
-
-/**
  * Renders a single session's prose narrative as a literary chapter.
  * Loads session by route param `:id` and displays the `prose` field
  * with inline images positioned between prose sections.
@@ -70,7 +72,14 @@ function toDisplaySessionImage(image: SessionImage): SessionImage {
 @Component({
   selector: 'app-story-chapter',
   standalone: true,
-  imports: [RouterLink, LanguageToggleComponent, BilingualTextPipe, DiceLoaderComponent],
+  imports: [
+    RouterLink,
+    NgTemplateOutlet,
+    LanguageToggleComponent,
+    BilingualTextPipe,
+    DiceLoaderComponent,
+    ImageLightboxComponent,
+  ],
   templateUrl: './story-chapter.component.html',
   styleUrl: './story-chapter.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,6 +89,11 @@ export class StoryChapterComponent {
   private readonly dataService = inject(DataService);
   private readonly campaignService = inject(CampaignService);
   private readonly campaignLocale = inject(CampaignLocaleService);
+  private readonly wideChapter = window.matchMedia('screen and (min-width: 1200px)');
+  private readonly canWrap = toSignal(
+    fromEvent<MediaQueryListEvent>(this.wideChapter, 'change').pipe(map((event) => event.matches)),
+    { initialValue: this.wideChapter.matches },
+  );
   readonly uiText = inject(UiTextService);
 
   /** Active campaign ID for building route links. */
@@ -149,13 +163,20 @@ export class StoryChapterComponent {
       return [];
     }
     const sections = this.campaignLocale.resolve(session.prose).split(PROSE_SECTION_SEPARATOR);
-    const displayImages = (session.images ?? []).map(toDisplaySessionImage);
-    const imagesBySection = groupImagesBySection(displayImages);
+    const imagesBySection = groupImagesBySection(session.images ?? []);
+    const canWrap = this.canWrap();
 
-    return sections.map((html, index) => ({
-      html,
-      images: imagesBySection[index] ?? [],
-    }));
+    return sections.map((html, index) => {
+      const images = imagesBySection[index] ?? [];
+      if (
+        canWrap &&
+        images.length > 0 &&
+        html.replace(/<[^>]*>/g, '').trim().length >= MIN_WRAP_TEXT_LENGTH
+      ) {
+        return { html, leadImage: images[0], followingImages: images.slice(1) };
+      }
+      return { html, followingImages: images };
+    });
   });
 
   /** Images without a section placement — shown in the gallery at the end. */
@@ -164,10 +185,32 @@ export class StoryChapterComponent {
     if (session?.images === undefined) {
       return [];
     }
-    return session.images
-      .filter((image) => image.afterSection === undefined)
-      .map(toDisplaySessionImage);
+    return session.images.filter((image) => image.afterSection === undefined);
   });
+
+  private readonly chapterImages = computed(() => [
+    ...this.proseChunks().flatMap(({ leadImage, followingImages }) =>
+      leadImage ? [leadImage, ...followingImages] : followingImages,
+    ),
+    ...this.galleryImages(),
+  ]);
+
+  readonly lightboxImages = computed<ReadonlyArray<ImageRef>>(() =>
+    this.chapterImages().map(({ url, alt, caption }) => ({
+      url,
+      alt: this.campaignLocale.resolve(alt),
+      caption: caption ? this.campaignLocale.resolve(caption) : undefined,
+    })),
+  );
+  readonly lightboxIndex = linkedSignal({ source: this.session, computation: () => -1 });
+
+  previewUrl(url: string): string {
+    return /\.(?:png|jpe?g|webp)$/i.test(url) ? toDisplayUrl(url) : url;
+  }
+
+  openImage(image: SessionImage): void {
+    this.lightboxIndex.set(this.chapterImages().indexOf(image));
+  }
 }
 
 /**
