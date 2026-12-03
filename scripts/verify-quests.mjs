@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { validateQuestCollection } from '../tools/campaign-manager/quest-contract.mjs';
 import { catchUpPartyQuests, gameNightCharacterQuests } from '../src/app/guild/models/quest.model.ts';
+import { projectQuest, questFacetValues, questUpdateReferences } from '../src/app/guild/models/quest.model.ts';
 import { buildCampaignQuestSearch, questNavigation, searchCampaign } from '../src/app/guild/utils/campaignSearch.ts';
 
 const recapCase = (id, { scope = 'party', audience = 'party', importance = 'standard', state = 'active', recordedAt = '2026-11-26' } = {}) => ({
@@ -70,6 +71,17 @@ assert.deepEqual(searchCampaign(questIndex, 'segreto'), []);
 assert.deepEqual(searchCampaign(questIndex, 'erborista frutteto').map(({ questId }) => questId), ['orchard-party']);
 assert.equal(questNavigation(questIndex, 'promessa', 'Quest')[0].url, '/demo/campaign/quests?quest=orchard-party');
 assert.equal(questNavigation(questIndex, 'cantastorie', 'Quest')[0].url, '/demo/party/bard?quest=owner-public#personal-quests');
+
+const historyEntry = { id: 'later', recordedAt: '2026-12-01', state: 'paused', sessionId: 'session-later',
+  evidence: [{ kind: 'npc', id: 'keeper' }, { kind: 'session', id: 'session-later' }] };
+const historyQuest = { ...recapCase('history-facets'), kind: 'mystery',
+  ownerCharacterIds: ['aria'], related: [{ kind: 'location', id: 'mill' }],
+  updates: [{ id: 'earlier', recordedAt: '2026-11-30', state: 'active', sessionId: 'session-earlier' }, historyEntry] };
+assert.deepEqual(questUpdateReferences(historyEntry).map(({ id }) => id), ['session-later', 'keeper']);
+assert.deepEqual(questFacetValues(projectQuest(historyQuest)), {
+  state: ['paused'], importance: ['standard'], kind: ['mystery'],
+  session: ['session-earlier', 'session-later'], person: ['character:aria', 'npc:keeper'], location: ['mill'],
+});
 
 async function json(path, fallback) {
   try { return JSON.parse(await readFile(path, 'utf8')); }

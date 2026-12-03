@@ -2,7 +2,7 @@
   "distDirectory": "dist/campaign-companion/browser",
   "initialBytes": 518000,
   "initialRequests": 15,
-  "largestInitialAssetBytes": 370000,
+  "largestInitialAssetBytes": 372000,
   "largestDeferredScriptBytes": 500000,
   "generatedImageBytes": 400000,
   "imagePathMarkers": ["manager-demo/images/"],

@@ -85,6 +85,18 @@
             "standard": "Standard",
             "major": "Major",
             "critical": "Critical"
+          },
+          "advancedFilters": "More filters",
+          "anyFacet": "Any",
+          "clearFacets": "Reset filters",
+          "referenceUnavailable": "{name} (link unavailable)",
+          "facets": {
+            "state": "State",
+            "importance": "Importance",
+            "kind": "Kind",
+            "session": "Session",
+            "person": "Person",
+            "location": "Place"
           }
         },
         "interfaceLabels": {
@@ -1577,6 +1589,18 @@
             "standard": "Standard",
             "major": "Maggiore",
             "critical": "Critica"
+          },
+          "advancedFilters": "Altri filtri",
+          "anyFacet": "Qualsiasi",
+          "clearFacets": "Azzera filtri",
+          "referenceUnavailable": "{name} (collegamento non disponibile)",
+          "facets": {
+            "state": "Stato",
+            "importance": "Importanza",
+            "kind": "Tipo",
+            "session": "Sessione",
+            "person": "Persona",
+            "location": "Luogo"
           }
         },
         "interfaceLabels": {
