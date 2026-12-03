@@ -31,7 +31,7 @@
     font-family: $font-family-heading;
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
-    color: var(--narrative-accent, var(--qk-color-accent-text));
+    color: var(--narrative-accent, var(--qk-color-emphasis));
     letter-spacing: $letter-spacing-wide;
     text-transform: uppercase;
     margin: 0;
@@ -47,7 +47,7 @@
     font-family: $font-family-heading;
     font-size: $font-size-lg;
     font-weight: $font-weight-bold;
-    color: var(--narrative-text, var(--qk-color-text));
+    color: var(--narrative-accent, var(--qk-color-emphasis));
     margin: 0;
   }
 
@@ -78,7 +78,7 @@
     font-family: $font-family-heading;
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
-    color: var(--narrative-accent, var(--qk-color-accent-text));
+    color: var(--narrative-accent, var(--qk-color-emphasis));
     text-underline-offset: 0.16em;
     letter-spacing: $letter-spacing-wide;
     transition: color $transition-fast;
@@ -100,7 +100,7 @@
     font-family: $font-family-heading;
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
-    color: var(--narrative-accent, var(--qk-color-accent-text));
+    color: var(--narrative-accent, var(--qk-color-emphasis));
     letter-spacing: $letter-spacing-wide;
     text-transform: uppercase;
     margin: 0 0 $spacing-xs;
@@ -118,7 +118,7 @@
       line-height: $line-height-base;
 
       &::marker {
-        color: var(--narrative-accent, var(--qk-color-accent-text));
+        color: var(--narrative-accent, var(--qk-color-emphasis));
       }
     }
   }

@@ -19,6 +19,7 @@
   --qk-color-text-secondary: var(--campaign-text-secondary, #{$color-text-secondary});
   --qk-color-text-muted: var(--campaign-text-muted, #{$color-text-muted});
   --qk-color-text-inverse: #{$color-text-inverse};
+  --qk-color-emphasis: #{$color-text-accent};
 
   // Campaign-aware accents. A future palette only needs to replace the
   // campaign variables; components continue to consume this semantic tier.
@@ -75,6 +76,12 @@
   --qk-content-width: #{$content-max-width};
   --qk-editorial-width: 80rem;
   --qk-reading-width: 72ch;
+}
+
+@media print {
+  :root {
+    --qk-color-emphasis: #6a4b08;
+  }
 }
 
 @media (prefers-contrast: more) {

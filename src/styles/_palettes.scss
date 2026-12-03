@@ -96,6 +96,12 @@
   --campaign-danger: #f08a8a;
 }
 
+@media screen {
+  [data-qk-palette='custom'] {
+    --qk-color-emphasis: var(--campaign-text);
+  }
+}
+
 // Resolve the campaign tier into the shared semantic contract on the same
 // element. This keeps nested cards and future embedded previews self-contained.
 [data-qk-palette] {

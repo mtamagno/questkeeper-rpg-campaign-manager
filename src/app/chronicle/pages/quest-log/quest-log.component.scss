@@ -67,7 +67,7 @@
 
 .quest-log__eyebrow {
   margin: 0;
-  color: var(--qk-color-accent);
+  color: var(--qk-color-emphasis);
   font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -76,7 +76,7 @@
 
 .quest-log h1 {
   margin: 0.18rem 0 0;
-  color: var(--qk-color-accent-text);
+  color: var(--qk-color-emphasis);
   font-size: clamp(1.8rem, 5vw, 3rem);
   line-height: 1.1;
   text-wrap: balance;

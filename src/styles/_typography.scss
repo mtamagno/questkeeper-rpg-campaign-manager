@@ -43,7 +43,7 @@ h6 {
   font-weight: $font-weight-bold;
   line-height: $line-height-tight;
   letter-spacing: $letter-spacing-wide;
-  color: $color-text-accent;
+  color: var(--qk-color-emphasis);
 }
 
 h1 {
