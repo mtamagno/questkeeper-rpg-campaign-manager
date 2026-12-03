@@ -84,12 +84,15 @@ for (const input of ['loreChapters', 'diary', 'quotes']) {
   assert.match(detail, new RegExp(`\\[${input}\\]`), `${input} is not passed to the PDF builder.`);
 }
 
-for (const locale of ['en', 'it']) {
+const supportedLocales = Object.keys(catalog.locales ?? {});
+assert.ok(supportedLocales.length > 0, 'No interface locale is available for the PDF contract.');
+for (const locale of supportedLocales) {
   const pdfCopy = catalog.locales?.[locale]?.texts?.characterPdf;
   assert.ok(pdfCopy, `${locale} characterPdf catalog is missing.`);
   assert.ok(pdfCopy.privacyHelp, `${locale} PDF privacy guidance is missing.`);
   assert.ok(pdfCopy.document?.ideals, `${locale} PDF document labels are missing.`);
   assert.ok(pdfCopy.document?.page, `${locale} PDF page-number copy is missing.`);
+  assert.match(pdfCopy.document.page, /\{page\}/, `${locale} must interpolate the current page number.`);
   for (const variant of ['complete', 'print', 'share', 'gameNight']) {
     assert.ok(pdfCopy.variants?.[variant]?.title, `${locale}/${variant} title is missing.`);
     assert.ok(

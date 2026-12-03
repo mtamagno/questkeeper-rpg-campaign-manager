@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { validateQuestCollection } from '../tools/campaign-manager/quest-contract.mjs';
 import { catchUpPartyQuests, gameNightCharacterQuests } from '../src/app/guild/models/quest.model.ts';
+import { buildCampaignQuestSearch, questNavigation, searchCampaign } from '../src/app/guild/utils/campaignSearch.ts';
 
 const recapCase = (id, { scope = 'party', audience = 'party', importance = 'standard', state = 'active', recordedAt = '2026-11-26' } = {}) => ({
   id, scope, audience, importance, updates: [{ id: 'latest', state, recordedAt }],
@@ -50,6 +51,25 @@ assert.deepEqual(
   catchUpPartyQuests([...largePublicQuests, ...characterQuests]).map(({ quest }) => quest.id),
   ['objective-0998', 'objective-0999', 'objective-0000'],
 );
+
+const questIndex = buildCampaignQuestSearch('demo', {
+  sessions: [],
+  characters: [{ id: 'bard', name: 'Cantastorie' }],
+  npcs: [{ id: 'herbalist', name: 'Erborista' }],
+  maps: [{ id: 'orchard', name: { it: 'Frutteto' } }],
+  quests: [
+    { ...recapCase('orchard-party'), title: { it: 'Promessa tra gli alberi' },
+      related: [{ kind: 'npc', id: 'herbalist' }, { kind: 'location', id: 'orchard' }] },
+    { ...characterQuest('owner-public', 'bard'), title: { it: 'Strumento perduto' },
+      related: [{ kind: 'location', id: 'missing-place' }] },
+    { ...characterQuest('never-public', 'bard', 'owners'), title: { it: 'Segreto' } },
+    { ...recapCase('gm-never-public', { audience: 'gm' }), title: { it: 'Segreto' } },
+  ],
+}, (value) => value?.it ?? '');
+assert.deepEqual(searchCampaign(questIndex, 'segreto'), []);
+assert.deepEqual(searchCampaign(questIndex, 'erborista frutteto').map(({ questId }) => questId), ['orchard-party']);
+assert.equal(questNavigation(questIndex, 'promessa', 'Quest')[0].url, '/demo/campaign/quests?quest=orchard-party');
+assert.equal(questNavigation(questIndex, 'cantastorie', 'Quest')[0].url, '/demo/party/bard?quest=owner-public#personal-quests');
 
 async function json(path, fallback) {
   try { return JSON.parse(await readFile(path, 'utf8')); }

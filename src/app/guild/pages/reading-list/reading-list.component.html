@@ -1,0 +1,82 @@
+<article class="reading-list">
+  <header>
+    <h1>{{ uiText.text('readingList.title') }}</h1>
+    <p>{{ uiText.text('readingList.description') }}</p>
+  </header>
+
+  @if (journey.continuePage(); as page) {
+    <section class="qk-panel qk-panel--raised" aria-labelledby="reading-next-title">
+      <h2 id="reading-next-title">{{ uiText.text('commandBar.continue') }}</h2>
+      <ng-container *ngTemplateOutlet="destination; context: { $implicit: page }" />
+    </section>
+  }
+
+  <section class="qk-panel" aria-labelledby="bookmarks-title">
+    <h2 #bookmarksHeading tabindex="-1" id="bookmarks-title">
+      {{ uiText.text('readingList.saved') }}
+    </h2>
+    <ul>
+      @for (page of journey.favoritePages(); track page.url) {
+        <li>
+          <ng-container *ngTemplateOutlet="destination; context: { $implicit: page }" />
+          <button
+            type="button"
+            class="qk-button qk-button--secondary"
+            (click)="journey.removeFavorite(page.url); bookmarksHeading.focus()"
+            [attr.aria-label]="uiText.text('readingList.removeNamed', { title: page.title })"
+          >
+            {{ uiText.text('readingList.remove') }}
+          </button>
+        </li>
+      } @empty {
+        <li class="reading-list__empty">{{ uiText.text('readingList.savedEmpty') }}</li>
+      }
+    </ul>
+  </section>
+
+  <section class="qk-panel" aria-labelledby="reading-history-title">
+    <h2 #historyHeading tabindex="-1" id="reading-history-title">
+      {{ uiText.text('readingList.history') }}
+    </h2>
+    <ul>
+      @for (page of journey.recentPages(); track page.url) {
+        <li>
+          <ng-container *ngTemplateOutlet="destination; context: { $implicit: page }" />
+        </li>
+      } @empty {
+        <li class="reading-list__empty">{{ uiText.text('readingList.historyEmpty') }}</li>
+      }
+    </ul>
+    @if (journey.recentPages().length) {
+      <div class="reading-list__actions">
+        <button
+          type="button"
+          class="qk-button qk-button--secondary"
+          (click)="requestClear(historyHeading)"
+        >
+          {{
+            uiText.text(confirmClear() ? 'readingList.confirmClear' : 'readingList.clearHistory')
+          }}
+        </button>
+        @if (confirmClear()) {
+          <button
+            type="button"
+            class="qk-button qk-button--ghost"
+            (click)="confirmClear.set(false); historyHeading.focus()"
+          >
+            {{ uiText.text('readingList.keepHistory') }}
+          </button>
+        }
+      </div>
+    }
+  </section>
+</article>
+
+<ng-template #destination let-page>
+  <a [routerLink]="router.parseUrl(page.url)">
+    {{ page.title }}
+    @if (destinationDetail(page.url); as detail) {
+      <small>{{ detail }}</small>
+    }
+  </a>
+</ng-template>

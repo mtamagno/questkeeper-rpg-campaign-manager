@@ -32,14 +32,17 @@ sheets, private notes, passwords or GM-only content, and it does not bypass
 route guards. Character-, NPC-, session- and place-level full-text search
 remains a later roadmap capability with its own visibility review.
 
-The remembered trail is separated by campaign and keeps at most twelve recent
-and twelve favourite destinations. It stores only the normalized URL, page
-title and visit time in this browser; it never stores page text, protected
-fields or passwords. Campaign home visits do not replace the last readable
-page, so **Continue reading / Continua a leggere** remains a useful return
-point. The current page can be added or removed with an accessible pressed-state
-control. The global command palette is the consistent access point for the
-saved trail, keeping campaign home focused on identity and primary destinations.
+Open **Reading list** from More or the global command palette. Favourite a
+page from More, then use the list to reopen or remove it. Bookmark a chapter
+event, a selected timeline session or a map discovery to return to that exact
+point. **Continue reading** suggests the last substantive page in the active
+campaign and skips the currently open page.
+
+The browser keeps up to twelve recent and fifty saved destinations across all
+campaigns and displays them by campaign. Each record stores the normalized URL,
+page title and visit time. The trail never stores page text, protected
+fields or passwords. Confirm **Clear history** to clear recent visits for the
+active campaign while keeping bookmarks.
 
 ## Responsive and accessible behavior
 

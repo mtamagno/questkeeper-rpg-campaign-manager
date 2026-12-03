@@ -2,7 +2,7 @@
 
 > Every version opens a new chapter. Every chapter has a new companion.
 
-[Download the latest release](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/releases/latest)
+[Download Moonmoot](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/releases/tag/v1.3.0) · [Download recommended LTS](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/releases/latest)
 · [Read the roadmap](ROADMAP.md) · [Learn how releases are made](docs/RELEASING.md)
 
 QuestKeeper versions carry a short fantasy codename and an original companion
@@ -17,15 +17,14 @@ setting or visual identity from a commercial game.
 <table>
   <tr>
     <td width="38%" align="center" valign="middle">
-      <img src="docs/images/releases/v1.2.1-rootmend-talli.png" alt="Talli Rootmark, a seedling-folk path-mender checking a newly repaired living gate" width="330">
+      <img src="docs/images/releases/v1.3.0-moonmoot-pip.webp" alt="Pip Hearthroll, a goblin table scout, marks a journal beside a map and a hearth" width="330">
     </td>
     <td width="62%" valign="middle">
-      <p><strong>QuestKeeper 1.2.1 · Rootmend — LTS</strong></p>
-      <h3>The Clean Branch</h3>
-      <p><strong>Talli Rootmark</strong> · seedling-folk path-mender</p>
-      <blockquote>“A true path holds even when no private trail is there to guide it.”</blockquote>
-      <p>Talli closes the clean-checkout gap that stopped Echobloom packaging, then verifies the same rooted character, locale, settings, atlas and illustrated-memory journey on every supported platform.</p>
-      <p><a href="docs/releases/v1.2.1.md"><strong>Read the release notes →</strong></a> · <a href="https://github.com/mtamagno/questkeeper-rpg-campaign-manager/releases/tag/v1.2.1"><strong>Download 1.2.1 LTS →</strong></a></p>
+      <p><strong>QuestKeeper 1.3.0 · Moonmoot</strong></p>
+      <h3>Gather at the Table</h3>
+      <p><strong>Pip Hearthroll</strong> · goblin table scout</p>
+      <blockquote>“Keep the ribbon where we stopped. I’ll put the map on the table.”</blockquote>
+      <p><a href="docs/releases/v1.3.0.md"><strong>Read the release notes →</strong></a></p>
     </td>
   </tr>
 </table>
@@ -59,7 +58,7 @@ milestone; after publication, its identity is permanent.
 | **1.1.5** | **Storyforge**    | The Living Character    | **Nym Emberquill**, storysmith                 | Character growth becomes visible, useful and safely portable.        | Released              |
 | **1.2.0** | **Echobloom**     | Stories With Roots      | **Morrow Bellroot**, memory gardener           | Campaign memories become connected, readable and truly multilingual. | Tag only · superseded |
 | **1.2.1** | **Rootmend**      | The Clean Branch        | **Talli Rootmark**, path-mender                | Clean release checkouts enforce the public/private content boundary. | Released · LTS        |
-| **1.3.0** | **Moonmoot**      | Gather at the Table     | **Pip Hearthroll**, goblin table scout         | The party can prepare and catch up together.                         | Planned               |
+| **1.3.0** | **Moonmoot**      | Gather at the Table     | **Pip Hearthroll**, goblin table scout         | The party can prepare and catch up together.                         | Stable                |
 | **1.4.0** | **Waywhisper**    | The Living Atlas        | **Orra Mosscompass**, centaur mapmaker         | People, places, clues and roads become connected.                    | Planned               |
 | **1.5.0** | **Dragonbell**    | Game Night Edition      | **Vaela Emberchime**, drakekin herald          | QuestKeeper becomes the page opened during play.                     | Planned               |
 | **2.0.0** | **Everchronicle** | The Party's Living Book | **Edda Runeheart**, archive guardian           | The complete campaign journey becomes one coherent home.             | Destination           |

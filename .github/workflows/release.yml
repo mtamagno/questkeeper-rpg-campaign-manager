@@ -130,10 +130,11 @@ jobs:
             echo "Release notes must begin with a Markdown title."
             exit 1
           }
+          RECOMMENDED="$(node -p "require('./package.json').questkeeper?.releaseChannel === 'lts'")"
           gh release create "$RELEASE_TAG" \
             artifacts/questkeeper-* \
             artifacts/SHA256SUMS.txt \
             --verify-tag \
             --title "$RELEASE_TITLE" \
-            --latest \
+            --latest="$RECOMMENDED" \
             --notes-file "docs/releases/$RELEASE_TAG.md"
