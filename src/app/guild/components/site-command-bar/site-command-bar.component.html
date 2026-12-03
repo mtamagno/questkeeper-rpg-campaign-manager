@@ -84,7 +84,7 @@
         }
         @if (activeCampaignId(); as campaignId) {
           <a [routerLink]="['/', campaignId, 'campaign', 'reading-list']" (click)="closeActions()">
-            <span aria-hidden="true">?</span>
+            <span aria-hidden="true">&#9734;</span>
             <span>{{ uiText.text('readingList.title') }}</span>
           </a>
         }

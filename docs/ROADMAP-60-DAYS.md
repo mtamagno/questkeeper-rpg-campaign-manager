@@ -166,15 +166,15 @@ open. The shared data, UI and AI contract is documented in
 
 ## Week 4 — Game Night command centre
 
-| Day         | Commit 1                                                                   | Commit 2                                                                 |
-| ----------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 22 · 29 Nov | [x] [Game Night brief with party and location state](CAMPAIGN-CATCH-UP.md) | [ ] `feat: surface canonical active quests clues and promises`           |
-| 23 · 30 Nov | [x] [Five-minute campaign catch-up](CAMPAIGN-CATCH-UP.md)                  | [x] [Previously-on presentation](CAMPAIGN-CATCH-UP.md)                   |
-| 24 · 01 Dec | [x] [Campaign-wide full-text search](CAMPAIGN-SEARCH.md)                   | [x] [Grouped results and discovery deep links](CAMPAIGN-SEARCH.md)       |
-| 25 · 02 Dec | [x] [Campaign timeline with arcs and key events](CAMPAIGN-TIMELINE.md)     | [x] [Connect timeline events to published records](CAMPAIGN-TIMELINE.md) |
-| 26 · 03 Dec | [ ] `feat: introduce bookmarks and personal reading lists`                 | [ ] `feat: add history-aware continue-reading recommendations`           |
-| 27 · 04 Dec | [ ] `feat: create printable game-night packet`                             | [ ] `feat: add compact mobile table mode with wake-lock guidance`        |
-| 28 · 05 Dec | [ ] `feat: add campaign ending and epilogue experience`                    | [ ] `release: ship QuestKeeper 1.3 game-night preview`                   |
+| Day         | Commit 1                                                                    | Commit 2                                                                 |
+| ----------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 22 · 29 Nov | [x] [Game Night brief with party and location state](CAMPAIGN-CATCH-UP.md)  | [x] [Canonical active quest objectives](QUEST-TRACKER.md)                |
+| 23 · 30 Nov | [x] [Five-minute campaign catch-up](CAMPAIGN-CATCH-UP.md)                   | [x] [Previously-on presentation](CAMPAIGN-CATCH-UP.md)                   |
+| 24 · 01 Dec | [x] [Campaign-wide full-text search](CAMPAIGN-SEARCH.md)                    | [x] [Grouped results and discovery deep links](CAMPAIGN-SEARCH.md)       |
+| 25 · 02 Dec | [x] [Campaign timeline with arcs and key events](CAMPAIGN-TIMELINE.md)      | [x] [Connect timeline events to published records](CAMPAIGN-TIMELINE.md) |
+| 26 · 03 Dec | [x] [Campaign bookmarks and exact reading links](GLOBAL-COMMAND-PALETTE.md) | [x] [History-aware reading recommendations](GLOBAL-COMMAND-PALETTE.md)   |
+| 27 · 04 Dec | [ ] `feat: create printable game-night packet`                              | [ ] `feat: add compact mobile table mode with wake-lock guidance`        |
+| 28 · 05 Dec | [ ] `feat: add campaign ending and epilogue experience`                     | [x] [Moonmoot release advanced to 03 Dec](releases/v1.3.0.md)            |
 
 The 30 November issue slot completed the personal reader preference follow-up
 for [#158](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/158).
