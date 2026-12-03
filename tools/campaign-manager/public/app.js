@@ -1030,7 +1030,7 @@ function renderEntities(type, title, addLabel) {
         ? `<div class="card-grid">${items
             .map(
               (item) => `
-      <article class="card ${type === 'characters' && selectedMyCharacter()?.id === item.id ? 'card--my-character' : ''}"><div class="card__top"><span class="card__avatar">${escapeHtml(entityName(type, item).charAt(0).toUpperCase() || '✦')}</span><div class="card__menu"><button data-action="edit-entity" data-type="${type}" data-id="${escapeHtml(item.id)}">Edit</button><button data-action="delete-entity" data-type="${type}" data-id="${escapeHtml(item.id)}">Remove</button></div></div><h3>${escapeHtml(entityName(type, item))}</h3><p>${escapeHtml(entityDescription(type, item)).slice(0, 180)}</p><div class="card__meta">${entityTags(
+      <article class="card ${type === 'characters' && selectedMyCharacter()?.id === item.id ? 'card--my-character' : ''}"><div class="card__top"><span class="card__avatar">${escapeHtml(entityName(type, item).charAt(0).toUpperCase() || '✦')}</span><div class="card__menu"><button data-action="edit-entity" data-type="${type}" data-id="${escapeHtml(item.id)}">Edit</button>${type === 'quests' ? `<button type="button" data-action="duplicate-quest" data-id="${escapeHtml(item.id)}">Duplicate</button>` : ''}<button data-action="delete-entity" data-type="${type}" data-id="${escapeHtml(item.id)}">Remove</button></div></div><h3>${escapeHtml(entityName(type, item))}</h3><p>${escapeHtml(entityDescription(type, item)).slice(0, 180)}</p><div class="card__meta">${entityTags(
         type,
         item,
       )
@@ -2058,6 +2058,7 @@ function closeEditorIfSafe() {
   ) {
     return false;
   }
+  clearQuestDraft();
   state.editorDirty = false;
   syncEditorDraftState();
   clearDialogError();
@@ -2960,34 +2961,10 @@ function entityForm(type, item = {}) {
           `<label class="consent-check"><input type="checkbox" name="questOwners" value="${escapeHtml(character.id)}" ${(item.ownerCharacterIds ?? []).includes(character.id) ? 'checked' : ''} /> ${escapeHtml(character.name)}</label>`,
       )
       .join('');
-    const updateRows = Object.fromEntries(
-      languages.map((language) => [
-        language,
-        (item.updates ?? [])
-          .map((update) =>
-            [
-              update.id,
-              update.recordedAt,
-              update.sessionId ?? '',
-              update.state,
-              update.progress?.[language] ?? '',
-              update.nextObjective?.[language] ?? '',
-              (update.evidence ?? [])
-                .map((reference) => `${reference.kind}:${reference.id}`)
-                .join(','),
-              update.image?.url ?? '',
-              update.image?.alt?.[language] ?? '',
-              update.image?.caption?.[language] ?? '',
-            ].join(' | '),
-          )
-          .join('\n'),
-      ]),
-    );
+    const updates = item.updates?.length ? item.updates : [{}];
     return [
       ...common,
       section('Quest identity'),
-      ...localizedFields('title', 'Title', item.title, languages, { required: true }),
-      ...localizedFields('summary', 'Summary', item.summary, languages, { type: 'textarea' }),
       field('questScope', 'Scope', item.scope ?? 'party', {
         type: 'select',
         values: [
@@ -3015,17 +2992,15 @@ function entityForm(type, item = {}) {
       field('questKind', 'Kind / theme', item.kind ?? '', {
         hint: 'Optional and system-agnostic, for example mystery, promise or faction.',
       }),
-      `<fieldset class="field field--wide"><legend>Personal quest owners</legend><div class="translation-targets">${ownerChoices || '<p>Add a character before assigning a personal quest.</p>'}</div><small>Party quests must have no owners. One personal quest may have several owners.</small></fieldset>`,
+      `<fieldset class="field field--wide" data-quest-owners><legend>Personal quest owners</legend><div class="translation-targets">${ownerChoices || '<p>Add a character before assigning a personal quest.</p>'}</div><small>One personal quest may have several owners.</small></fieldset>`,
+      ...localizedFields('title', 'Title', item.title, languages, { required: true }),
+      ...localizedFields('summary', 'Summary', item.summary, languages, { type: 'textarea' }),
+      questReferencePicker('questRelated', 'People, places and sessions', item.related),
       section('Evolution history'),
-      `<p class="field field--wide form-hint">One update per line: stable update ID | ISO date | session ID (optional) | state | progress | next objective | evidence kind:id comma list | campaign-relative image path (optional) | image alt | image caption. Keep metadata and line order equal in every language; translate progress, objective, alt and caption.</p>`,
-      ...languages.map((language) =>
-        field(
-          `questUpdates__${language}`,
-          `Evolution · ${languageName(language)} (${language})`,
-          updateRows[language],
-          { type: 'textarea', wide: true, required: true },
-        ),
-      ),
+      '<p class="field field--wide form-hint">Add a new update to keep earlier history. A completed, failed or abandoned update moves the quest to the archive.</p>',
+      '<div class="field--wide quest-edit-updates" data-quest-updates>' +
+        updates.map((update, index) => questUpdateCard(update, languages, index)).join('') +
+        '</div><div class="field--wide"><button class="secondary-button" type="button" data-quest-update-add>Add evolution update</button></div>',
     ].join('');
   }
   return [
@@ -3049,7 +3024,208 @@ function entityForm(type, item = {}) {
   ].join('');
 }
 
-function openEntityEditor(type, item) {
+const QUEST_EDITOR_STATES = ['rumour', 'active', 'paused', 'completed', 'failed', 'abandoned'];
+
+function questReferencePicker(
+  name,
+  label,
+  references = [],
+  allowed = ['session', 'character', 'npc', 'location'],
+) {
+  const language = state.campaign?.manifestEntry?.defaultLanguage ?? campaignLanguages()[0];
+  const groups = [
+    ['session', 'Sessions', state.campaign?.sessions, (item) => item.title],
+    ['character', 'Party members', state.campaign?.characters, (item) => item.name],
+    ['npc', 'NPCs', state.campaign?.npcs, (item) => item.name],
+    ['location', 'Places', state.campaign?.maps, (item) => item.name],
+  ];
+  const selected = new Set(references.map(({ kind, id }) => kind + ':' + id));
+  const options = groups
+    .filter(([kind]) => allowed.includes(kind))
+    .map(
+      ([kind, group, items, title]) =>
+        '<optgroup label="' +
+        group +
+        '">' +
+        (items ?? [])
+          .map((item) => {
+            const value = kind + ':' + item.id;
+            return (
+              '<option value="' +
+              escapeHtml(value) +
+              '"' +
+              (selected.has(value) ? ' selected' : '') +
+              '>' +
+              escapeHtml(localized(title(item), language) || item.id) +
+              '</option>'
+            );
+          })
+          .join('') +
+        '</optgroup>',
+    )
+    .join('');
+  return (
+    '<label class="field field--wide"><span>' +
+    escapeHtml(label) +
+    '</span><select name="' +
+    name +
+    '" multiple size="4">' +
+    options +
+    '</select><small>Use Ctrl or Command to select more than one entry.</small></label>'
+  );
+}
+
+function questUpdateCard(update, languages, index) {
+  const prefix = 'questUpdate__' + index;
+  const primary = state.campaign?.manifestEntry?.defaultLanguage ?? languages[0];
+  const choices = [
+    ['', 'No session linked'],
+    ...(state.campaign?.sessions ?? []).map((item) => [
+      item.id,
+      localized(item.title, primary) || item.id,
+    ]),
+  ];
+  return (
+    '<details class="quest-edit-update" data-quest-update-row="' +
+    index +
+    '"' +
+    (update.id ? '' : ' open') +
+    '><summary>' +
+    escapeHtml(
+      update.recordedAt ? update.recordedAt + ' · ' + update.state : 'New evolution update',
+    ) +
+    '</summary><div class="form-grid">' +
+    '<input type="hidden" name="' +
+    prefix +
+    '__id" value="' +
+    escapeHtml(update.id ?? '') +
+    '" />' +
+    field(
+      prefix + '__recordedAt',
+      'Date or timestamp',
+      update.recordedAt ?? new Date().toISOString(),
+      { required: true },
+    ) +
+    field(prefix + '__state', 'Quest state', update.state ?? 'active', {
+      type: 'select',
+      values: QUEST_EDITOR_STATES.map((value) => [value, value]),
+    }) +
+    field(prefix + '__session', 'Supporting session', update.sessionId ?? '', {
+      type: 'select',
+      values: choices,
+    }) +
+    questReferencePicker(prefix + '__evidence', 'Evidence and related records', update.evidence) +
+    localizedFields(prefix + '__progress', 'Progress', update.progress, languages, {
+      type: 'textarea',
+    }).join('') +
+    localizedFields(prefix + '__objective', 'Next objective', update.nextObjective, languages, {
+      type: 'textarea',
+    }).join('') +
+    '<details class="field--wide"><summary>Illustration (optional)</summary><div class="form-grid">' +
+    field(prefix + '__image', 'Campaign image path', update.image?.url ?? '') +
+    localizedFields(prefix + '__alt', 'Image description', update.image?.alt, languages).join('') +
+    localizedFields(prefix + '__caption', 'Caption', update.image?.caption, languages).join('') +
+    '</div></details><button class="secondary-button" type="button" data-quest-update-remove>Remove update</button></div></details>'
+  );
+}
+
+function readQuestReferences(form, name) {
+  return form.getAll(name).map((value) => {
+    const [kind, id] = String(value).split(':');
+    return { kind, id };
+  });
+}
+
+function questLocalizedValue(form, prefix, previous, languages) {
+  const result = { ...previous };
+  for (const [locale, text] of Object.entries(localizedFormValue(form, prefix, '', languages))) {
+    if (text || Object.hasOwn(result, locale)) result[locale] = text;
+  }
+  return result;
+}
+
+function newQuestUpdateId(index) {
+  return 'update-' + String(index + 1).padStart(6, '0') + '-' + crypto.randomUUID();
+}
+
+function questDraftStorageKey(item, duplicate) {
+  const ID = duplicate ? 'copy-' + (duplicate || 'new') : (item?.id ?? 'new');
+  return 'questkeeper-manager-quest-draft:v1:' + state.selectedId + '/' + ID;
+}
+
+function readQuestDraft(item, duplicate) {
+  state.editor.questDraft = {
+    key: questDraftStorageKey(item, duplicate),
+    previous: JSON.stringify(item?.id ? item : null),
+  };
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(state.editor.questDraft.key) ?? 'null');
+    if (
+      !saved ||
+      saved.previous !== state.editor.questDraft.previous ||
+      !Array.isArray(saved.rows) ||
+      !Array.isArray(saved.fields) ||
+      !saved.rows.every((row) => Number.isInteger(row) && row >= 0 && row < 1000)
+    )
+      return;
+    const values = new Map();
+    for (const [name, value] of saved.fields) {
+      if (!values.has(name)) values.set(name, []);
+      values.get(name).push(value);
+    }
+    const list = fields.querySelector('[data-quest-updates]');
+    list.innerHTML = saved.rows
+      .map((index) => questUpdateCard({}, campaignLanguages(), index))
+      .join('');
+    for (const control of fields.querySelectorAll('input[name], textarea[name], select[name]')) {
+      const current = values.get(control.name) ?? [];
+      if (control.type === 'checkbox') {
+        control.checked = current.includes(control.value);
+      } else if (control.multiple) {
+        for (const option of control.options) option.selected = current.includes(option.value);
+      } else if (current.length) {
+        control.value = current[0];
+      }
+    }
+    window.managerI18n?.translateTree?.(list);
+    state.editorDirty = true;
+    syncEditorDraftState();
+    toast('Recovered your quest draft from this tab.');
+  } catch {
+    // A malformed or unavailable draft leaves the original editor intact.
+  }
+}
+
+function persistQuestDraft() {
+  const draft = state.editor?.questDraft;
+  if (!draft) return;
+  try {
+    const rows = Array.from(fields.querySelectorAll('[data-quest-update-row]'), (row) =>
+      Number(row.dataset.questUpdateRow),
+    );
+    const values = JSON.stringify({
+      previous: draft.previous,
+      rows,
+      fields: [...new FormData(editorForm)],
+    });
+    sessionStorage.setItem(draft.key, values);
+  } catch {
+    // The form remains editable when this browser cannot store a recovery draft.
+  }
+}
+
+function clearQuestDraft() {
+  const draft = state.editor?.questDraft;
+  if (draft) {
+    try {
+      sessionStorage.removeItem(draft.key);
+    } catch {
+      /* browser storage is optional */
+    }
+  }
+}
+
+function openEntityEditor(type, item, { duplicate = false } = {}) {
   const labels = {
     characters: 'Character',
     npcs: 'NPC',
@@ -3058,7 +3234,7 @@ function openEntityEditor(type, item) {
     quests: 'Quest',
   };
   openDialog({
-    title: `${item ? 'Edit' : 'New'} ${labels[type].toLowerCase()}`,
+    title: duplicate ? 'Duplicate quest' : `${item ? 'Edit' : 'New'} ${labels[type].toLowerCase()}`,
     eyebrow: labels[type],
     html: entityForm(type, item),
     editor: { kind: 'entity', type, previousId: item?.id, original: item, aiImages: [] },
@@ -3067,13 +3243,26 @@ function openEntityEditor(type, item) {
     '[name="name"], [name^="loc__title__"], [name^="loc__name__"]',
   );
   const idInput = fields.querySelector('[name="id"]');
-  if (!item && nameInput && idInput) {
+  if (!item?.id && nameInput && idInput) {
     nameInput.addEventListener('input', () => {
       if (!idInput.dataset.touched) idInput.value = slugify(nameInput.value);
     });
     idInput.addEventListener('input', () => (idInput.dataset.touched = 'true'));
   }
-  if (item && idInput) idInput.readOnly = true;
+  if (item?.id && idInput) idInput.readOnly = true;
+  if (type === 'quests') {
+    readQuestDraft(item, duplicate);
+    const scope = fields.querySelector('[name="questScope"]');
+    const updateScope = () => {
+      const personal = scope.value === 'character';
+      fields.querySelector('[data-quest-owners]').disabled = !personal;
+      const audience = fields.querySelector('[name="questAudience"]');
+      audience.querySelector('option[value="owners"]').disabled = !personal;
+      if (!personal && audience.value === 'owners') audience.value = 'party';
+    };
+    scope.addEventListener('input', updateScope);
+    updateScope();
+  }
 }
 
 function localizedFormValue(form, prefix, fallback = '', languages = campaignLanguages()) {
@@ -3917,83 +4106,89 @@ async function buildEntity(type, form, original = {}) {
     };
   }
   if (type === 'quests') {
-    const rowsByLanguage = Object.fromEntries(
-      languages.map((language) => [
-        language,
-        String(form.get(`questUpdates__${language}`) ?? '')
-          .split('\n')
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .map((line) => line.split('|').map((part) => part.trim())),
-      ]),
-    );
-    const primary = state.campaign?.manifestEntry?.defaultLanguage ?? languages[0];
-    const primaryRows = rowsByLanguage[primary] ?? [];
-    if (!primaryRows.length) throw new Error('A quest needs at least one evolution update.');
-    const updates = primaryRows.map((row, index) => {
-      if (row.length < 6)
-        throw new Error(
-          `Quest update ${index + 1} needs ID, date, session, state, progress and next objective.`,
-        );
-      const evidence = String(row[6] ?? '')
-        .split(',')
-        .map((value) => value.trim())
-        .filter(Boolean)
-        .map((value) => {
-          const [kind, ...idParts] = value.split(':');
-          return { kind, id: idParts.join(':') };
-        });
-      const imageUrl = String(row[7] ?? '').trim();
-      return {
-        id: row[0],
-        recordedAt: row[1],
-        ...(row[2] ? { sessionId: row[2] } : {}),
-        state: row[3],
-        progress: Object.fromEntries(
-          languages.map((language) => [language, rowsByLanguage[language]?.[index]?.[4] ?? row[4]]),
+    const rows = [...fields.querySelectorAll('[data-quest-update-row]')];
+    if (!rows.length) throw new Error('A quest needs at least one evolution update.');
+    const knownUpdates = new Map((original.updates ?? []).map((update) => [update.id, update]));
+    const editedHistory = new Set();
+    const updates = rows.map((row, index) => {
+      const prefix = 'questUpdate__' + row.dataset.questUpdateRow;
+      const raw = (name) => String(form.get(prefix + '__' + name) ?? '').trim();
+      const prior = knownUpdates.get(raw('id'));
+      const evidence = readQuestReferences(form, prefix + '__evidence');
+      const caption = questLocalizedValue(
+        form,
+        prefix + '__caption',
+        prior?.image?.caption,
+        languages,
+      );
+      const image = raw('image')
+        ? {
+            url: raw('image'),
+            alt: questLocalizedValue(form, prefix + '__alt', prior?.image?.alt, languages),
+            ...(Object.values(caption).some(Boolean) ? { caption } : {}),
+          }
+        : undefined;
+      const update = {
+        id: prior?.id ?? newQuestUpdateId(index),
+        recordedAt: raw('recordedAt'),
+        state: raw('state'),
+        progress: questLocalizedValue(form, prefix + '__progress', prior?.progress, languages),
+        nextObjective: questLocalizedValue(
+          form,
+          prefix + '__objective',
+          prior?.nextObjective,
+          languages,
         ),
-        nextObjective: Object.fromEntries(
-          languages.map((language) => [language, rowsByLanguage[language]?.[index]?.[5] ?? row[5]]),
-        ),
+        ...(raw('session') ? { sessionId: raw('session') } : {}),
         ...(evidence.length ? { evidence } : {}),
-        ...(imageUrl
-          ? {
-              image: {
-                url: imageUrl,
-                alt: Object.fromEntries(
-                  languages.map((language) => [
-                    language,
-                    rowsByLanguage[language]?.[index]?.[8] ?? row[8] ?? '',
-                  ]),
-                ),
-                ...(String(row[9] ?? '').trim()
-                  ? {
-                      caption: Object.fromEntries(
-                        languages.map((language) => [
-                          language,
-                          rowsByLanguage[language]?.[index]?.[9] ?? row[9] ?? '',
-                        ]),
-                      ),
-                    }
-                  : {}),
-              },
-            }
-          : {}),
+        ...(image ? { image } : {}),
       };
+      if (prior) {
+        const snapshot = ({
+          recordedAt,
+          state,
+          progress,
+          nextObjective,
+          sessionId,
+          evidence,
+          image,
+        }) =>
+          JSON.stringify([
+            recordedAt,
+            state,
+            progress,
+            nextObjective,
+            sessionId,
+            evidence ?? [],
+            image,
+          ]);
+        if (snapshot(prior) !== snapshot(update)) editedHistory.add(prior.id);
+        knownUpdates.delete(prior.id);
+      }
+      return update;
     });
+    if (
+      state.editor.previousId &&
+      (knownUpdates.size || editedHistory.size) &&
+      !confirm(translate('Save corrections to existing quest history?'))
+    ) {
+      throw new Error('The saved quest history is unchanged.');
+    }
+    const related = readQuestReferences(form, 'questRelated');
+    const { kind: previousKind, related: previousRelated, ...quest } = original;
+    const kind = String(form.get('questKind') ?? '').trim();
     return {
-      ...original,
+      ...quest,
       schemaVersion: 1,
       id,
       scope: String(form.get('questScope') ?? 'party'),
       ownerCharacterIds: form.getAll('questOwners').map(String),
       audience: String(form.get('questAudience') ?? 'party'),
       importance: String(form.get('questImportance') ?? 'standard'),
-      ...(String(form.get('questKind') ?? '').trim()
-        ? { kind: String(form.get('questKind')).trim() }
-        : {}),
-      title: localizedFormValue(form, 'title', '', languages),
-      summary: localizedFormValue(form, 'summary', '', languages),
+      ...(kind ? { kind } : {}),
+      ...(related.length ? { related } : {}),
+      title: questLocalizedValue(form, 'title', original.title, languages),
+      summary: questLocalizedValue(form, 'summary', original.summary, languages),
       updates,
     };
   }
@@ -4980,6 +5175,7 @@ async function saveEditor() {
   }
   await loadState();
   if (returnToLibrary && !state.libraryMode) showLibrary();
+  clearQuestDraft();
   state.editorDirty = false;
   syncEditorDraftState();
   dialog.close();
@@ -5621,6 +5817,18 @@ content.addEventListener('click', async (event) => {
         toast('Relationship removed.');
       }
       if (action.dataset.action === 'add-entity') openEntityEditor(action.dataset.type);
+      if (action.dataset.action === 'duplicate-quest') {
+        const original = state.campaign.quests.find((item) => item.id === action.dataset.id);
+        if (!original) return;
+        const { id, reviewEvidenceIds, ...draft } = structuredClone(original);
+        draft.updates = draft.updates
+          .sort(
+            (left, right) =>
+              left.recordedAt.localeCompare(right.recordedAt) || left.id.localeCompare(right.id),
+          )
+          .map((update, index) => ({ ...update, id: newQuestUpdateId(index) }));
+        openEntityEditor('quests', draft, { duplicate: id });
+      }
       if (action.dataset.action === 'edit-entity')
         openEntityEditor(
           action.dataset.type,
@@ -5785,6 +5993,26 @@ fields.addEventListener('click', (event) => {
   const removeStoryHighlight = event.target.closest('[data-story-remove]');
   if (removeStoryHighlight) {
     removeStoryHighlight.closest('[data-story-card]')?.remove();
+    return;
+  }
+  if (event.target.closest('[data-quest-update-add]')) {
+    const list = fields.querySelector('[data-quest-updates]');
+    const index = Number(list.lastElementChild?.dataset.questUpdateRow ?? -1) + 1;
+    list.insertAdjacentHTML('beforeend', questUpdateCard({}, campaignLanguages(), index));
+    window.managerI18n?.translateTree?.(list.lastElementChild);
+    list.lastElementChild.querySelector('input:not([type="hidden"])')?.focus();
+    state.editorDirty = true;
+    syncEditorDraftState();
+    persistQuestDraft();
+    return;
+  }
+  const removeQuestUpdate = event.target.closest('[data-quest-update-remove]');
+  if (removeQuestUpdate) {
+    removeQuestUpdate.closest('[data-quest-update-row]').remove();
+    fields.querySelector('[data-quest-update-add]')?.focus();
+    state.editorDirty = true;
+    syncEditorDraftState();
+    persistQuestDraft();
     return;
   }
   const addDiaryEntry = event.target.closest('[data-diary-add-entry]');
@@ -6023,6 +6251,7 @@ editorForm.addEventListener('submit', (event) => {
 });
 editorForm.addEventListener('input', () => {
   state.editorDirty = true;
+  persistQuestDraft();
   syncEditorDraftState();
   clearDialogError();
 });
