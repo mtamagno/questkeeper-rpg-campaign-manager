@@ -410,6 +410,20 @@ test('local and remote quest proposals use the same evidence and public context 
   assert.deepEqual(local.draft.questProposals[0].title, quest.title);
   assert.equal(local.draft.questProposals[0].evidence, evidence);
   assert.match(local.draft.questProposals[0].sourceId, /^[a-f0-9]{64}$/);
+  const failedAttempts = [];
+  globalThis.fetch = async (url) => {
+    failedAttempts.push(String(url));
+    return new Response(JSON.stringify({ error: 'Temporary provider failure' }), { status: 503 });
+  };
+  await assert.rejects(
+    processNotesWithText({
+      ...request,
+      selection: { provider: 'xai', model: 'grok-4-1-fast' },
+    }),
+    /failed \(503\).*Temporary provider failure/,
+  );
+  assert.equal(failedAttempts.length, 1);
+  assert.match(failedAttempts[0], /^https:\/\/api\.x\.ai\//);
   assert.equal(quest.updates.length, 1);
 });
 
