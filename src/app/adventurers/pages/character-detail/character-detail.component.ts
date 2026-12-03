@@ -1,3 +1,8 @@
+import type { Quest } from '@guild/models/quest.model';
+import {
+  MAX_PERSONAL_QUEST_COPY_BYTES,
+  readPersonalQuestCopy,
+} from '@guild/models/personal-quest-copy.model';
 /**
  * Character detail page — shows public profile, private profile,
  * character sheet, gallery, and session diary for a player character.
@@ -181,20 +186,65 @@ export class CharacterDetailComponent {
     return this.dataService.getCharacterById(id)();
   });
 
-  /** Public personal threads plus owner-only threads after the established profile unlock. */
+  private readonly privateCopy = signal<
+    { campaignId: string; ownerId: string; quests: ReadonlyArray<Quest> } | undefined
+  >(undefined);
+  readonly questCopyError = signal(false);
+  private questCopyRead = 0;
+
+  readonly importedPersonalQuests = computed(() => {
+    const copy = this.privateCopy();
+    return copy?.campaignId === this.campaignId() && copy?.ownerId === this.characterId()
+      ? (copy?.quests ?? [])
+      : [];
+  });
+
+  private readonly resetQuestCopyOnProfileChange = effect(() => {
+    this.campaignId();
+    this.characterId();
+    this.clearQuestCopy();
+  });
+
   readonly personalQuests = computed(() => {
     const character = this.character();
-    if (character === undefined) return [];
-    const unlocked = this.passwords.isUnlocked(character.id)();
-    return this.dataService
+    if (!character) return [];
+    const published = this.dataService
       .quests()
       .filter(
         (quest) =>
           quest.scope === 'character' &&
-          quest.ownerCharacterIds.includes(character.id) &&
-          (quest.audience === 'party' || (quest.audience === 'owners' && unlocked)),
+          quest.audience === 'party' &&
+          quest.ownerCharacterIds.includes(character.id),
       );
+    const publicIds = new Set(published.map((quest) => quest.id));
+    return [
+      ...published,
+      ...this.importedPersonalQuests().filter((quest) => !publicIds.has(quest.id)),
+    ];
   });
+
+  async openQuestCopy(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const campaignId = this.campaignId();
+    const ownerId = this.characterId();
+    const read = ++this.questCopyRead;
+    this.questCopyError.set(false);
+    try {
+      if (!campaignId || !ownerId || file.size > MAX_PERSONAL_QUEST_COPY_BYTES) throw new Error();
+      const quests = readPersonalQuestCopy(JSON.parse(await file.text()), campaignId, ownerId);
+      if (read === this.questCopyRead) this.privateCopy.set({ campaignId, ownerId, quests });
+    } catch {
+      if (read === this.questCopyRead) this.questCopyError.set(true);
+    }
+  }
+
+  clearQuestCopy(): void {
+    this.questCopyRead++;
+    this.privateCopy.set(undefined);
+    this.questCopyError.set(false);
+  }
 
   /** Reveals landmarks after both their owning tab and asynchronous character data are ready. */
   private readonly revealActiveFragment = effect(() => {

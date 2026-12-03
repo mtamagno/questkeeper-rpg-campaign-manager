@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -19,6 +19,9 @@ import { map } from 'rxjs/operators';
 
 import {
   ACTIVE_QUEST_STATES,
+  QUEST_FACETS,
+  type QuestFacet,
+  type QuestFacetFilters,
   type Quest,
   type QuestImportance,
   type QuestProjection,
@@ -26,6 +29,8 @@ import {
   type QuestState,
   orderedQuestUpdates,
   projectQuest,
+  questFacetValues,
+  questUpdateReferences,
 } from '@guild/models/quest.model';
 import { CampaignService } from '@guild/services/campaign.service';
 import { DataService } from '@guild/services/data.service';
@@ -43,7 +48,7 @@ interface PersonalQuestView {
 @Component({
   selector: 'app-quest-list',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, NgTemplateOutlet],
   templateUrl: './quest-list.component.html',
   styleUrl: './quest-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -95,13 +100,60 @@ export class QuestListComponent implements OnDestroy {
     return { active, archive: all.length - active, all: all.length };
   });
 
-  readonly visibleProjections = computed(() =>
-    this.projections().filter((projection) => {
-      if (this.filter() === 'all') return true;
-      const active = ACTIVE_QUEST_STATES.has(projection.current.state);
-      return this.filter() === 'active' ? active : !active;
-    }),
+  readonly facetFilters = signal<QuestFacetFilters>({});
+  readonly facets = QUEST_FACETS;
+  readonly updateReferences = questUpdateReferences;
+
+  private readonly indexedProjections = computed(() =>
+    this.projections().map((projection) => ({ projection, values: questFacetValues(projection) })),
   );
+
+  readonly facetChoices = computed(() => {
+    const entries = this.indexedProjections();
+    return new Map(
+      QUEST_FACETS.map(
+        (facet) =>
+          [
+            facet,
+            [...new Set(entries.flatMap(({ values }) => values[facet]))]
+              .map((value) => ({ value, label: this.facetLabel(facet, value) }))
+              .sort((a, b) => a.label.localeCompare(b.label)),
+          ] as const,
+      ),
+    );
+  });
+
+  readonly visibleProjections = computed(() => {
+    const range = this.filter();
+    const facets = this.facetFilters();
+    return this.indexedProjections()
+      .filter(({ projection, values }) => {
+        const active = ACTIVE_QUEST_STATES.has(projection.current.state);
+        return (
+          (range === 'all' || (range === 'active' ? active : !active)) &&
+          QUEST_FACETS.every((facet) => !facets[facet] || values[facet].includes(facets[facet]))
+        );
+      })
+      .map(({ projection }) => projection);
+  });
+
+  setFacet(facet: QuestFacet, value: string): void {
+    this.facetFilters.update((filters) => ({ ...filters, [facet]: value }));
+    if (!this.selectedProjection()) this.selectedQuestId.set(undefined);
+  }
+  clearFacets(): void {
+    this.facetFilters.set({});
+  }
+  private facetLabel(facet: QuestFacet, value: string): string {
+    if (facet === 'state') return this.stateLabel(value as QuestState);
+    if (facet === 'importance') return this.importanceLabel(value as QuestImportance);
+    if (facet === 'kind') return value;
+    if (facet === 'person') {
+      const [kind, id] = value.split(':');
+      return this.referenceLabel({ kind: kind === 'npc' ? 'npc' : 'character', id });
+    }
+    return this.referenceLabel({ kind: facet, id: value });
+  }
 
   readonly selectedProjection = computed<QuestProjection | undefined>(() => {
     const selectedId = this.selectedQuestId();
@@ -129,6 +181,7 @@ export class QuestListComponent implements OnDestroy {
       this.openedLink = link;
       untracked(() => {
         if (!this.modalOpen()) this.openReader();
+        this.clearFacets();
         this.filter.set(ACTIVE_QUEST_STATES.has(selected.current.state) ? 'active' : 'archive');
         this.selectQuest(selected.quest.id);
       });
@@ -172,6 +225,7 @@ export class QuestListComponent implements OnDestroy {
   }
 
   openReader(): void {
+    this.clearFacets();
     this.previouslyFocused = activeElement();
     this.previousBodyOverflow = this.document.body.style.overflow;
     this.document.body.style.overflow = 'hidden';
@@ -224,6 +278,14 @@ export class QuestListComponent implements OnDestroy {
     }
     const location = this.data.maps().find((item) => item.id === reference.id);
     return location ? this.text(location.name) : reference.id;
+  }
+
+  referenceExists(reference: QuestReference): boolean {
+    const { kind, id } = reference;
+    if (kind === 'session') return this.data.sessions().some((item) => item.id === id);
+    if (kind === 'character') return this.data.characters().some((item) => item.id === id);
+    if (kind === 'npc') return this.data.npcs().some((item) => item.id === id);
+    return this.data.maps().some((item) => item.id === id);
   }
 
   referenceRoute(reference: QuestReference): ReadonlyArray<string> {

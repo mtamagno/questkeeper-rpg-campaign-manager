@@ -11,6 +11,7 @@ import {
   deleteCampaign,
   deleteEntity,
   exportCampaign,
+  exportOwnerQuests,
   getCampaign,
   getState,
   importCampaign,
@@ -96,6 +97,8 @@ import { questProposalToken, requireQuestProposalToken } from './quest-proposal-
 import { createSessionArtworkWorkflow } from './session-artwork-review.mjs';
 
 const MANAGER_ROOT = dirname(fileURLToPath(import.meta.url));
+import { readRetiredQuestAssets } from '../../scripts/project-public-campaigns.cjs';
+
 const PROJECT_ROOT = resolve(MANAGER_ROOT, '..', '..');
 await prepareStorage(PROJECT_ROOT);
 const STORAGE_PATHS = resolveStoragePaths(PROJECT_ROOT);
@@ -957,7 +960,12 @@ async function routeApi(request, response, url) {
       );
       const output = await buildOutputDirectory();
       await stat(output);
-      await uploadBuild(config, output, (message) => appendLog(currentJob, message));
+      await uploadBuild(
+        config,
+        output,
+        (message) => appendLog(currentJob, message),
+        readRetiredQuestAssets(PROJECT_ROOT),
+      );
     });
     sendJson(response, 202, { job: { ...job, process: undefined } });
     return;
@@ -1552,6 +1560,22 @@ async function routeApi(request, response, url) {
     return;
   }
   const type = parts[3];
+  if (
+    request.method === 'GET' &&
+    type === 'quests' &&
+    parts[4] === 'owner-copy' &&
+    parts.length === 5
+  ) {
+    assertToken(request);
+    assertSameOrigin(request);
+    response.setHeader('Cache-Control', 'no-store');
+    sendJson(
+      response,
+      200,
+      await exportOwnerQuests(PROJECT_ROOT, campaignId, url.searchParams.get('character')),
+    );
+    return;
+  }
   if (request.method === 'POST' && parts.length === 4) {
     sendJson(
       response,

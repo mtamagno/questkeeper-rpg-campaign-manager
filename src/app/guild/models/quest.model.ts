@@ -107,3 +107,48 @@ export function gameNightCharacterQuests(
     ),
   );
 }
+
+export const QUEST_FACETS = [
+  'state',
+  'importance',
+  'kind',
+  'session',
+  'person',
+  'location',
+] as const;
+export type QuestFacet = (typeof QUEST_FACETS)[number];
+export type QuestFacetFilters = Partial<Record<QuestFacet, string>>;
+
+function uniqueQuestReferences(
+  references: ReadonlyArray<QuestReference>,
+): ReadonlyArray<QuestReference> {
+  return [...new Map(references.map((ref) => [ref.kind + ':' + ref.id, ref])).values()];
+}
+
+export function questUpdateReferences(update: QuestUpdate): ReadonlyArray<QuestReference> {
+  const session: QuestReference[] = update.sessionId
+    ? [{ kind: 'session', id: update.sessionId }]
+    : [];
+  return uniqueQuestReferences([...session, ...(update.evidence ?? [])]);
+}
+
+export function questFacetValues({
+  quest,
+  current,
+}: QuestProjection): Record<QuestFacet, ReadonlyArray<string>> {
+  const references = uniqueQuestReferences([
+    ...(quest.related ?? []),
+    ...quest.ownerCharacterIds.map((id): QuestReference => ({ kind: 'character', id })),
+    ...quest.updates.flatMap(questUpdateReferences),
+  ]);
+  return {
+    state: [current.state],
+    importance: [quest.importance],
+    kind: quest.kind ? [quest.kind] : [],
+    session: references.filter((ref) => ref.kind === 'session').map((ref) => ref.id),
+    person: references
+      .filter((ref) => ref.kind === 'character' || ref.kind === 'npc')
+      .map((ref) => ref.kind + ':' + ref.id),
+    location: references.filter((ref) => ref.kind === 'location').map((ref) => ref.id),
+  };
+}

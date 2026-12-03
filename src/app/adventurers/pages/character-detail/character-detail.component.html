@@ -341,6 +341,29 @@
         <p class="character-detail__quest-intro">
           {{ uiText.text('questLog.personalDescription') }}
         </p>
+        <details class="character-detail__quest-copy">
+          <summary>{{ uiText.text('questLog.privateCopy.title') }}</summary>
+          <p>{{ uiText.text('questLog.privateCopy.description') }}</p>
+          <label>
+            <span>{{ uiText.text('questLog.privateCopy.file') }}</span>
+            <input
+              #questCopyFile
+              type="file"
+              accept=".json,application/json"
+              (change)="openQuestCopy(questCopyFile)"
+            />
+          </label>
+          @if (questCopyError()) {
+            <p role="alert">{{ uiText.text('questLog.privateCopy.invalid') }}</p>
+          }
+          @if (importedPersonalQuests().length) {
+            <p role="status">{{ uiText.text('questLog.privateCopy.loaded') }}</p>
+            <button type="button" class="qk-button qk-button--secondary" (click)="clearQuestCopy()">
+              {{ uiText.text('questLog.privateCopy.clear') }}
+            </button>
+          }
+        </details>
+
         <app-quest-list
           [quests]="personalQuests()"
           emptyTextKey="questLog.personalEmpty"

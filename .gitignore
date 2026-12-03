@@ -101,6 +101,8 @@ __pycache__/
 !/scripts/verify-performance-budgets.cjs
 !/scripts/build-setup-binary.cjs
 !/scripts/materialize-user-campaigns.cjs
+!/scripts/project-public-campaigns.cjs
+!/scripts/run-companion-preview.cjs
 
 # Internal module notes from the private project
 /src/app/**/README.md

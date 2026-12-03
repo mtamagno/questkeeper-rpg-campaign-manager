@@ -92,6 +92,31 @@
           >
             {{ uiText.text('questLog.all') }} <strong>{{ counts().all }}</strong>
           </button>
+          @if (variant() === 'campaign') {
+            <details class="quest-reader__facets">
+              <summary>{{ uiText.text('questLog.advancedFilters') }}</summary>
+              <div class="quest-reader__facet-grid">
+                @for (facet of facets; track facet) {
+                  <label>
+                    <span>{{ uiText.text('questLog.facets.' + facet) }}</span>
+                    <select
+                      #facetSelect
+                      [value]="facetFilters()[facet] ?? ''"
+                      (change)="setFacet(facet, facetSelect.value)"
+                    >
+                      <option value="">{{ uiText.text('questLog.anyFacet') }}</option>
+                      @for (choice of facetChoices().get(facet) ?? []; track choice.value) {
+                        <option [value]="choice.value">{{ choice.label }}</option>
+                      }
+                    </select>
+                  </label>
+                }
+                <button type="button" (click)="clearFacets()">
+                  {{ uiText.text('questLog.clearFacets') }}
+                </button>
+              </div>
+            </details>
+          }
         </nav>
 
         <div class="quest-reader__body">
@@ -125,7 +150,11 @@
             aria-live="polite"
           >
             @if (selectedProjection(); as projection) {
-              <article class="quest-detail" [attr.data-state]="projection.current.state">
+              <article
+                class="quest-detail"
+                [attr.data-state]="projection.current.state"
+                [attr.data-audience]="projection.quest.audience"
+              >
                 <header class="quest-detail__header">
                   <div>
                     <span class="quest-detail__state" [attr.data-state]="projection.current.state"
@@ -163,6 +192,14 @@
                   </div>
                 </section>
 
+                @if (projection.quest.related?.length) {
+                  <ng-container
+                    *ngTemplateOutlet="
+                      questReferences;
+                      context: { $implicit: projection.quest.related }
+                    "
+                  />
+                }
                 <section class="quest-detail__history">
                   <header>
                     <div>
@@ -204,32 +241,12 @@
                             }
                             <div class="quest-history__copy">
                               <p>{{ text(update.progress) }}</p>
-                              @if (update.evidence?.length) {
-                                <nav [attr.aria-label]="uiText.text('questLog.related')">
-                                  <span>{{ uiText.text('questLog.related') }}</span>
-                                  @for (
-                                    reference of update.evidence;
-                                    track reference.kind + ':' + reference.id
-                                  ) {
-                                    <a
-                                      [routerLink]="referenceRoute(reference)"
-                                      (click)="closeReader()"
-                                      >{{ referenceLabel(reference) }}</a
-                                    >
-                                  }
-                                </nav>
-                              } @else if (update.sessionId) {
-                                <a
-                                  class="quest-history__session-link"
-                                  [routerLink]="
-                                    referenceRoute({ kind: 'session', id: update.sessionId })
-                                  "
-                                  (click)="closeReader()"
-                                >
-                                  {{ uiText.text('questLog.openSession') }}
-                                  <span aria-hidden="true">â†’</span>
-                                </a>
-                              }
+                              <ng-container
+                                *ngTemplateOutlet="
+                                  questReferences;
+                                  context: { $implicit: updateReferences(update) }
+                                "
+                              />
                             </div>
                           </div>
                         </article>
@@ -261,3 +278,21 @@
     </div>
   }
 }
+
+<ng-template #questReferences let-references>
+  @if (references.length) {
+    <nav class="quest-detail__references" [attr.aria-label]="uiText.text('questLog.related')">
+      @for (reference of references; track reference.kind + ':' + reference.id) {
+        @if (referenceExists(reference)) {
+          <a [routerLink]="referenceRoute(reference)" (click)="closeReader()">{{
+            referenceLabel(reference)
+          }}</a>
+        } @else {
+          <span>{{
+            uiText.text('questLog.referenceUnavailable', { name: referenceLabel(reference) })
+          }}</span>
+        }
+      }
+    </nav>
+  }
+</ng-template>

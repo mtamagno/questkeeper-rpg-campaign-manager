@@ -740,6 +740,32 @@ export async function saveImage(projectRoot, campaignId, input) {
   return { path: `images/${category}/${fileName}`, bytes: buffer.length };
 }
 
+export async function exportOwnerQuests(projectRoot, campaignId, ownerId) {
+  const campaign = await getCampaign(projectRoot, campaignId);
+  if (!campaign.characters.some((character) => character.id === ownerId)) {
+    throw new Error('Choose an existing quest owner.');
+  }
+  const quests = campaign.quests
+    .filter(
+      (quest) =>
+        quest.scope === 'character' &&
+        quest.audience === 'owners' &&
+        quest.ownerCharacterIds.includes(ownerId),
+    )
+    .map((quest) => {
+      const copy = structuredClone(quest);
+      delete copy.reviewEvidenceIds;
+      for (const update of copy.updates) delete update.image;
+      return copy;
+    });
+  if (!quests.length) throw new Error('This character has no owner-only quests.');
+  const bundle = { schema: 'questkeeper-owner-quests', version: 1, campaignId, ownerId, quests };
+  if (Buffer.byteLength(JSON.stringify(bundle, null, 2)) > 2 * 1024 * 1024) {
+    throw new Error('The personal quest copy exceeds 2 MB.');
+  }
+  return bundle;
+}
+
 export async function exportCampaign(projectRoot, campaignId) {
   const data = await getCampaign(projectRoot, campaignId);
   return {
