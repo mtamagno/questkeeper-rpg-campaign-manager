@@ -42,6 +42,7 @@ interface BreadcrumbItem {
 }
 
 const ROUTE_LABEL_KEYS: Readonly<Record<string, string>> = {
+  'reading-list': 'readingList',
   party: 'party',
   offline: 'offline',
   relationships: 'relationships',
@@ -252,6 +253,15 @@ export class SiteCommandBarComponent {
         scope: 'memory',
       }));
     const campaignCommands: Array<NavigationCommand> = [
+      {
+        id: 'current-reading-list',
+        icon: '\u2606',
+        title: this.uiText.text('readingList.title'),
+        detail: this.uiText.text('readingList.description'),
+        url: `${prefix}/campaign/reading-list`,
+        keywords: 'bookmark segnalibro favorites preferiti reading list lettura',
+        scope: 'current',
+      },
       {
         id: 'current-my-character',
         icon: '\u2726',
@@ -478,6 +488,10 @@ export class SiteCommandBarComponent {
 
   openManager(): void {
     this.localManager.open(this.activeCampaignId());
+  }
+
+  readingRoute(url: string): ReturnType<Router['parseUrl']> {
+    return this.router.parseUrl(url);
   }
 
   toggleCurrentFavorite(): void {

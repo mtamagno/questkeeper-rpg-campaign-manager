@@ -103,6 +103,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'campaign/reading-list',
+        loadComponent: () =>
+          import('./guild/pages/reading-list/reading-list.component').then(
+            (m) => m.ReadingListComponent,
+          ),
+      },
+      {
         path: 'campaign/search',
         loadComponent: () =>
           import('./guild/pages/campaign-search/campaign-search.component').then(

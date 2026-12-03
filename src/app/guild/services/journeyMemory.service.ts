@@ -25,12 +25,38 @@ function normalizeUrl(url: string): string {
   return path.length === 0 ? '/' : path;
 }
 
+function journeyUrl(url: string): string {
+  const path = normalizeUrl(url);
+  const query = new URLSearchParams(url.split('#')[0].split('?')[1] ?? '');
+  const event = query.get('event');
+  if (/^\/[^/]+\/campaign\/story\/[^/]+$/.test(path) && /^[1-9]\d{0,5}$/.test(event ?? '')) {
+    return path + '?event=' + event;
+  }
+  const session = query.get('session');
+  if (/^\/[^/]+\/campaign\/timeline$/.test(path) && /^[\w-]{1,100}$/.test(session ?? '')) {
+    return path + '?session=' + session;
+  }
+  const fragment = url.split('#')[1];
+  if (/^\/[^/]+\/maps\/[^/]+$/.test(path) && /^discovery-\d{1,5}$/.test(fragment ?? '')) {
+    return path + '#' + fragment;
+  }
+  return path;
+}
+
 function campaignIdFromUrl(url: string): string | undefined {
   return normalizeUrl(url).split('/').filter(Boolean)[0];
 }
 
 function isReadableCampaignPage(url: string): boolean {
-  return normalizeUrl(url).split('/').filter(Boolean).length >= 2;
+  const [, campaign, section, page] = normalizeUrl(url).split('/');
+  return Boolean(
+    campaign &&
+    section &&
+    !['settings', 'dm-tools', 'offline'].includes(section) &&
+    !(section === 'campaign' && ['search', 'reading-list'].includes(page)) &&
+    !(section === 'party' && page === 'generate') &&
+    !(section === 'gazette' && page === 'forge'),
+  );
 }
 
 function isJourneyPage(value: unknown): value is JourneyPage {
@@ -39,12 +65,25 @@ function isJourneyPage(value: unknown): value is JourneyPage {
   return (
     typeof page['campaignId'] === 'string' &&
     typeof page['url'] === 'string' &&
-    page['url'].startsWith('/') &&
+    isReadableCampaignPage(page['url']) &&
+    campaignIdFromUrl(page['url']) === page['campaignId'] &&
     typeof page['title'] === 'string' &&
     page['title'].trim().length > 0 &&
     typeof page['visitedAt'] === 'number' &&
     Number.isFinite(page['visitedAt'])
   );
+}
+
+function readPages(value: unknown, limit: number): ReadonlyArray<JourneyPage> {
+  const pages = Array.isArray(value) ? value.filter(isJourneyPage) : [];
+  return [
+    ...new Map(
+      pages.map((page) => {
+        const url = journeyUrl(page.url);
+        return [url, { ...page, url }] as const;
+      }),
+    ).values(),
+  ].slice(0, limit);
 }
 
 function readState(): JourneyMemoryState {
@@ -55,14 +94,10 @@ function readState(): JourneyMemoryState {
     if (raw === null) return fallback;
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     if (parsed['version'] !== 1) return fallback;
-    const recent = Array.isArray(parsed['recent']) ? parsed['recent'].filter(isJourneyPage) : [];
-    const favorites = Array.isArray(parsed['favorites'])
-      ? parsed['favorites'].filter(isJourneyPage)
-      : [];
     return {
       version: 1,
-      recent: recent.slice(0, MAX_RECENT_PAGES),
-      favorites: favorites.slice(0, MAX_FAVORITE_PAGES),
+      recent: readPages(parsed['recent'], MAX_RECENT_PAGES),
+      favorites: readPages(parsed['favorites'], MAX_FAVORITE_PAGES),
     };
   } catch {
     return fallback;
@@ -74,7 +109,7 @@ function pageTitle(url: string): string {
   const visibleTitle = heading?.textContent?.replace(/\s+/g, ' ').trim();
   if (visibleTitle !== undefined && visibleTitle.length > 0) return visibleTitle.slice(0, 120);
   const segment = normalizeUrl(url).split('/').filter(Boolean).at(-1) ?? 'QuestKeeper';
-  return decodeURIComponent(segment)
+  return segment
     .replace(/[-_]/g, ' ')
     .replace(/\b\w/g, (letter): string => letter.toUpperCase())
     .slice(0, 120);
@@ -85,7 +120,7 @@ export class JourneyMemoryService {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly state = signal<JourneyMemoryState>(readState());
-  private readonly currentUrl = signal(normalizeUrl(this.router.url));
+  private readonly currentUrl = signal(journeyUrl(this.router.url));
   private initialized = false;
 
   readonly activeCampaignId = computed((): string | undefined =>
@@ -130,13 +165,13 @@ export class JourneyMemoryService {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((event): void => {
-        const url = normalizeUrl(event.urlAfterRedirects);
+        const url = journeyUrl(event.urlAfterRedirects);
         this.currentUrl.set(url);
         if (isReadableCampaignPage(url)) {
           setTimeout((): void => this.remember(url));
         }
       });
-    const initialUrl = normalizeUrl(this.router.url);
+    const initialUrl = journeyUrl(this.router.url);
     if (isReadableCampaignPage(initialUrl)) {
       setTimeout((): void => this.remember(initialUrl));
     }
@@ -159,13 +194,13 @@ export class JourneyMemoryService {
 
   /** Returns whether one normalized campaign URL is in the local favourites list. */
   isFavoriteUrl(url: string): boolean {
-    const normalized = normalizeUrl(url);
+    const normalized = journeyUrl(url);
     return this.state().favorites.some((page): boolean => page.url === normalized);
   }
 
   /** Toggles an explicitly identified readable campaign page without navigating to it first. */
   toggleFavorite(page: JourneyPage): void {
-    const url = normalizeUrl(page.url);
+    const url = journeyUrl(page.url);
     if (!isJourneyPage({ ...page, url }) || !isReadableCampaignPage(url)) return;
     this.state.update((current): JourneyMemoryState => {
       if (current.favorites.some((page): boolean => page.url === url)) {
@@ -188,6 +223,13 @@ export class JourneyMemoryService {
     });
   }
 
+  removeFavorite(url: string): void {
+    this.state.update((current) => ({
+      ...current,
+      favorites: current.favorites.filter((page) => page.url !== journeyUrl(url)),
+    }));
+  }
+
   clearRecent(): void {
     const campaignId = this.activeCampaignId();
     if (campaignId === undefined) return;
@@ -199,7 +241,7 @@ export class JourneyMemoryService {
 
   private remember(url: string): void {
     const campaignId = campaignIdFromUrl(url);
-    if (campaignId === undefined) return;
+    if (campaignId === undefined || this.currentUrl() !== url) return;
     const page: JourneyPage = { campaignId, url, title: pageTitle(url), visitedAt: Date.now() };
     this.state.update((current): JourneyMemoryState => ({
       version: 1,

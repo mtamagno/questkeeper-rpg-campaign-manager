@@ -1,0 +1,32 @@
+<article class="reading-list">
+  <header>
+    <h1>{{ uiText.text('readingList.title') }}</h1>
+    <p>{{ uiText.text('readingList.description') }}</p>
+  </header>
+
+  <section class="qk-panel" aria-labelledby="bookmarks-title">
+    <h2 id="bookmarks-title">{{ uiText.text('readingList.saved') }}</h2>
+    <ul>
+      @for (page of journey.favoritePages(); track page.url) {
+        <li>
+          <a [routerLink]="router.parseUrl(page.url)">
+            {{ page.title }}
+            @if (destinationDetail(page.url); as detail) {
+              <small>{{ detail }}</small>
+            }
+          </a>
+          <button
+            type="button"
+            class="qk-button qk-button--secondary"
+            (click)="journey.removeFavorite(page.url)"
+            [attr.aria-label]="uiText.text('readingList.removeNamed', { title: page.title })"
+          >
+            {{ uiText.text('readingList.remove') }}
+          </button>
+        </li>
+      } @empty {
+        <li class="reading-list__empty">{{ uiText.text('readingList.savedEmpty') }}</li>
+      }
+    </ul>
+  </section>
+</article>

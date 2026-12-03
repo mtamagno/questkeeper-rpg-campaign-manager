@@ -631,7 +631,8 @@
             "maps": "Places",
             "gallery": "Gallery",
             "settings": "Settings",
-            "timeline": "Campaign timeline"
+            "timeline": "Campaign timeline",
+            "readingList": "Reading list"
           },
           "tour": {
             "activeAction": "Return to active tour",
@@ -1476,6 +1477,17 @@
         "npcIdentity": {
           "named": "Named",
           "unnamed": "Unnamed"
+        },
+        "readingList": {
+          "title": "Reading list",
+          "description": "Bookmarks and reading history for this campaign on this device.",
+          "saved": "Bookmarks",
+          "savedEmpty": "Use More ? Favourite on a campaign page to bookmark it here.",
+          "remove": "Remove",
+          "removeNamed": "Remove bookmark for {title}",
+          "event": "Key event {number}",
+          "timelineSession": "Selected session",
+          "mapDiscovery": "Map discovery {number}"
         }
       }
     },
@@ -2106,7 +2118,8 @@
             "maps": "Luoghi",
             "gallery": "Galleria",
             "settings": "Impostazioni",
-            "timeline": "Cronologia della campagna"
+            "timeline": "Cronologia della campagna",
+            "readingList": "Lista di lettura"
           },
           "tour": {
             "activeAction": "Torna al tour in corso",
@@ -2951,6 +2964,17 @@
         "npcIdentity": {
           "named": "Con un nome",
           "unnamed": "Senza nome"
+        },
+        "readingList": {
+          "title": "Lista di lettura",
+          "description": "Segnalibri e cronologia di lettura di questa campagna su questo dispositivo.",
+          "saved": "Segnalibri",
+          "savedEmpty": "Usa Altro ? Preferito su una pagina della campagna per ritrovarla qui.",
+          "remove": "Rimuovi",
+          "removeNamed": "Rimuovi il segnalibro di {title}",
+          "event": "Evento chiave {number}",
+          "timelineSession": "Sessione selezionata",
+          "mapDiscovery": "Scoperta {number} sulla mappa"
         }
       }
     }

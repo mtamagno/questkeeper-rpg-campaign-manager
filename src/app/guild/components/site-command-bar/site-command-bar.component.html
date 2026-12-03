@@ -33,7 +33,7 @@
     @if (continuePage(); as page) {
       <a
         class="command-bar__continue"
-        [routerLink]="page.url"
+        [routerLink]="readingRoute(page.url)"
         [attr.aria-label]="uiText.text('commandBar.continueReading', { title: page.title })"
       >
         <span aria-hidden="true">&#8634;</span>
@@ -80,6 +80,12 @@
             <span class="command-bar__campaign-dot" aria-hidden="true"></span>
             <span class="command-bar__campaign-name">{{ campaignName }}</span>
             <span class="command-bar__switch-copy">{{ uiText.text('commandBar.switch') }}</span>
+          </a>
+        }
+        @if (activeCampaignId(); as campaignId) {
+          <a [routerLink]="['/', campaignId, 'campaign', 'reading-list']" (click)="closeActions()">
+            <span aria-hidden="true">?</span>
+            <span>{{ uiText.text('readingList.title') }}</span>
           </a>
         }
         @if (canRememberCurrent()) {
