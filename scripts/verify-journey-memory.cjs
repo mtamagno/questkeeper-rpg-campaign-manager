@@ -40,9 +40,15 @@ for (const phrase of [
 ]) {
   assert.ok(commandBar.includes(phrase), `Command-bar memory action is missing: ${phrase}`);
 }
-assert.match(guide, /URL, page\s+title and visit time/);
+assert.match(guide, /URL,\s+page\s+title and visit time/);
 assert.match(guide, /never stores page text, protected\s+fields or passwords/);
-assert.match(guide, /global command palette is the consistent access point/);
+assert.match(guide, /Reading list.*global command palette/);
+assert.match(service, /path \+ '\?event='/);
+assert.match(service, /normalizeUrl\(page.url\) !== currentPath && isReadingDestination/);
+assert.match(
+  read('src/app/guild/pages/reading-list/reading-list.component.html'),
+  /journey\.continuePage\(\)[\s\S]*journey\.favoritePages\(\)[\s\S]*journey\.recentPages\(\)/,
+);
 assert.match(roadmap, /\[x\].*recent pages favourites and continue-reading actions/);
 
 console.log(

@@ -1487,7 +1487,12 @@
           "removeNamed": "Remove bookmark for {title}",
           "event": "Key event {number}",
           "timelineSession": "Selected session",
-          "mapDiscovery": "Map discovery {number}"
+          "mapDiscovery": "Map discovery {number}",
+          "history": "Recent reading",
+          "historyEmpty": "Campaign pages you open will appear here.",
+          "clearHistory": "Clear history",
+          "confirmClear": "Confirm clear history",
+          "keepHistory": "Keep history"
         }
       }
     },
@@ -2974,7 +2979,12 @@
           "removeNamed": "Rimuovi il segnalibro di {title}",
           "event": "Evento chiave {number}",
           "timelineSession": "Sessione selezionata",
-          "mapDiscovery": "Scoperta {number} sulla mappa"
+          "mapDiscovery": "Scoperta {number} sulla mappa",
+          "history": "Letture recenti",
+          "historyEmpty": "Qui ritroverai le pagine della campagna che visiti.",
+          "clearHistory": "Cancella cronologia",
+          "confirmClear": "Conferma cancellazione",
+          "keepHistory": "Conserva cronologia"
         }
       }
     }

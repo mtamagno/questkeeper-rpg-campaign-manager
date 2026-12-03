@@ -59,6 +59,16 @@ function isReadableCampaignPage(url: string): boolean {
   );
 }
 
+function isReadingDestination(url: string): boolean {
+  const [, , section, page, detail] = normalizeUrl(url).split('/');
+  if (section === 'campaign') return page === 'story' && Boolean(detail);
+  return Boolean(
+    page &&
+    page !== 'relationships' &&
+    ['party', 'npcs', 'maps', 'memories', 'relationships', 'gazette'].includes(section),
+  );
+}
+
 function isJourneyPage(value: unknown): value is JourneyPage {
   if (value === null || typeof value !== 'object') return false;
   const page = value as Record<string, unknown>;
@@ -139,7 +149,12 @@ export class JourneyMemoryService {
       ? []
       : this.state().favorites.filter((page): boolean => page.campaignId === campaignId);
   });
-  readonly continuePage = computed((): JourneyPage | undefined => this.recentPages()[0]);
+  readonly continuePage = computed((): JourneyPage | undefined => {
+    const currentPath = normalizeUrl(this.currentUrl());
+    return this.recentPages().find(
+      (page) => normalizeUrl(page.url) !== currentPath && isReadingDestination(page.url),
+    );
+  });
   readonly isCurrentFavorite = computed((): boolean => {
     const url = this.currentUrl();
     return this.state().favorites.some((page): boolean => page.url === url);
