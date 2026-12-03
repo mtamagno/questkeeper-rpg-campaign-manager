@@ -13,7 +13,7 @@
 .quest-empty h2,
 .quest-launcher h2 {
   margin: 0;
-  color: var(--qk-color-accent-text);
+  color: var(--qk-color-emphasis);
 }
 .quest-empty p {
   margin: 0.55rem 0 0;
@@ -91,7 +91,7 @@
 }
 .quest-launcher__counts dd {
   margin: 0.15rem 0 0;
-  color: var(--qk-color-accent-text);
+  color: var(--qk-color-emphasis);
   font-size: 1.1rem;
   font-weight: 800;
 }
@@ -154,7 +154,7 @@
 }
 .quest-reader__header h2 {
   margin: 0;
-  color: var(--qk-color-accent-text);
+  color: var(--qk-color-emphasis);
   font-size: clamp(1.35rem, 3vw, 2rem);
 }
 .quest-reader__close {
@@ -205,7 +205,7 @@
 }
 .quest-reader__filters button.is-active {
   border-color: var(--qk-color-accent);
-  color: var(--qk-color-accent-text);
+  color: var(--qk-color-emphasis);
   background: color-mix(in srgb, var(--qk-color-surface) 78%, var(--qk-color-accent) 22%);
 }
 .quest-reader__body {
@@ -248,7 +248,7 @@
 }
 .quest-reader__sidebar button.is-selected {
   border-color: color-mix(in srgb, var(--qk-color-accent) 65%, var(--qk-color-border));
-  color: var(--qk-color-accent-text);
+  color: var(--qk-color-emphasis);
   background: color-mix(in srgb, var(--qk-color-surface) 78%, var(--qk-color-accent) 22%);
   box-shadow: inset 0.22rem 0 0 var(--qk-color-accent);
 }
@@ -298,7 +298,7 @@
 }
 .quest-reader__empty-selection h3 {
   margin: 0;
-  color: var(--qk-color-accent-text);
+  color: var(--qk-color-emphasis);
   font-size: clamp(1.45rem, 3vw, 2.2rem);
 }
 
@@ -335,7 +335,7 @@
 }
 .quest-detail__header h3 {
   margin: 0.7rem 0 0;
-  color: var(--qk-color-accent-text);
+  color: var(--qk-color-emphasis);
   font-size: clamp(1.55rem, 4vw, 2.55rem);
   line-height: 1.12;
 }
@@ -374,7 +374,7 @@
   text-transform: uppercase;
 }
 .quest-detail__importance strong {
-  color: var(--qk-color-accent-text);
+  color: var(--qk-color-emphasis);
 }
 .quest-detail__summary {
   max-width: 72ch;
@@ -408,7 +408,7 @@
 }
 .quest-detail h4 {
   margin: 0;
-  color: var(--quest-state);
+  color: var(--qk-color-emphasis);
   font-size: 0.76rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -431,7 +431,7 @@
   border-bottom: 1px solid var(--qk-color-border);
 }
 .quest-detail__history > header h4 {
-  color: var(--qk-color-text);
+  color: var(--qk-color-emphasis);
   font-size: 1rem;
   letter-spacing: 0;
   text-transform: none;
@@ -667,7 +667,7 @@
 .quest-reader__facets {
   flex: 1 1 100%;
   min-width: 0;
-  color: var(--qk-color-text-primary);
+  color: var(--qk-color-text);
 
   summary {
     cursor: pointer;
@@ -697,7 +697,7 @@
     border: 1px solid var(--qk-color-border-strong);
     border-radius: 0.35rem;
     background: var(--qk-color-surface-raised);
-    color: var(--qk-color-text-primary);
+    color: var(--qk-color-text);
   }
 }
 
