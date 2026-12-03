@@ -59,7 +59,7 @@
               },
               {
                 "glob": "**/*",
-                "input": "src/campaigns",
+                "input": ".questkeeper/public-campaigns",
                 "output": "campaigns"
               },
               {

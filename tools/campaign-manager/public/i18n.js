@@ -15,6 +15,12 @@
     'Duplicate quest': 'Duplica missione',
     'Recovered your quest draft from this tab.':
       'Bozza della missione recuperata in questa scheda.',
+    'Export a private quest copy': 'Esporta una copia privata delle missioni',
+    'Character owner': 'Personaggio proprietario',
+    'Download private quest copy': 'Scarica la copia privata delle missioni',
+    'Owners by private copy': 'Proprietari con copia privata',
+    'Share this file privately with the chosen character owner. Anyone with the file can read its quests.':
+      'Condividi il file in privato con chi gioca il personaggio selezionato. Chiunque abbia il file può leggere le missioni.',
     'Skip to main content': 'Vai al contenuto principale',
     'Local campaign studio': 'Studio campagne locale',
     'Private on your computer': 'Privato sul tuo computer',

@@ -1,5 +1,6 @@
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import storagePaths from '../storage-paths.cjs';
 
@@ -94,10 +95,45 @@ export async function testPublishingConnection(config) {
   }
 }
 
-export async function uploadBuild(config, buildDirectory, onLog = () => {}) {
+export async function removeRetiredQuestAssets(client, root, files) {
+  if (!files.length) return;
+  const directories = new Map();
+  const directoryEntries = async (directory) => {
+    if (!directories.has(directory)) directories.set(directory, await client.list(directory));
+    return directories.get(directory);
+  };
+  for (const relativePath of files) {
+    const parts = relativePath.split('/');
+    let directory = root.replace(/\/$/, '') || '/';
+    let entries = await directoryEntries(directory);
+    for (const name of parts.slice(0, -1)) {
+      if (!entries.some((entry) => entry.name === name && entry.isDirectory)) {
+        entries = [];
+        break;
+      }
+      directory = directory.replace(/\/$/, '') + '/' + name;
+      entries = await directoryEntries(directory);
+    }
+    const filename = parts.at(-1);
+    if (entries.some((entry) => entry.name === filename && entry.isFile)) {
+      await client.remove(directory.replace(/\/$/, '') + '/' + filename);
+    }
+  }
+}
+
+export async function uploadBuild(config, buildDirectory, onLog = () => {}, retired = []) {
+  for (const relativePath of retired) {
+    if (existsSync(join(buildDirectory, ...relativePath.split('/')))) {
+      throw new Error('Campaign privacy changed after the build. Build again before publishing.');
+    }
+  }
   const client = await ftpClient(config, onLog);
   try {
     onLog(`Uploading the verified site to ${config.remotePath}…\n`);
+    if (retired.length) {
+      await client.ensureDir(config.remotePath);
+      await removeRetiredQuestAssets(client, config.remotePath, retired);
+    }
     await client.uploadFromDir(buildDirectory, config.remotePath);
     onLog('Upload complete. Existing unrelated remote files were left untouched.\n');
   } finally {

@@ -1021,10 +1021,29 @@ function entityTags(type, item) {
   return [localized(item.region), item.explorationStatus];
 }
 
+function ownerQuestExportPanel(items) {
+  const ownerIds = new Set(
+    items
+      .filter((quest) => quest.audience === 'owners')
+      .flatMap((quest) => quest.ownerCharacterIds),
+  );
+  const options = state.campaign.characters
+    .filter((character) => ownerIds.has(character.id))
+    .map((character) => [character.id, localized(character.name) || character.id]);
+  if (!options.length) return '';
+  return (
+    '<details class="project-panel"><summary>Export a private quest copy</summary>' +
+    '<p>Share this file privately with the chosen character owner. Anyone with the file can read its quests.</p>' +
+    field('questCopyOwner', 'Character owner', options[0][0], { type: 'select', values: options }) +
+    '<button type="button" class="secondary-button" data-action="export-owner-quests">Download private quest copy</button></details>'
+  );
+}
+
 function renderEntities(type, title, addLabel) {
   const items = state.campaign[type];
   return `
     <div class="section-heading"><div><span class="eyebrow">Archive</span><h2>${title}</h2><p>Add, revise or remove every entry without opening a single data file.</p></div><button class="primary-button" data-action="add-entity" data-type="${type}">${addLabel}</button></div>
+    ${type === 'quests' ? ownerQuestExportPanel(items) : ''}
     ${
       items.length
         ? `<div class="card-grid">${items
@@ -2976,7 +2995,7 @@ function entityForm(type, item = {}) {
         type: 'select',
         values: [
           ['party', 'Whole party'],
-          ['owners', 'Owners after profile unlock'],
+          ['owners', 'Owners by private copy'],
           ['gm', 'Game Master only'],
         ],
       }),
@@ -5817,6 +5836,16 @@ content.addEventListener('click', async (event) => {
         toast('Relationship removed.');
       }
       if (action.dataset.action === 'add-entity') openEntityEditor(action.dataset.type);
+      if (action.dataset.action === 'export-owner-quests') {
+        const owner = action.closest('details').querySelector('[name="questCopyOwner"]').value;
+        const copy = await api(
+          '/api/campaigns/' +
+            encodeURIComponent(state.selectedId) +
+            '/quests/owner-copy?character=' +
+            encodeURIComponent(owner),
+        );
+        downloadJson(copy, 'questkeeper-private-quests-' + owner + '.json');
+      }
       if (action.dataset.action === 'duplicate-quest') {
         const original = state.campaign.quests.find((item) => item.id === action.dataset.id);
         if (!original) return;

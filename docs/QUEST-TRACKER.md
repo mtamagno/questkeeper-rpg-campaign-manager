@@ -96,17 +96,28 @@ contract.
 ### Party Quest Log
 
 The campaign navigation exposes one compact destination led by active party
-threads. Filters reveal rumours, paused and historical outcomes without making
-the homepage or Game Night dashboard infinitely long. A detail view shows the
-current objective, involved people and places, then the ordered evolution with
-links to sessions and evidence.
+threads. Use the Active, Archive and All views together with filters for state,
+importance, kind, session, person and place. Session and reference filters
+include evidence from the whole quest history. The detail shows the current
+objective, related records and ordered history with links to available sessions.
 
 ### Personal Quest Log
 
 Each character profile gains a lazy personal workspace. It shows quests owned
 by that character and shared ownership once, while ordinary party quests remain
-in the party log. Owner-only content follows the protected-character and
-authority projection; client-side hiding is never described as encryption.
+in the party log.
+
+The static Companion build includes party-visible quests only. The build also
+omits artwork referenced exclusively by protected quests. Keep protected
+originals in the Manager library and its local backups. FTP publication removes
+managed quest files that have become private from the chosen destination.
+
+For an owner-only quest, the GM uses **Export a private quest copy** in the
+Manager and shares the selected character's file privately. The player opens it
+from the profile's Quests tab. The file contains that owner's quest prose and
+references. Access follows possession of the file, so keep it private. The
+Companion reads it in memory for the current visit. GM-only quests and private
+illustrations stay with the GM.
 
 ### Game Night
 
@@ -118,10 +129,11 @@ a second quest store.
 
 Manual mode is the complete baseline. The Manager guides the GM through scope,
 owners, audience, localized prose, references and one evolution entry at a
-time. Editing current progress appends or explicitly corrects history; it does
-not silently overwrite previous sessions. Draft recovery, safe deletion,
-validation summaries and advanced identity controls follow existing Manager
-patterns.
+time. Set evidence with the campaign pickers and add a new update for each
+change in state. A completed, failed or abandoned update sends the quest to
+the archive. Corrections to saved history ask for confirmation. **Duplicate**
+opens an editable copy with fresh update IDs. Saving creates a new quest.
+The Manager can recover edits in the same browser tab.
 
 ## AI session-note contract
 
@@ -181,7 +193,7 @@ added to the public repository.
 Issues #155-#158 now share one implementation: optional manifested quest files,
 deterministic projections, actionable reference/chronology validation, lossless
 Manager backup/import, manual multi-locale authoring, a filterable party reader
-and character-owned readers behind the existing profile unlock boundary. Public
+and character-owned readers with explicit private copies for reserved quests. Public
 offline packs include only `party`-scope, `party`-audience records. The original
 Lantern Road fixture demonstrates both shared and multi-owner personal threads;
 legacy campaigns remain valid with no quest folder.

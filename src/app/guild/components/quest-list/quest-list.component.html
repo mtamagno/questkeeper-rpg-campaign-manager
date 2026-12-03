@@ -150,7 +150,11 @@
             aria-live="polite"
           >
             @if (selectedProjection(); as projection) {
-              <article class="quest-detail" [attr.data-state]="projection.current.state">
+              <article
+                class="quest-detail"
+                [attr.data-state]="projection.current.state"
+                [attr.data-audience]="projection.quest.audience"
+              >
                 <header class="quest-detail__header">
                   <div>
                     <span class="quest-detail__state" [attr.data-state]="projection.current.state"

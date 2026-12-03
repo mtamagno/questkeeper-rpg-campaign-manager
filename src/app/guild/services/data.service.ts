@@ -342,7 +342,12 @@ export class DataService {
         this._partyRelationships.set(data.partyRelationships);
         this._npcRelationships.set(data.npcRelationships);
         this._campaign.set(resolveImagePaths(data.campaign, imagesBase));
-        this._quests.set(resolveImagePaths(data.quests, imagesBase));
+        this._quests.set(
+          resolveImagePaths(
+            data.quests.filter((quest) => quest.audience === 'party'),
+            imagesBase,
+          ),
+        );
         this.loadedBasePath.set(basePath);
         this._state.set({ isLoading: false, isLoaded: true, error: undefined });
       },

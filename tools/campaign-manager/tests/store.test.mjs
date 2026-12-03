@@ -13,6 +13,7 @@ import {
   deleteCampaign,
   deleteEntity,
   exportCampaign,
+  exportOwnerQuests,
   getCampaign,
   getState,
   importCampaign,
@@ -192,6 +193,30 @@ test('round-trips party and personal quests through the portable bundle', async 
   exported.manifestEntry = { ...exported.manifestEntry, id: 'imported-lantern' };
   await importCampaign(root, exported);
   assert.deepEqual((await getCampaign(root, 'imported-lantern')).quests, [quest]);
+
+  const protectedQuest = { ...quest, id: 'hidden-lantern', audience: 'owners' };
+  await saveEntity(root, campaignInput.id, 'quests', protectedQuest);
+  await saveEntity(root, campaignInput.id, 'quests', {
+    ...quest,
+    id: 'gm-lantern',
+    audience: 'gm',
+  });
+  const copy = await exportOwnerQuests(root, campaignInput.id, 'aria');
+  assert.equal(copy.ownerId, 'aria');
+  assert.deepEqual(
+    copy.quests.map(({ id }) => id),
+    ['hidden-lantern'],
+  );
+  assert.equal(copy.quests[0].updates[0].image, undefined);
+  await assert.rejects(
+    exportOwnerQuests(root, campaignInput.id, 'unknown'),
+    /existing quest owner/,
+  );
+  assert.equal(
+    (await getCampaign(root, campaignInput.id)).quests.find(({ id }) => id === 'hidden-lantern')
+      .updates[0].image.url,
+    quest.updates[0].image.url,
+  );
 });
 
 test('saves relationship collections and rejects ambiguous edges', async (t) => {

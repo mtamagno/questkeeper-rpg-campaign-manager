@@ -97,6 +97,14 @@
             "session": "Session",
             "person": "Person",
             "location": "Place"
+          },
+          "privateCopy": {
+            "title": "Open a private quest copy",
+            "description": "Ask the Game Master for your character’s file and open it here. It stays in this tab until you leave the profile or reload.",
+            "file": "Private quest file (JSON)",
+            "invalid": "This file cannot be opened for this character. Use a valid copy under 2 MB for this campaign and character.",
+            "loaded": "Private quests are open for this visit.",
+            "clear": "Close private quests"
           }
         },
         "interfaceLabels": {
@@ -1601,6 +1609,14 @@
             "session": "Sessione",
             "person": "Persona",
             "location": "Luogo"
+          },
+          "privateCopy": {
+            "title": "Apri una copia privata delle missioni",
+            "description": "Chiedi al Master il file del tuo personaggio e aprilo qui. Rimane in questa scheda finché lasci il profilo o ricarichi la pagina.",
+            "file": "File delle missioni private (JSON)",
+            "invalid": "Impossibile aprire il file per questo personaggio. Usa una copia valida, sotto i 2 MB, per questa campagna e questo personaggio.",
+            "loaded": "Missioni private aperte per questa visita.",
+            "clear": "Chiudi missioni private"
           }
         },
         "interfaceLabels": {

@@ -635,6 +635,10 @@
 }
 
 @media print {
+  .quest-detail[data-audience='owners'] {
+    display: none !important;
+  }
+
   .quest-launcher__open {
     display: none;
   }
