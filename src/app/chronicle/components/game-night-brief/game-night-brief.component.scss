@@ -40,6 +40,7 @@
 
     button {
       margin-top: $spacing-sm;
+      margin-inline-end: $spacing-xs;
     }
   }
 
@@ -198,6 +199,28 @@
     font-family: $font-family-heading;
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
+  }
+}
+
+.game-night-brief--table {
+  gap: $spacing-md;
+  padding: clamp(#{$spacing-md}, 3vw, #{$spacing-xl});
+
+  .game-night-brief__steps a {
+    gap: $spacing-xs;
+    padding: $spacing-sm;
+
+    small {
+      display: none;
+    }
+  }
+
+  .game-night-brief__party a {
+    min-height: 44px;
+  }
+
+  .game-night-brief__wake-status p {
+    margin-top: $spacing-xs;
   }
 }
 

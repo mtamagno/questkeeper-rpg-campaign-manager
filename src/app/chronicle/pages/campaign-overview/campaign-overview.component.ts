@@ -3,7 +3,14 @@
  * Styled as an ancient chronicle of the adventurers' journey.
  */
 
-import { Component, ChangeDetectionStrategy, inject, computed, type Signal } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  inject,
+  computed,
+  signal,
+  type Signal,
+} from '@angular/core';
 
 import { DataService } from '@guild/services/data.service';
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
@@ -35,6 +42,7 @@ export class CampaignOverviewComponent {
   private readonly dataService = inject(DataService);
   private readonly campaignLocale = inject(CampaignLocaleService);
   readonly uiText = inject(UiTextService);
+  readonly tableMode = signal(false);
 
   /** Whether data is still loading. */
   readonly isLoading: Signal<boolean> = this.dataService.isLoading;

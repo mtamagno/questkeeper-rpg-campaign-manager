@@ -1,14 +1,50 @@
 @if (campaignId(); as cId) {
   @if (brief() || partyQuests().length > 0 || personalQuests().length > 0) {
-    <section class="game-night-brief" aria-labelledby="game-night-brief-title">
+    <section
+      class="game-night-brief"
+      [class.game-night-brief--table]="tableMode()"
+      aria-labelledby="game-night-brief-title"
+    >
       <header class="game-night-brief__heading">
         <span>{{ uiText.text('chronicle.brief.eyebrow') }}</span>
         <h2 id="game-night-brief-title">
           {{ uiText.text('chronicle.brief.title') }}
         </h2>
-        <p>
-          {{ uiText.text('chronicle.brief.help') }}
-        </p>
+        @if (!tableMode()) {
+          <p>{{ uiText.text('chronicle.brief.help') }}</p>
+        }
+        <button
+          class="qk-button qk-button--secondary"
+          type="button"
+          [attr.aria-pressed]="tableMode()"
+          (click)="toggleTableMode()"
+        >
+          {{ uiText.text('chronicle.brief.compact') }}
+        </button>
+        @if (tableMode()) {
+          @if (canKeepAwake) {
+            <button
+              class="qk-button qk-button--secondary"
+              type="button"
+              [attr.aria-pressed]="wakeState() === 'active'"
+              [disabled]="wakeState() === 'pending'"
+              (click)="toggleWakeLock()"
+            >
+              {{ uiText.text('chronicle.brief.keepAwake') }}
+            </button>
+          }
+          <div class="game-night-brief__wake-status" aria-live="polite">
+            @if (!canKeepAwake || wakeState() === 'paused') {
+              <p>
+                {{
+                  uiText.text(
+                    canKeepAwake ? 'chronicle.brief.wakePaused' : 'chronicle.brief.wakeUnavailable'
+                  )
+                }}
+              </p>
+            }
+          </div>
+        }
         @if (brief(); as item) {
           <button
             class="qk-button qk-button--secondary"
