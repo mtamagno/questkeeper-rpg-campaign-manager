@@ -98,6 +98,14 @@ test('dependencies and compatibility are checked before permission review', () =
     () =>
       inspectExtensionManifest(dependent, {
         ...environment,
+        dependencies: { 'original.loom': null },
+      }),
+    /dependencies.original.loom: expected object/,
+  );
+  assert.throws(
+    () =>
+      inspectExtensionManifest(dependent, {
+        ...environment,
         dependencies: { 'original.loom': executable },
       }),
     /verified data-only dependency/,
@@ -109,4 +117,10 @@ test('dependencies and compatibility are checked before permission review', () =
     }),
     [],
   );
+});
+
+test('permission review rejects an invalid local grant instead of comparing substrings', () => {
+  for (const granted of ['campaign:read:public network:https://example.test', [undefined]]) {
+    assert.throws(() => reviewExtensionPermissions(executable, environment, granted), /granted:/);
+  }
 });
