@@ -176,7 +176,6 @@ export class UserSettingsComponent {
   selectContentLanguage(event: Event): void {
     if (event.target instanceof HTMLSelectElement) {
       this.campaignLocale.setLocale(event.target.value);
-      this.language.followContentLanguage(event.target.value);
       this.markSaved();
     }
   }
@@ -184,9 +183,6 @@ export class UserSettingsComponent {
   toggleLanguageSync(event: Event): void {
     if (!(event.target instanceof HTMLInputElement)) return;
     this.language.setFollowsContentLanguage(event.target.checked);
-    if (event.target.checked && this.activeCampaignId() !== undefined) {
-      this.language.followContentLanguage(this.campaignLocale.currentLocale());
-    }
     this.markSaved();
   }
 

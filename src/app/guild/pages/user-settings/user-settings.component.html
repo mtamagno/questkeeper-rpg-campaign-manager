@@ -73,12 +73,13 @@
               <label for="interface-language">{{ uiText.text('language.interfaceLabel') }}</label>
               <select
                 id="interface-language"
-                [value]="interfaceLanguage()"
                 [disabled]="followsContentLanguage()"
                 (change)="selectInterfaceLanguage($event)"
               >
                 @for (locale of interfaceLanguages; track locale.tag) {
-                  <option [value]="locale.tag">{{ locale.label }}</option>
+                  <option [value]="locale.tag" [selected]="locale.tag === interfaceLanguage()">
+                    {{ locale.label }}
+                  </option>
                 }
               </select>
               <p class="settings-card__help">
@@ -173,13 +174,14 @@
                 <label for="campaign-content-language">{{
                   uiText.text('language.contentLabel')
                 }}</label>
-                <select
-                  id="campaign-content-language"
-                  [value]="campaignLocale.currentLocale()"
-                  (change)="selectContentLanguage($event)"
-                >
+                <select id="campaign-content-language" (change)="selectContentLanguage($event)">
                   @for (locale of campaignLocale.locales(); track locale.tag) {
-                    <option [value]="locale.tag">{{ campaignLocaleLabel(locale.tag) }}</option>
+                    <option
+                      [value]="locale.tag"
+                      [selected]="locale.tag === campaignLocale.currentLocale()"
+                    >
+                      {{ campaignLocaleLabel(locale.tag) }}
+                    </option>
                   }
                 </select>
                 <p class="settings-card__help">

@@ -16,9 +16,13 @@ const service = read('src/app/guild/services/campaignLocale.service.ts');
 for (const contract of [
   'questkeeper:campaign-content-locale:v1:',
   'defaultLocale',
-  "searchParams.get('lang')",
+  "queryParamMap.get('lang')",
+  'lastSuccessfulNavigation()',
+  "queryParamsHandling: 'merge'",
+  'preserveFragment: true',
+  'replaceUrl: true',
+  "scroll: 'manual'",
   'resolveLocalizedText',
-  "setAttribute('dir'",
 ]) {
   assert.ok(service.includes(contract), `Campaign locale service is missing ${contract}`);
 }
@@ -38,7 +42,15 @@ assert.match(pipe, /campaignLocale\.resolve/);
 const selector = read('src/app/guild/components/language-toggle/language-toggle.component.ts');
 assert.match(selector, /campaignLocale\.locales/);
 assert.match(selector, /campaignLocale\.setLocale/);
-assert.match(selector, /interfaceLanguage\.followContentLanguage/);
+assert.doesNotMatch(selector, /interfaceLanguage\.followContentLanguage/);
+const dropdown = read('src/app/guild/components/language-toggle/language-toggle.component.html');
+assert.match(dropdown, /\[selected\]="currentLanguage\(\) === language"/);
+const app = read('src/app/app.ts');
+const shell = read('src/app/app.html');
+assert.match(app, /languageService\.followContentLanguage\(this\.campaignLocale\.currentLocale\(\)\)/);
+assert.match(app, /extras\.info === CAMPAIGN_LOCALE_NAVIGATION/);
+assert.match(shell, /\[attr\.lang\]="campaignLocale\.activeCampaign\(\) \? campaignLocale\.currentLocale\(\) : null"/);
+assert.match(shell, /\[attr\.dir\]="campaignLocale\.activeCampaign\(\) \? campaignLocale\.direction\(\) : null"/);
 assert.match(selector, /interfaceLanguage\.setLanguage/);
 assert.doesNotMatch(selector, /=== 'en' \? 'it' : 'en'/);
 
