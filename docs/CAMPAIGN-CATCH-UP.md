@@ -28,3 +28,19 @@ offline** includes these objectives in the saved kit. **Print objectives** opens
 a print view for that list. When online, each objective opens its specific
 Quest Log entry. Personal and GM-only quest content stays outside the saved
 kit and print view.
+
+## Table mode and session packet
+
+In **Session Chronicles**, select **Print session packet** in the briefing to
+print the campaign, latest session, location, recent key events, roster and
+current party objectives. The browser print dialog can also save a PDF. When
+opened online, links take you to the source chapter, atlas, profiles or quest.
+Personal preferences and owner-only or GM-only records stay outside the packet.
+
+Select **Table mode** for a compact briefing with the story archive temporarily
+hidden. The session, quest, location and character links are still available.
+Select **Keep screen on** if you want to request a wake lock. The browser can
+release it when the tab is hidden or the device needs to save power. Use the same
+control to request it again, or use your device display settings where the API
+is unavailable. Closing Table mode or leaving the page releases the request.
+[W3C Screen Wake Lock API working draft](https://www.w3.org/TR/2026/WD-screen-wake-lock-20261124/).

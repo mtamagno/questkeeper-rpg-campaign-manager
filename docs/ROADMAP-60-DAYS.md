@@ -166,15 +166,15 @@ open. The shared data, UI and AI contract is documented in
 
 ## Week 4 — Game Night command centre
 
-| Day         | Commit 1                                                                    | Commit 2                                                                 |
-| ----------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 22 · 29 Nov | [x] [Game Night brief with party and location state](CAMPAIGN-CATCH-UP.md)  | [x] [Canonical active quest objectives](QUEST-TRACKER.md)                |
-| 23 · 30 Nov | [x] [Five-minute campaign catch-up](CAMPAIGN-CATCH-UP.md)                   | [x] [Previously-on presentation](CAMPAIGN-CATCH-UP.md)                   |
-| 24 · 01 Dec | [x] [Campaign-wide full-text search](CAMPAIGN-SEARCH.md)                    | [x] [Grouped results and discovery deep links](CAMPAIGN-SEARCH.md)       |
-| 25 · 02 Dec | [x] [Campaign timeline with arcs and key events](CAMPAIGN-TIMELINE.md)      | [x] [Connect timeline events to published records](CAMPAIGN-TIMELINE.md) |
-| 26 · 03 Dec | [x] [Campaign bookmarks and exact reading links](GLOBAL-COMMAND-PALETTE.md) | [x] [History-aware reading recommendations](GLOBAL-COMMAND-PALETTE.md)   |
-| 27 · 04 Dec | [ ] `feat: create printable game-night packet`                              | [ ] `feat: add compact mobile table mode with wake-lock guidance`        |
-| 28 · 05 Dec | [ ] `feat: add campaign ending and epilogue experience`                     | [x] [Moonmoot release advanced to 03 Dec](releases/v1.3.0.md)            |
+| Day         | Commit 1                                                                              | Commit 2                                                                     |
+| ----------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 22 · 29 Nov | [x] [Game Night brief with party and location state](CAMPAIGN-CATCH-UP.md)            | [x] [Canonical active quest objectives](QUEST-TRACKER.md)                    |
+| 23 · 30 Nov | [x] [Five-minute campaign catch-up](CAMPAIGN-CATCH-UP.md)                             | [x] [Previously-on presentation](CAMPAIGN-CATCH-UP.md)                       |
+| 24 · 01 Dec | [x] [Campaign-wide full-text search](CAMPAIGN-SEARCH.md)                              | [x] [Grouped results and discovery deep links](CAMPAIGN-SEARCH.md)           |
+| 25 · 02 Dec | [x] [Campaign timeline with arcs and key events](CAMPAIGN-TIMELINE.md)                | [x] [Connect timeline events to published records](CAMPAIGN-TIMELINE.md)     |
+| 26 · 03 Dec | [x] [Campaign bookmarks and exact reading links](GLOBAL-COMMAND-PALETTE.md)           | [x] [History-aware reading recommendations](GLOBAL-COMMAND-PALETTE.md)       |
+| 27 · 04 Dec | [x] [Printable game-night packet](CAMPAIGN-CATCH-UP.md#table-mode-and-session-packet) | [x] [Compact table mode](CAMPAIGN-CATCH-UP.md#table-mode-and-session-packet) |
+| 28 · 05 Dec | [ ] `feat: add campaign ending and epilogue experience`                               | [x] [Moonmoot release advanced to 03 Dec](releases/v1.3.0.md)                |
 
 The 30 November issue slot completed the personal reader preference follow-up
 for [#158](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/158).
@@ -199,6 +199,11 @@ Day 29 dossiers and Day 31 maps can contribute through their published session
 references. The same delivery completed the staged import and extension
 manifest contracts and documented the audience boundary. The last of these
 needs independent security review before a stronger publication claim.
+
+The 4 December delivery puts the packet and table mode in the Session
+Chronicles briefing. The import and manifest contracts are ready for release
+verification under #73 and #93. Quest history identifies entries with no
+linked evidence, and #154 tracks the remaining Quest Log release check.
 
 ## Week 5 — A connected living world
 
