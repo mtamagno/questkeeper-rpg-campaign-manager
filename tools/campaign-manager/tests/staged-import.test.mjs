@@ -123,3 +123,32 @@ test('version and malformed provenance failures leave the original stage untouch
   stage.records[0].values.name.source.id = 'absent';
   assert.throws(() => inspectStagedImport(stage), /unknown source descriptor/);
 });
+
+test('referenced media keeps attribution and redistribution status with the JSON round trip', () => {
+  const stage = fixture();
+  const sourceKey = 'lantern-sketch';
+  const media = {
+    kind: 'media',
+    sourceKey,
+    id: stableId('media', sourceKey),
+    values: {
+      image: {
+        state: 'mapped',
+        raw: { path: 'illustrations/lantern.webp' },
+        value: { path: 'images/lantern.webp' },
+        source: { id: 'export', pointer: '/artwork/lantern' },
+        transformation: 'map local reference',
+        rights: { attribution: 'Original fixture', redistribution: 'unknown' },
+      },
+    },
+  };
+  stage.records.push(media);
+  const restored = JSON.parse(JSON.stringify(stage));
+  assert.deepEqual(restored.records.at(-1), media);
+  assert.deepEqual(inspectStagedImport(restored), inspectStagedImport(fixture()));
+
+  media.values.image.rights.redistribution = 'permitted';
+  assert.throws(() => inspectStagedImport(stage), /rights.license/);
+  media.values = {};
+  assert.throws(() => inspectStagedImport(stage), /media requires a value with a rights record/);
+});

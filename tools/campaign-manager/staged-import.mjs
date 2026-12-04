@@ -88,7 +88,11 @@ export function inspectStagedImport(stage) {
     check(row.id === id, path + '.id', 'ID does not match the stable source identity');
     idCounts.set(id, (idCounts.get(id) ?? 0) + 1);
     record(row.values, path + '.values');
-    for (const [name, field] of Object.entries(row.values)) {
+    const values = Object.entries(row.values);
+    if (row.kind === 'media') {
+      check(values.length > 0, path + '.values', 'media requires a value with a rights record');
+    }
+    for (const [name, field] of values) {
       nonempty(name, path + '.values key');
       const fieldPath = `${path}.values.${name}`;
       record(field, fieldPath);

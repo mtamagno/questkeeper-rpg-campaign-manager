@@ -153,10 +153,13 @@ if (!questListMarkup.includes('aria-modal="true"')) {
 if (!questListMarkup.includes('visibleProjections()')) {
   throw new Error('Quest reader is missing its title-only filtered sidebar.');
 }
+assert.match(questListMarkup, /references = updateReferences\(update\)/);
+assert.match(questListMarkup, /@else\s*\{\s*<small>\{\{ uiText.text\('questLog.unsourcedUpdate'\)/);
 for (const locale of Object.values(uiCatalog.locales)) {
   if (!locale.texts.commandBar.routeLabels.quests) {
     throw new Error(`Quest Log breadcrumb is missing for ${locale.label}.`);
   }
+  assert.ok(locale.texts.questLog.unsourcedUpdate, `Unsourced update label missing for ${locale.label}.`);
 }
 if (/var\(--color-/.test(questListStyles)) {
   throw new Error('Quest reader uses undefined legacy color tokens.');

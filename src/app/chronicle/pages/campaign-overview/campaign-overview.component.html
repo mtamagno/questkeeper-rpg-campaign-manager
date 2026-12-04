@@ -13,29 +13,31 @@
       </p>
     </header>
 
-    <app-game-night-brief />
+    <app-game-night-brief [(tableMode)]="tableMode" />
 
-    @if (sessions().length === 0) {
-      <div class="empty-state campaign-overview__empty">
-        <span class="empty-state__icon" aria-hidden="true">§</span>
-        <h2 class="empty-state__title">{{ uiText.text('chronicle.overview.emptyTitle') }}</h2>
-        <p class="empty-state__text">{{ uiText.text('chronicle.overview.emptyHelp') }}</p>
-      </div>
-    } @else {
-      <div class="campaign-overview__timeline">
-        @for (session of sessions(); track session.id; let i = $index) {
-          <div class="campaign-overview__timeline-entry">
-            <span class="campaign-overview__dot"></span>
-            <app-accordion
-              [title]="entryTitle(session)"
-              icon="📜"
-              [startOpen]="i === lastSessionIndex()"
-            >
-              <app-session-summary [session]="session" />
-            </app-accordion>
-          </div>
-        }
-      </div>
-    }
+    <div [hidden]="tableMode()">
+      @if (sessions().length === 0) {
+        <div class="empty-state campaign-overview__empty">
+          <span class="empty-state__icon" aria-hidden="true">§</span>
+          <h2 class="empty-state__title">{{ uiText.text('chronicle.overview.emptyTitle') }}</h2>
+          <p class="empty-state__text">{{ uiText.text('chronicle.overview.emptyHelp') }}</p>
+        </div>
+      } @else {
+        <div class="campaign-overview__timeline">
+          @for (session of sessions(); track session.id; let i = $index) {
+            <div class="campaign-overview__timeline-entry">
+              <span class="campaign-overview__dot"></span>
+              <app-accordion
+                [title]="entryTitle(session)"
+                icon="📜"
+                [startOpen]="i === lastSessionIndex()"
+              >
+                <app-session-summary [session]="session" />
+              </app-accordion>
+            </div>
+          }
+        </div>
+      }
+    </div>
   </article>
 }

@@ -41,3 +41,22 @@ Unknown versions and incompatible dependencies stop review before activation.
 Credentials and machine-specific grants stay in local protected storage.
 Campaign exports contain only portable data. The package manifest supplies
 metadata for #96 packaging, #95 lifecycle and #94 execution isolation.
+
+## Research decision · 4 December 2026
+
+The contract uses stable compatibility bounds informed by [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+The capability review follows the principle of showing separately requested access
+used by [Chrome's extension permission declarations](https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions).
+QuestKeeper adds campaign and AI scopes and checks the actual local grant on update.
+Trusting package category or reusing permissions embedded in an archive would let
+package authors assign access to themselves.
+
+Both Managers validate the same portable declaration. The contract returns
+the requested, added and removed scopes so a future accessible review screen can
+show each change in text. Pass a grant list from the authenticated local store for
+the exact package ID. A malformed grant stops review. Campaign data and exports
+have no grant source. The installer will still need to verify provenance and
+the executable runtime will need its own containment and independent review.
+
+**Disposition** — #93 is one completed manifest contract issue. Packaging,
+grant lifecycle and execution remain the existing #96, #95 and #94 issues.

@@ -529,6 +529,11 @@
   margin: 0;
   line-height: 1.65;
 }
+.quest-history__copy > small {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--qk-color-text-secondary);
+}
 .quest-history nav {
   display: flex;
   flex-wrap: wrap;

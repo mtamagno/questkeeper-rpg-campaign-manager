@@ -33,3 +33,24 @@ lossless migration of known stages with the original copy retained. Campaign
 schema upgrades and live writes are handled by the separate apply transaction.
 Original JSON and text-ledger fixtures demonstrate provenance, rights,
 unsupported values, collision handling and round trips.
+
+## Research decision · 4 December 2026
+
+The contract separates the original entity and source locator from the adapter
+and its transformation, following the distinction between entities, derivations
+and activities in [W3C PROV-DM](https://www.w3.org/TR/2013/REC-prov-dm-20130430/).
+One versioned JSON stage supports review and round-trips in both Managers with
+the same fixture. Direct conversion into live campaign files would discard
+unresolved values. A full PROV interchange format would add a dependency and
+give no immediate benefit to the review workflow.
+
+The fixtures retain source values, pointers and transformations across a JSON
+export and a text ledger. A media-only row needs a source value and a rights
+record. Unknown rights stay unknown and fail review for redistribution until
+the GM supplies evidence. Use local references and original fixture material
+when testing either checkout. Export or apply screens should show conflicts in
+text with the affected row and field.
+
+**Disposition** — #73 is one completed contract issue. Preview and transactional
+apply belong to #74. Source-specific extraction and licensing remain with the
+adapter issues. Those adapters still need their own real-world fixture tests.

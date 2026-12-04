@@ -140,14 +140,16 @@ export function inspectExtensionManifest(manifest, { hostVersion, dependencies =
       'invalid dependency ID',
     );
     assertField(Object.hasOwn(dependencies, id), 'dependencies.' + id, 'dependency is missing');
+    const dependency = dependencies[id];
+    object(dependency, 'dependencies.' + id);
     assertField(
-      !dataOnly || ['theme', 'template'].includes(dependencies[id]?.kind),
+      !dataOnly || ['theme', 'template'].includes(dependency.kind),
       'dependencies.' + id,
       'data packages require a verified data-only dependency',
     );
     assertField(
       satisfies(
-        versionParts(dependencies[id].version, 'dependencies.' + id),
+        versionParts(dependency.version, 'dependencies.' + id),
         range,
         'dependencies.' + id,
       ),
@@ -176,6 +178,11 @@ export function inspectExtensionManifest(manifest, { hostVersion, dependencies =
 /** Compare against permissions actually granted on this device. A manifest is a request. */
 export function reviewExtensionPermissions(manifest, environment, granted = []) {
   const requested = inspectExtensionManifest(manifest, environment);
+  assertField(
+    Array.isArray(granted) && granted.every((permission) => typeof permission === 'string'),
+    'granted',
+    'expected the local permission list for this package',
+  );
   const added = requested.filter((permission) => !granted.includes(permission));
   const removed = granted.filter((permission) => !requested.includes(permission));
   return { requested, added, removed, approvalRequired: added.length > 0 };

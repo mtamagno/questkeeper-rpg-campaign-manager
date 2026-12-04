@@ -83,7 +83,7 @@ for (const contract of [
 
 assert(
   overview.ts.includes('GameNightBriefComponent') &&
-    overview.html.includes('<app-game-night-brief />'),
+    overview.html.includes('<app-game-night-brief [(tableMode)]="tableMode" />'),
   'the campaign chronicle must own the game-night brief',
 );
 assert(

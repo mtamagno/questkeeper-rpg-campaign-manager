@@ -241,12 +241,17 @@
                             }
                             <div class="quest-history__copy">
                               <p>{{ text(update.progress) }}</p>
-                              <ng-container
-                                *ngTemplateOutlet="
-                                  questReferences;
-                                  context: { $implicit: updateReferences(update) }
-                                "
-                              />
+                              @let references = updateReferences(update);
+                              @if (references.length > 0) {
+                                <ng-container
+                                  *ngTemplateOutlet="
+                                    questReferences;
+                                    context: { $implicit: references }
+                                  "
+                                />
+                              } @else {
+                                <small>{{ uiText.text('questLog.unsourcedUpdate') }}</small>
+                              }
                             </div>
                           </div>
                         </article>
