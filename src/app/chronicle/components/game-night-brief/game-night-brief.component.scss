@@ -37,6 +37,10 @@
       margin: 0;
       color: var(--qk-color-text-secondary);
     }
+
+    button {
+      margin-top: $spacing-sm;
+    }
   }
 
   &__steps {
@@ -194,5 +198,58 @@
     font-family: $font-family-heading;
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
+  }
+}
+
+.game-night-packet {
+  display: none;
+}
+
+@media print {
+  .game-night-packet.questkeeper-print-root {
+    padding: 8mm;
+    background: white;
+    color: #24211f;
+    font:
+      11pt/1.45 Georgia,
+      serif;
+    overflow-wrap: anywhere;
+
+    header {
+      padding-bottom: 4mm;
+      border-bottom: 1px solid #6a4b08;
+      break-inside: avoid;
+    }
+
+    h1,
+    h2 {
+      color: #6a4b08;
+      text-shadow: none;
+    }
+
+    h1 {
+      margin: 2mm 0;
+      font-size: 19pt;
+    }
+
+    h2 {
+      margin: 4mm 0 1mm;
+      font-size: 12pt;
+      break-after: avoid;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    p,
+    ul {
+      margin-block: 0 1mm;
+    }
+
+    li {
+      break-inside: avoid;
+    }
   }
 }

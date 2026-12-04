@@ -1194,6 +1194,7 @@
           "brief": {
             "eyebrow": "Before the session",
             "title": "Before you pick up the story",
+            "printPacket": "Print session packet",
             "help": "A quick path through shared facts. Every step opens the full page that supports it.",
             "changed": "What changed",
             "openChapter": "Open the chapter",
@@ -2706,6 +2707,7 @@
           "brief": {
             "eyebrow": "Brief prima della sessione",
             "title": "Prima di ripartire",
+            "printPacket": "Stampa il dossier di sessione",
             "help": "Un percorso rapido tra fatti condivisi. Ogni tappa apre la pagina completa che la sostiene.",
             "changed": "Cosa è cambiato",
             "openChapter": "Apri il capitolo",

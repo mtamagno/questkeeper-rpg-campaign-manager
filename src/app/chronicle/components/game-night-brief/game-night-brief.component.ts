@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, type Signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -10,12 +10,15 @@ import { DataService } from '@guild/services/data.service';
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
 import { MyCharacterService } from '@guild/services/myCharacter.service';
 import { UiTextService } from '@guild/services/uiText.service';
+import { printRegion } from '@guild/utils/printRegion';
 
 interface GameNightBrief {
+  readonly campaignName: string;
   readonly latestSessionId: string;
   readonly latestSessionTitle: string;
   readonly latestSessionDate: string;
   readonly latestEvent: string;
+  readonly recentEvents: readonly string[];
   readonly currentLocation: string;
   readonly storySoFar: string;
   readonly characterId: string | undefined;
@@ -33,6 +36,7 @@ interface GameNightBrief {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GameNightBriefComponent {
+  private readonly document = inject(DOCUMENT);
   private readonly dataService = inject(DataService);
   private readonly campaignService = inject(CampaignService);
   private readonly campaignLocale = inject(CampaignLocaleService);
@@ -63,10 +67,15 @@ export class GameNightBriefComponent {
     const latestEvent = session.keyEvents.at(-1)?.description ?? session.summary;
 
     return {
+      campaignName: this.campaignLocale.resolve(campaign.name),
       latestSessionId: session.id,
       latestSessionTitle: this.campaignLocale.resolve(session.title),
       latestSessionDate: session.date,
       latestEvent: this.campaignLocale.resolve(latestEvent),
+      recentEvents: session.keyEvents
+        .slice(-3)
+        .map((event) => this.campaignLocale.resolve(event.description))
+        .filter(Boolean),
       currentLocation: this.campaignLocale.resolve(session.location),
       storySoFar: this.campaignLocale.resolve(campaign.storySoFar),
       characterId: selectedCharacter?.id,
@@ -77,4 +86,8 @@ export class GameNightBriefComponent {
           : this.campaignLocale.resolve(selectedCharacter.publicProfile.bonds),
     };
   });
+
+  printPacket(region: HTMLElement): void {
+    printRegion(this.document, region);
+  }
 }

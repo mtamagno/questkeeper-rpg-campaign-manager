@@ -9,6 +9,76 @@
         <p>
           {{ uiText.text('chronicle.brief.help') }}
         </p>
+        @if (brief(); as item) {
+          <button
+            class="qk-button qk-button--secondary"
+            type="button"
+            (click)="printPacket(packet)"
+          >
+            {{ uiText.text('chronicle.brief.printPacket') }}
+          </button>
+          <article #packet class="game-night-packet">
+            <header>
+              <p>{{ item.campaignName }}</p>
+              <h1>{{ uiText.text('chronicle.brief.eyebrow') }}</h1>
+              <p>
+                <a [routerLink]="['/', cId, 'campaign', 'story', item.latestSessionId]">{{
+                  item.latestSessionTitle
+                }}</a>
+                @if (item.latestSessionDate) {
+                  ·
+                  <time [attr.datetime]="item.latestSessionDate">{{ item.latestSessionDate }}</time>
+                }
+              </p>
+            </header>
+            @if (item.currentLocation) {
+              <section>
+                <h2>{{ uiText.text('chronicle.brief.location') }}</h2>
+                <p>
+                  <a [routerLink]="['/', cId, 'maps']">{{ item.currentLocation }}</a>
+                </p>
+              </section>
+            }
+            @if (item.recentEvents.length > 0) {
+              <section>
+                <h2>{{ uiText.text('chronicle.brief.changed') }}</h2>
+                <ul>
+                  @for (event of item.recentEvents; track $index) {
+                    <li>{{ event }}</li>
+                  }
+                </ul>
+              </section>
+            } @else if (item.latestEvent) {
+              <section>
+                <h2>{{ uiText.text('chronicle.brief.changed') }}</h2>
+                <p>{{ item.latestEvent }}</p>
+              </section>
+            }
+            @if (partyQuests().length > 0) {
+              <section>
+                <h2>{{ uiText.text('offlinePack.questObjectives') }}</h2>
+                <ng-container
+                  [ngTemplateOutlet]="objectives"
+                  [ngTemplateOutletContext]="{
+                    $implicit: partyQuests(),
+                    route: ['/', cId, 'campaign', 'quests'],
+                  }"
+                />
+              </section>
+            }
+            @if (party().length > 0) {
+              <section>
+                <h2>{{ uiText.text('commandBar.commands.party.title') }}</h2>
+                <p>
+                  @for (character of party(); track character.id; let last = $last) {
+                    <a [routerLink]="['/', cId, 'party', character.id]">{{ character.name }}</a
+                    >{{ last ? '' : ', ' }}
+                  }
+                </p>
+              </section>
+            }
+          </article>
+        }
       </header>
 
       @if (brief(); as item) {
