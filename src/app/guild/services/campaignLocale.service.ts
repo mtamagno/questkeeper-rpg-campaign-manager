@@ -1,5 +1,5 @@
-import { DOCUMENT } from '@angular/common';
-import { Injectable, computed, effect, inject, signal, type Signal } from '@angular/core';
+import { Injectable, computed, inject, signal, type Signal } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { type CampaignManifestEntry } from '@guild/models/campaignConfig.model';
 import {
@@ -7,22 +7,31 @@ import {
   type LocalizedText,
   type ResolvedLocalizedText,
   campaignLocaleRegistryFromManifest,
+  canonicalLocale,
   resolveLocalizedText,
 } from '@guild/models/language.model';
 import { CampaignService } from '@guild/services/campaign.service';
 
 const STORAGE_PREFIX = 'questkeeper:campaign-content-locale:v1:';
+export const CAMPAIGN_LOCALE_NAVIGATION = Symbol('campaign locale');
 
-function configured(registry: CampaignLocaleRegistry, locale: string | null): locale is string {
-  return locale !== null && registry.locales.some(({ tag }) => tag === locale);
+function configuredLocale(
+  registry: CampaignLocaleRegistry,
+  locale: string | null | undefined,
+): string | undefined {
+  const canonical = locale == null ? undefined : canonicalLocale(locale.trim());
+  return registry.locales.find(({ tag }) => tag === canonical)?.tag;
 }
 
 /** Campaign-scoped authored-content locale, independent from QuestKeeper UI language. */
 @Injectable({ providedIn: 'root' })
 export class CampaignLocaleService {
   private readonly campaigns = inject(CampaignService);
-  private readonly document = inject(DOCUMENT);
-  private readonly selectedLocale = signal<string>('en');
+  private readonly router = inject(Router);
+  private readonly preferences = signal<ReadonlyMap<string, string>>(new Map());
+  private readonly queryLocale = computed(() =>
+    this.router.lastSuccessfulNavigation()?.finalUrl?.queryParamMap.get('lang'),
+  );
 
   readonly activeCampaign = computed(() => {
     const id = this.campaigns.activeCampaignId();
@@ -34,7 +43,10 @@ export class CampaignLocaleService {
   );
 
   readonly locales = computed(() => this.registry().locales);
-  readonly currentLocale = this.selectedLocale.asReadonly();
+  readonly currentLocale = computed(() => {
+    const campaign = this.activeCampaign();
+    return campaign ? this.localeForCampaign(campaign) : this.registry().defaultLocale;
+  });
   readonly direction = computed(() => {
     const configuredDirection = this.locales().find(
       ({ tag }) => tag === this.currentLocale(),
@@ -42,36 +54,20 @@ export class CampaignLocaleService {
     return configuredDirection ?? 'auto';
   });
 
-  constructor() {
-    effect(() => {
-      const campaign = this.activeCampaign();
-      const registry = this.registry();
-      const campaignId = campaign?.id;
-      const queryLocale = this.queryLocale();
-      const storedLocale = campaignId === undefined ? null : this.load(campaignId);
-      const next = configured(registry, queryLocale)
-        ? queryLocale
-        : configured(registry, storedLocale)
-          ? storedLocale
-          : registry.defaultLocale;
-      this.selectedLocale.set(next);
-      const main = this.document.querySelector('main');
-      main?.setAttribute('lang', next);
-      main?.setAttribute('dir', this.direction());
-    });
-  }
-
   setLocale(locale: string): void {
     const campaign = this.activeCampaign();
-    if (campaign === undefined || !configured(this.registry(), locale)) return;
-    this.selectedLocale.set(locale);
-    this.save(campaign.id, locale);
-    const view = this.document.defaultView;
-    if (view !== null) {
-      const url = new URL(view.location.href);
-      url.searchParams.set('lang', locale);
-      view.history.replaceState(view.history.state, '', url);
-    }
+    const selected = configuredLocale(this.registry(), locale);
+    if (campaign === undefined || selected === undefined) return;
+    this.preferences.update((preferences) => new Map(preferences).set(campaign.id, selected));
+    this.save(campaign.id, selected);
+    void this.router.navigate([], {
+      queryParams: { lang: selected },
+      queryParamsHandling: 'merge',
+      preserveFragment: true,
+      replaceUrl: true,
+      scroll: 'manual',
+      info: CAMPAIGN_LOCALE_NAVIGATION,
+    });
   }
 
   resolve(value: LocalizedText | undefined): string {
@@ -88,11 +84,13 @@ export class CampaignLocaleService {
 
   localeForCampaign(campaign: CampaignManifestEntry): string {
     const registry = this.registryForCampaign(campaign);
-    const queryLocale = this.queryLocale();
-    const storedLocale = this.load(campaign.id);
-    if (configured(registry, queryLocale)) return queryLocale;
-    if (configured(registry, storedLocale)) return storedLocale;
-    return registry.defaultLocale;
+    const query = campaign.id === this.campaigns.activeCampaignId() ? this.queryLocale() : null;
+    const preferred = this.preferences().get(campaign.id) ?? this.load(campaign.id);
+    return (
+      configuredLocale(registry, query) ??
+      configuredLocale(registry, preferred) ??
+      registry.defaultLocale
+    );
   }
 
   resolveForCampaign(campaign: CampaignManifestEntry, value: LocalizedText | undefined): string {
@@ -101,14 +99,6 @@ export class CampaignLocaleService {
       this.localeForCampaign(campaign),
       this.registryForCampaign(campaign),
     ).value;
-  }
-
-  private queryLocale(): string | null {
-    try {
-      return new URL(this.document.location.href).searchParams.get('lang');
-    } catch {
-      return null;
-    }
   }
 
   private load(campaignId: string): string | null {
@@ -123,7 +113,7 @@ export class CampaignLocaleService {
     try {
       localStorage.setItem(`${STORAGE_PREFIX}${campaignId}`, locale);
     } catch {
-      // Content remains readable through the campaign default when storage is unavailable.
+      // The in-memory choice still applies while storage is unavailable.
     }
   }
 }

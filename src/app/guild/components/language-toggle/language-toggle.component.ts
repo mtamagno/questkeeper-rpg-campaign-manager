@@ -2,14 +2,7 @@
  * Language selector for every locale configured by the active campaign.
  */
 
-import {
-  Component,
-  ChangeDetectionStrategy,
-  computed,
-  effect,
-  inject,
-  type Signal,
-} from '@angular/core';
+import { Component, ChangeDetectionStrategy, computed, inject, type Signal } from '@angular/core';
 
 import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
 import { LanguageService } from '@guild/services/language.service';
@@ -47,20 +40,11 @@ export class LanguageToggleComponent {
       : this.interfaceLanguage.availableLanguages.map(({ tag }) => tag),
   );
 
-  constructor() {
-    effect(() => {
-      if (this.hasCampaign()) {
-        this.interfaceLanguage.followContentLanguage(this.campaignLocale.currentLocale());
-      }
-    });
-  }
-
   /** Selects any language code configured by the campaign. */
   selectLanguage(event: Event): void {
     const select = event.target as HTMLSelectElement;
     if (this.hasCampaign()) {
       this.campaignLocale.setLocale(select.value);
-      this.interfaceLanguage.followContentLanguage(select.value);
     } else {
       this.interfaceLanguage.setLanguage(select.value);
     }

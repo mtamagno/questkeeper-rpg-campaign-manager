@@ -22,7 +22,10 @@ import { GuidedTourComponent } from '@guild/components/guided-tour/guided-tour.c
 import { SFX } from '@guild/constants/sfx.constant';
 import { AudioService } from '@guild/services/audio.service';
 import { CampaignService } from '@guild/services/campaign.service';
-import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
+import {
+  CAMPAIGN_LOCALE_NAVIGATION,
+  CampaignLocaleService,
+} from '@guild/services/campaignLocale.service';
 import { LanguageService } from '@guild/services/language.service';
 import { JourneyMemoryService } from '@guild/services/journeyMemory.service';
 import { UiTextService } from '@guild/services/uiText.service';
@@ -101,7 +104,7 @@ export class App implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly campaignService = inject(CampaignService);
-  private readonly campaignLocale = inject(CampaignLocaleService);
+  protected readonly campaignLocale = inject(CampaignLocaleService);
   private readonly languageService = inject(LanguageService);
   private readonly documentTitle = inject(Title);
   private readonly journeyMemory = inject(JourneyMemoryService);
@@ -133,6 +136,11 @@ export class App implements OnInit {
 
   constructor() {
     this.journeyMemory.initialize();
+    effect((): void => {
+      if (this.campaignLocale.activeCampaign()) {
+        this.languageService.followContentLanguage(this.campaignLocale.currentLocale());
+      }
+    });
     effect((): void => {
       document.documentElement.lang = this.languageService.currentLanguage();
     });
@@ -220,6 +228,7 @@ export class App implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((): void => {
+        if (this.router.currentNavigation()?.extras.info === CAMPAIGN_LOCALE_NAVIGATION) return;
         const shouldMoveFocus = this.completedInitialNavigation;
         this.completedInitialNavigation = true;
         setTimeout((): void => {

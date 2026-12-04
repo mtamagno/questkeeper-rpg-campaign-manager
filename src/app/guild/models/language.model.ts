@@ -46,7 +46,7 @@ export interface ResolvedLocalizedText {
   readonly isMissing: boolean;
 }
 
-function canonicalLocale(value: string): string | undefined {
+export function canonicalLocale(value: string): string | undefined {
   try {
     return Intl.getCanonicalLocales(value)[0];
   } catch {

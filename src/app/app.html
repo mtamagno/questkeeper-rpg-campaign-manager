@@ -35,6 +35,8 @@
     id="main-content"
     class="app-layout__content"
     tabindex="-1"
+    [attr.lang]="campaignLocale.activeCampaign() ? campaignLocale.currentLocale() : null"
+    [attr.dir]="campaignLocale.activeCampaign() ? campaignLocale.direction() : null"
     [attr.aria-label]="uiText.text('app.campaignContent')"
   >
     <app-site-command-bar />
