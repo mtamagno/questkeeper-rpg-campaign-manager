@@ -1,0 +1,24 @@
+name: Creator package preflight
+on:
+  pull_request:
+    paths:
+      - 'tools/campaign-manager/examples/**'
+      - 'tools/campaign-manager/*extension*.mjs'
+      - 'tools/campaign-manager/tests/package-extension.test.mjs'
+      - '.github/workflows/creator-preflight.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - run: node --test tools/campaign-manager/tests/package-extension.test.mjs
+      - run: node tools/campaign-manager/package-extension.mjs tools/campaign-manager/examples/original-paper 1.2.1

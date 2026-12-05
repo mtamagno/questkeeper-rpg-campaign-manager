@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,cp,rm,writeFile,readFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {buildPackage} from '../package-extension.mjs';
+test('the creator preflight is portable and fails closed on undeclared content', async t=>{
+ const root=await mkdtemp(join(tmpdir(),'paper-')); t.after(()=>rm(root,{recursive:true,force:true}));
+ await cp(new URL('../examples/original-paper/',import.meta.url),root,{recursive:true});
+ const build=()=>buildPackage(root,{hostVersion:'1.2.1'});
+ const a=await build(); assert.match(a.report,/Requested permissions: none/);
+ const file=join(root,'theme.json'); const source=await readFile(file,'utf8');
+ await writeFile(file,source.replace(/\r?\n/g,'\r\n')); assert.deepEqual((await build()).bytes,a.bytes);
+ await writeFile(file,source.replace('#241b12','#ffffff')); await assert.rejects(build,/contrast/i);
+ await writeFile(file,source); await writeFile(join(root,'private.json'),'{}'); await assert.rejects(build,/Forbidden/);
+ await rm(join(root,'private.json')); await writeFile(join(root,'image.png'),'fixture'); await assert.rejects(build,/license/);
+ const meta=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
+ meta.files['image.png']={license:'CC0',source:'fixture'};await writeFile(join(root,'package.json'),JSON.stringify(meta));await assert.rejects(build,/alt text/);
+ meta.files['image.png'].alt='Original illustration'; meta.files['theme.json'].permissions=['network:test'];
+ await writeFile(join(root,'package.json'),JSON.stringify(meta));await assert.rejects(build,/permission/);
+ await writeFile(file,'{"password":"fixture"}');await assert.rejects(build,/credential/);
+});
