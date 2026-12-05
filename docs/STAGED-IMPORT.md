@@ -54,3 +54,5 @@ text with the affected row and field.
 **Disposition** — #73 is one completed contract issue. Preview and transactional
 apply belong to #74. Source-specific extraction and licensing remain with the
 adapter issues. Those adapters still need their own real-world fixture tests.
+
+For provider-specific limits, permissions and migration decisions, see [Bringing notes from a hosted worldbuilder](HOSTED-MIGRATION.md).
