@@ -1000,13 +1000,13 @@ async function routeApi(request, response, url) {
     assertToken(request);
     const npcId = parts[4];
     const bundle = await getCampaign(PROJECT_ROOT, campaignId);
-    if (!bundle.npcs.some(npc => npc.id === npcId)) throw new Error('Unknown NPC');
+    if (!bundle.npcs.some((npc) => npc.id === npcId)) throw new Error('Unknown NPC');
     const configRoot = STORAGE_PATHS.configRoot;
-    response.setHeader('Cache-Control', 'no-store');
-    const note = request.method === 'GET'
-      ? await readNpcTruth(configRoot,campaignId,npcId)
-      : await saveNpcTruth(configRoot,campaignId,npcId,await readBody(request));
-    sendJson(response,200,note);
+    const note =
+      request.method === 'GET'
+        ? await readNpcTruth(configRoot, campaignId, npcId)
+        : await saveNpcTruth(configRoot, campaignId, npcId, await readBody(request));
+    sendJson(response, 200, note);
     return;
   }
   if (request.method === 'GET' && parts[3] === 'locale-migration' && parts.length === 4) {

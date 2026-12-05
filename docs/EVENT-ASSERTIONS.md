@@ -24,3 +24,13 @@ Acquisition begins at the later of recording and learnedAt. Omitted learnedAt me
 instant. Explicit null means unknown and is withheld. In-world dates never stand in for acquisition.
 Imported legacy claims start GM-only at their actual review time. An as-of view is a local editorial preview.
 Publishing it to a restricted audience requires a separately verified grant.
+
+### Research decision · 6 December 2026
+
+A single public/private flag loses acquisition history and a per-session snapshot duplicates
+every account. Use dated assertions with separately reviewed evidence and a local as-of view.
+The existing audience matrix (#70) defines the visibility boundary. The local ledger predates
+authenticated delivery. Keep publication and server authorization under their own issues.
+This is ready as one issue (#81). Compare the timestamp representation with
+[RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) and the distinction between an assertion
+and its provenance with the [W3C provenance model](https://www.w3.org/TR/prov-dm/).

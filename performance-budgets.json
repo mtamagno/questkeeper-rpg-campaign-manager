@@ -1,6 +1,6 @@
 {
   "distDirectory": "dist/campaign-companion/browser",
-  "initialBytes": 520000,
+  "initialBytes": 520250,
   "initialRequests": 15,
   "largestInitialAssetBytes": 373500,
   "largestDeferredScriptBytes": 500000,

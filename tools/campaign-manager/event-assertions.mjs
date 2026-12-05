@@ -117,7 +117,10 @@ export function inspectEventLedger(ledger) {
 export function knowledgeAt(ledger, viewer, cutoff) {
   inspectEventLedger(ledger);
   requireValue(audience(viewer) && timestamp(cutoff), 'Supply a valid viewer and UTC cutoff');
-  const permits = (scope) => viewer === 'gm' || scope === 'public' || scope === viewer ||
+  const permits = (scope) =>
+    viewer === 'gm' ||
+    scope === 'public' ||
+    scope === viewer ||
     (scope === 'party' && viewer.startsWith('character:'));
   const facts = [];
   for (const event of ledger.events) {
@@ -126,14 +129,24 @@ export function knowledgeAt(ledger, viewer, cutoff) {
     for (const claim of event.assertions) {
       // Inspect recording AND acquisition times: backdated edits cannot leak into past views.
       const learned = claim.learnedAt === undefined ? claim.recordedAt : claim.learnedAt;
-      if (!learned || learned > cutoff || claim.recordedAt > cutoff ||
-          !permits(claim.audience) || !permits(claim.source.audience)) continue;
+      if (
+        !learned ||
+        learned > cutoff ||
+        claim.recordedAt > cutoff ||
+        !permits(claim.audience) ||
+        !permits(claim.source.audience)
+      )
+        continue;
       if (claim.supersedes) removed.add(claim.supersedes);
-      if (claim.kind !== 'withdrawal') current.set(claim.id, {
-        kind: claim.kind, statement: claim.statement, confidence: claim.confidence,
-        learnedAt: learned, recordedAt: claim.recordedAt,
-        source: { kind: claim.source.kind, locator: claim.source.locator }
-      });
+      if (claim.kind !== 'withdrawal')
+        current.set(claim.id, {
+          kind: claim.kind,
+          statement: claim.statement,
+          confidence: claim.confidence,
+          learnedAt: learned,
+          recordedAt: claim.recordedAt,
+          source: { kind: claim.source.kind, locator: claim.source.locator },
+        });
     }
     for (const [id, fact] of current) if (!removed.has(id)) facts.push(fact);
   }
@@ -190,7 +203,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const [command, sourcePath, destinationPath, reviewer] = process.argv.slice(2);
     if (command === 'as-of') {
-      console.log(JSON.stringify(knowledgeAt(JSON.parse(await readFile(sourcePath, 'utf8')), destinationPath, reviewer), null, 2));
+      console.log(
+        JSON.stringify(
+          knowledgeAt(JSON.parse(await readFile(sourcePath, 'utf8')), destinationPath, reviewer),
+          null,
+          2,
+        ),
+      );
     } else if (command === 'inspect') {
       const ledger = inspectEventLedger(JSON.parse(await readFile(sourcePath, 'utf8')));
       console.log('Validated events:', ledger.events.length);
@@ -210,7 +229,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         mode: 0o600,
       });
       console.log('Saved private snapshot. Events:', ledger.events.length);
-    } else throw new Error('Use as-of LEDGER VIEWER UTC, inspect LEDGER or snapshot LOCAL-BUNDLE NEW-PRIVATE-FILE REVIEWER');
+    } else
+      throw new Error(
+        'Use as-of LEDGER VIEWER UTC, inspect LEDGER or snapshot LOCAL-BUNDLE NEW-PRIVATE-FILE REVIEWER',
+      );
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

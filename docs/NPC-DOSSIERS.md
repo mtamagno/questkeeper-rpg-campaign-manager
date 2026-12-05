@@ -15,3 +15,5 @@ Anyone with access to that operating-system account can read the stored note.
 AI authors should use witnessed or attributed evidence for public motives. Put encounters and
 changes in session-linked shared events and relationship evolution. Leave unsupported fields empty.
 Never request private GM notes as implicit AI context. Public bundles do not include local notes.
+
+![An open encounter in the example NPC dossier](images/npc-dossier.webp)

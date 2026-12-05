@@ -47,12 +47,18 @@ const campaignInput = {
   startDate: '2026-10-14',
 };
 
-test('GM dossier text stays outside the normal campaign read and export', async t => {
+test('GM dossier text stays outside the normal campaign read and export', async (t) => {
   const root = await fixture(t);
   await createCampaign(root, campaignInput);
   const { saveNpcTruth } = await import('../npc-truth.mjs');
-  await saveNpcTruth(join(root,'.campaign-manager'),campaignInput.id,'original-guide',{revision:null,text:'LOCAL_ONLY_FIXTURE'});
-  for (const data of [await getCampaign(root,campaignInput.id), await exportCampaign(root,campaignInput.id)]) {
+  await saveNpcTruth(join(root, '.campaign-manager'), campaignInput.id, 'original-guide', {
+    revision: null,
+    text: 'LOCAL_ONLY_FIXTURE',
+  });
+  for (const data of [
+    await getCampaign(root, campaignInput.id),
+    await exportCampaign(root, campaignInput.id),
+  ]) {
     assert.ok(!JSON.stringify(data).includes('LOCAL_ONLY_FIXTURE'));
   }
 });

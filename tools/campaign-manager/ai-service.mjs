@@ -201,6 +201,11 @@ export const ENTITY_IMPORT_SCHEMA = Object.freeze({
     bonds: { type: 'string' },
     flaws: { type: 'string' },
     knownHistory: { type: 'string' },
+    perceivedMotive: {
+      type: 'string',
+      description:
+        'NPC only. Publicly witnessed or attributed motive. Preserve uncertainty. Leave empty when the party lacks evidence.',
+    },
     hobbies: { type: 'string' },
     quickFacts: {
       type: 'array',
@@ -346,6 +351,7 @@ export const ENTITY_IMPORT_SCHEMA = Object.freeze({
     'bonds',
     'flaws',
     'knownHistory',
+    'perceivedMotive',
     'hobbies',
     'quickFacts',
     'signatureItems',

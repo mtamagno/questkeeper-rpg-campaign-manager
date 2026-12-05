@@ -5,7 +5,7 @@ Keep both files in the private workspace. The report contains source citations f
 Use assertion IDs from the evidence ledger. A minimal annotations file is
 
 ```json
-{"version":1,"campaignId":"demo","observations":[],"links":[],"reviews":[]}
+{ "version": 1, "campaignId": "demo", "observations": [], "links": [], "reviews": [] }
 ```
 
 Add an observation with `claim`, `subject`, `kind` and `value`. For an identity use the

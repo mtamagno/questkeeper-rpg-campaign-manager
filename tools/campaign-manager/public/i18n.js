@@ -2,7 +2,8 @@
   const STORAGE_KEY = 'questkeeper-manager-language';
   const it = {
     'GM truth (this device)': 'Verità del GM (su questo dispositivo)',
-    'Saved separately from the public profile and campaign export.': 'Salvata separatamente dal profilo pubblico e dall’esportazione della campagna.',
+    'Saved separately from the public profile and campaign export.':
+      'Salvata separatamente dal profilo pubblico e dall’esportazione della campagna.',
     'Private GM note': 'Nota riservata del GM',
     'Save private note': 'Salva nota riservata',
     'Private note saved': 'Nota riservata salvata',

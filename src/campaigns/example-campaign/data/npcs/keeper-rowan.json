@@ -18,7 +18,10 @@
       "it": "Cordiale, preciso, restio alle supposizioni."
     },
     "location": { "en": "Embercross watch house", "it": "Casa di guardia di Crocebrace" },
-    "perceivedMotive": {"en": "He wants the group to find out why the road lights are failing.", "it": "Vuole che il gruppo scopra perché si spengono le luci lungo la strada."},
+    "perceivedMotive": {
+      "en": "He wants the group to find out why the road lights are failing.",
+      "it": "Vuole che il gruppo scopra perché si spengono le luci lungo la strada."
+    },
     "knownHistory": {
       "en": "He has maintained the valley's road lights for forty years.",
       "it": "Mantiene le luci stradali della valle da quarant'anni."
