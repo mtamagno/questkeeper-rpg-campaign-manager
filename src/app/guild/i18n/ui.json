@@ -1120,6 +1120,12 @@
           }
         },
         "npcDetail": {
+          "dossier": {
+            "title": "Party dossier",
+            "motive": "Apparent motive",
+            "encounters": "Encounters",
+            "changes": "Changes"
+          },
           "loading": "Loading known figure...",
           "fullBodyAlt": "Full-body portrait of {name}",
           "profile": {
@@ -2639,6 +2645,12 @@
           }
         },
         "npcDetail": {
+          "dossier": {
+            "title": "Dossier del gruppo",
+            "motive": "Motivazione percepita",
+            "encounters": "Incontri",
+            "changes": "Cambiamenti"
+          },
           "loading": "Carico il volto conosciuto...",
           "fullBodyAlt": "Ritratto a figura intera di {name}",
           "profile": {

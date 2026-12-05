@@ -262,3 +262,5 @@ credentials or files. See [Deployment](DEPLOYMENT.md) for full instructions.
 **Next:** [See the player experience →](COMPANION-GUIDE.md) ·
 [Install QuestKeeper](INSTALLATION-GUIDE.md) ·
 [Return to the README](../README.md)
+
+For the public profile and the separate local GM note, see [NPC dossiers](NPC-DOSSIERS.md).

@@ -99,6 +99,46 @@
       </app-accordion>
     </section>
 
+    @if (dossier().length || perceivedMotive()) {
+      <section class="npc-detail__section">
+        <app-accordion
+          [title]="uiText.text('npcDetail.dossier.title')"
+          icon="📖"
+          [startOpen]="true"
+        >
+          <p>{{ uiText.text('npcDetail.relationships.help') }}</p>
+          @if (perceivedMotive()) {
+            <h3>{{ uiText.text('npcDetail.dossier.motive') }}</h3>
+            <p>{{ perceivedMotive() }}</p>
+          }
+          @for (row of dossier(); track row.session.id) {
+            <details class="npc-detail__dossier-entry">
+              <summary>{{ row.session.title | bilingual }}</summary>
+              @if (row.encounters.length) {
+                <h4>{{ uiText.text('npcDetail.dossier.encounters') }}</h4>
+                <ul>
+                  @for (entry of row.encounters; track entry) {
+                    <li>{{ entry }}</li>
+                  }
+                </ul>
+              }
+              @if (row.changes.length) {
+                <h4>{{ uiText.text('npcDetail.dossier.changes') }}</h4>
+                <ul>
+                  @for (entry of row.changes; track entry) {
+                    <li>{{ entry }}</li>
+                  }
+                </ul>
+              }
+              <a [routerLink]="['/', campaignId(), 'campaign', 'story', row.session.id]">
+                {{ uiText.text('chronicle.sessionSummary.readStory') }}
+              </a>
+            </details>
+          }
+        </app-accordion>
+      </section>
+    }
+
     <!-- Relationships are derived from the canonical public graph, never copied into NPC data. -->
     <section id="npc-profile-relationships" class="npc-detail__section">
       <app-accordion

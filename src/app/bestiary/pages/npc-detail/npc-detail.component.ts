@@ -182,6 +182,42 @@ export class NpcDetailComponent {
       });
   });
 
+  readonly dossier = computed(() => {
+    const npc = this.npc();
+    if (!npc) return [];
+    const visible = new Set(
+      [...this.dataService.characters(), ...this.dataService.npcs()].map((person) => person.id),
+    );
+    const entries = new Map<string, { encounters: Set<string>; changes: Set<string> }>();
+    for (const edge of this.dataService.getRelationshipsForEntity(npc.id)()) {
+      if (!visible.has(edge.sourceId) || !visible.has(edge.targetId)) continue;
+      const add = (sessionId: string, key: 'encounters' | 'changes', note: string) => {
+        if (!note.trim()) return;
+        const row = entries.get(sessionId) ?? {
+          encounters: new Set<string>(),
+          changes: new Set<string>(),
+        };
+        row[key].add(note);
+        entries.set(sessionId, row);
+      };
+      for (const e of edge.sharedEvents ?? [])
+        add(e.sessionId, 'encounters', this.campaignLocale.resolve(e.description));
+      for (const e of edge.evolution ?? [])
+        add(e.sessionId, 'changes', this.campaignLocale.resolve(e.note));
+    }
+    return this.dataService
+      .sessions()
+      .flatMap((session) => {
+        const row = entries.get(session.id);
+        return row ? [{ session, encounters: [...row.encounters], changes: [...row.changes] }] : [];
+      })
+      .sort((a, b) => b.session.sessionNumber - a.session.sessionNumber);
+  });
+
+  readonly perceivedMotive = computed(() =>
+    this.campaignLocale.resolve(this.npc()?.profile.perceivedMotive),
+  );
+
   /** Whether data is still loading. */
   readonly isLoading: Signal<boolean> = this.dataService.isLoading;
 

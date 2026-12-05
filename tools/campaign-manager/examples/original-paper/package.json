@@ -1,0 +1,27 @@
+{
+  "manifest": {
+    "manifestVersion": 1,
+    "id": "original.paper",
+    "version": "1.0.0",
+    "name": "Paper",
+    "author": "QuestKeeper contributors",
+    "kind": "theme",
+    "license": "CC0-1.0",
+    "provenance": {
+      "source": "https://github.com/mtamagno/questkeeper-rpg-campaign-manager",
+      "revision": "original-paper-v1"
+    },
+    "support": "https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues",
+    "questkeeper": {
+      "min": "1.2.0",
+      "before": "2.0.0"
+    },
+    "entry": "theme.json"
+  },
+  "files": {
+    "theme.json": {
+      "license": "CC0-1.0",
+      "source": "Original Paper example"
+    }
+  }
+}
