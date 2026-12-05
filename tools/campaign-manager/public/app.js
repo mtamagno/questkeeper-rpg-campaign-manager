@@ -2904,6 +2904,7 @@ function entityForm(type, item = {}) {
         type: 'textarea',
       }),
       ...localizedFields('location', 'Location', item.profile?.location, languages),
+      ...localizedFields('perceivedMotive', 'Apparent motive (public)', item.profile?.perceivedMotive, languages, { type: 'textarea' }),
       ...localizedFields('history', 'Known history', item.profile?.knownHistory, languages, {
         type: 'textarea',
         wide: true,
@@ -4085,6 +4086,7 @@ async function buildEntity(type, form, original = {}) {
       role: localizedFormValue(form, 'role', '', languages),
       personality: localizedFormValue(form, 'personality', '', languages),
       location: localizedFormValue(form, 'location', '', languages),
+      perceivedMotive: localizedFormValue(form, 'perceivedMotive', '', languages),
       knownHistory: localizedFormValue(form, 'history', '', languages),
     };
     return item;

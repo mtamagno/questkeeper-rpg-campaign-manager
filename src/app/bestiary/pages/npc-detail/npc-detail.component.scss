@@ -483,3 +483,11 @@
     text-align: center;
   }
 }
+
+.npc-detail__dossier-entry {
+  border-top: 1px solid var(--qk-color-border, currentColor);
+  padding-block: .65rem;
+  overflow-wrap: anywhere;
+  summary { cursor: pointer; padding-block: .4rem; font-weight: bold; }
+  li + li { margin-block-start: .45rem; }
+}

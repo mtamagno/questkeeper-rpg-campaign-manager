@@ -13,6 +13,7 @@ export interface NpcProfile {
   readonly personality: BilingualText;
   readonly location: BilingualText;
   readonly knownHistory: BilingualText;
+  readonly perceivedMotive?: LocalizedText;
 }
 
 /** NPC allegiance — relationship with the party. */

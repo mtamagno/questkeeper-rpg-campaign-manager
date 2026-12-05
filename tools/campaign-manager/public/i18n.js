@@ -1,6 +1,7 @@
 (function () {
   const STORAGE_KEY = 'questkeeper-manager-language';
   const it = {
+    'Apparent motive (public)': 'Motivazione percepita (pubblica)',
     'Add evolution update': 'Aggiungi aggiornamento',
     'Remove update': 'Rimuovi aggiornamento',
     'Supporting session': 'Sessione di riferimento',
