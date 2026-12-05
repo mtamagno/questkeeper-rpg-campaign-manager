@@ -996,6 +996,13 @@ function renderOverview() {
     <div class="overview-grid">
       <section class="project-panel my-character-panel"><span class="eyebrow">Quick return</span><h3>${myCharacter ? escapeHtml(entityName('characters', myCharacter)) : 'Choose my character'}</h3><p>${myCharacter ? 'The Manager will open this profile directly whenever the Companion is ready.' : 'Choose your character once from the Characters tab to make every return immediate.'}</p>${myCharacter ? `<button class="primary-button" data-action="open-my-character">Open my character</button>` : `<button class="secondary-button" data-action="show-characters">Choose from the party</button>`}</section>
       <section class="project-panel"><span class="eyebrow">The story so far</span><h2>${escapeHtml(localized(campaign.name))}</h2><p>${escapeHtml(localized(campaign.storySoFar) || 'Your running campaign recap will appear here.')}</p></section>
+      ${(state.campaign.extensionArchives ?? [])
+        .map((archive) =>
+          archive.unreadable
+            ? '<p class="project-panel" role="status">A local extension archive needs repair. Your campaign is still available.</p>'
+            : `<details class="project-panel"><summary><span>Extension archive (read only)</span> ? ${escapeHtml(archive.id)}</summary><dl class="detail-list">${archive.records.map((record) => `<div><dt>${escapeHtml(record.title)}</dt><dd>${escapeHtml(record.text)}</dd></div>`).join('')}</dl></details>`,
+        )
+        .join('')}
       <section class="project-panel"><h3>Table details</h3><dl class="detail-list"><div><dt>Game Master</dt><dd>${escapeHtml(campaign.dungeonMaster)}</dd></div><div><dt>Party</dt><dd>${escapeHtml(campaign.partyName)}</dd></div><div><dt>System</dt><dd>${escapeHtml(rulesetPublicLabel(campaign.gameSystem, campaign.edition, state.campaign.manifestEntry.defaultLanguage ?? 'en'))}</dd></div><div><dt>Started</dt><dd>${escapeHtml(campaign.startDate)}</dd></div></dl></section>
     </div>`;
 }
@@ -2222,6 +2229,16 @@ function campaignForm(campaign) {
     section('Your table'),
     field('dungeonMaster', 'Game Master', details.dungeonMaster ?? ''),
     field('partyName', 'Party name', details.partyName ?? ''),
+    field('epilogueSessionId', 'Campaign epilogue', details.epilogueSessionId ?? '', {
+      type: 'select',
+      values: [
+        ['', 'No session linked'],
+        ...campaign.sessions.map((session) => [
+          session.id,
+          localized(session.title, entry.defaultLanguage),
+        ]),
+      ],
+    }),
     field('cover', 'Cover image', '', { type: 'file', hint: 'PNG, JPEG or WebP · up to 8 MB' }),
   ].join('');
 }
@@ -3387,6 +3404,7 @@ async function saveCampaign(form) {
       partyName: data.partyName,
       languages,
       defaultLanguage,
+      epilogueSessionId: form.get('epilogueSessionId') || null,
       storySoFar: localizedValues.story,
       narrativeMood,
       translationState: Object.keys(state.editor.translationApplied ?? {}).length

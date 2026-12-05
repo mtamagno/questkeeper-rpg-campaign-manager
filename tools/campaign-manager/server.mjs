@@ -61,6 +61,7 @@ import {
   writePublishingConfig,
 } from './publishing.mjs';
 import { probeCompanion, resolveCompanionControl } from './companion-status.mjs';
+import { localExtensionArchives } from './extension-lifecycle.mjs';
 import { publicLanguageCatalog } from './language-catalog.mjs';
 import { publicRulesetProfiles } from './ruleset-profiles.mjs';
 import { formatSpawnFailure, resolveNpmInvocation } from './runtime-command.mjs';
@@ -1519,16 +1520,13 @@ async function routeApi(request, response, url) {
     });
     return;
   }
-  if (request.method === 'GET' && parts.length === 3) {
-    sendJson(response, 200, await getCampaign(PROJECT_ROOT, campaignId));
-    return;
-  }
-  if (request.method === 'PUT' && parts.length === 3) {
-    sendJson(
-      response,
-      200,
-      await updateCampaign(PROJECT_ROOT, campaignId, await readBody(request)),
-    );
+  if ((request.method === 'GET' || request.method === 'PUT') && parts.length === 3) {
+    const campaign =
+      request.method === 'GET'
+        ? await getCampaign(PROJECT_ROOT, campaignId)
+        : await updateCampaign(PROJECT_ROOT, campaignId, await readBody(request));
+    const extensionArchives = await localExtensionArchives(STORAGE_PATHS.configRoot, campaignId);
+    sendJson(response, 200, { ...campaign, extensionArchives });
     return;
   }
   if (request.method === 'DELETE' && parts.length === 3) {

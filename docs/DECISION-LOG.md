@@ -2101,3 +2101,7 @@ actions. This supersedes the global orientation choice from October because
 players can have different roles in different campaigns. The tour retains its
 saved campaign and step. See [campaign-first entry](FIRST-VISIT-PATHS.md) and
 [the publishing authority contract](PUBLISHING-AUTHORITY.md) for role resolution.
+
+## 5 December 2026 ? The GM chooses the closing chapter
+
+Resolve a campaign ending from a selected published session ID. This lets a GM reopen the chronicle and keeps translations, summaries and links tied to their source. Keep private testimony and extension recovery data in the local workspace. [Delivery and follow-up decisions](reviews/2026-12-05-day-28.md).

@@ -60,3 +60,5 @@ the executable runtime will need its own containment and independent review.
 
 **Disposition** — #93 is one completed manifest contract issue. Packaging,
 grant lifecycle and execution remain the existing #96, #95 and #94 issues.
+
+See [Reading a campaign after an extension changes](EXTENSION-LIFECYCLE.md) for portable records, pin review, recovery and revocation.

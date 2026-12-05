@@ -45,3 +45,9 @@ quests are outside this projection.
 Use the same canonical session and record links for Day 26 reading lists.
 Day 29 dossiers and Day 31 maps can contribute through explicit published
 session references when they add new records.
+
+## Campaign epilogue
+
+In Manager, edit a campaign and select its published final session under **Your table ? Campaign epilogue**. The Session Chronicles then open with the final chapter title, localized summary and a link to read the entire story. The archive and printable briefing stay accessible. Clear the selection to reopen the chronicle without losing sessions. The optional campaign field is `epilogueSessionId`. Translated status labels and the date of the latest session never close a campaign automatically.
+
+The [evidence ledger](EVENT-ASSERTIONS.md) documents how the Manager can adapt published key events without altering the timeline.
