@@ -85,6 +85,8 @@ export function inspectEventLedger(ledger) {
         'Invalid audience or confidence',
       );
       requireValue(localized(claim.statement), 'Missing statement or withdrawal reason');
+      if (claim.learnedAt !== undefined && claim.learnedAt !== null)
+        requireValue(timestamp(claim.learnedAt), 'Invalid acquisition timestamp');
       const source = claim.source;
       requireValue(
         sources.has(source?.kind) && text(source.locator) && audience(source.audience),
@@ -106,6 +108,36 @@ export function inspectEventLedger(ledger) {
     }
   }
   return ledger;
+}
+
+/**
+ * A local editorial preview. The caller must acquire the viewer grant separately.
+ * Exclude event-level labels and actor/source IDs which may identify hidden people.
+ */
+export function knowledgeAt(ledger, viewer, cutoff) {
+  inspectEventLedger(ledger);
+  requireValue(audience(viewer) && timestamp(cutoff), 'Supply a valid viewer and UTC cutoff');
+  const permits = (scope) => viewer === 'gm' || scope === 'public' || scope === viewer ||
+    (scope === 'party' && viewer.startsWith('character:'));
+  const facts = [];
+  for (const event of ledger.events) {
+    const current = new Map();
+    const removed = new Set();
+    for (const claim of event.assertions) {
+      // Inspect recording AND acquisition times: backdated edits cannot leak into past views.
+      const learned = claim.learnedAt === undefined ? claim.recordedAt : claim.learnedAt;
+      if (!learned || learned > cutoff || claim.recordedAt > cutoff ||
+          !permits(claim.audience) || !permits(claim.source.audience)) continue;
+      if (claim.supersedes) removed.add(claim.supersedes);
+      if (claim.kind !== 'withdrawal') current.set(claim.id, {
+        kind: claim.kind, statement: claim.statement, confidence: claim.confidence,
+        learnedAt: learned, recordedAt: claim.recordedAt,
+        source: { kind: claim.source.kind, locator: claim.source.locator }
+      });
+    }
+    for (const [id, fact] of current) if (!removed.has(id)) facts.push(fact);
+  }
+  return { cutoff, viewer, facts, datePolicy: 'Unknown acquisition dates are omitted.' };
 }
 
 /** Snapshot existing reviewed records on demand. No mutation or automatic canonization. */
@@ -157,7 +189,9 @@ export function legacyEventLedger({
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const [command, sourcePath, destinationPath, reviewer] = process.argv.slice(2);
-    if (command === 'inspect') {
+    if (command === 'as-of') {
+      console.log(JSON.stringify(knowledgeAt(JSON.parse(await readFile(sourcePath, 'utf8')), destinationPath, reviewer), null, 2));
+    } else if (command === 'inspect') {
       const ledger = inspectEventLedger(JSON.parse(await readFile(sourcePath, 'utf8')));
       console.log('Validated events:', ledger.events.length);
     } else if (command === 'snapshot' && destinationPath && reviewer) {
@@ -176,7 +210,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         mode: 0o600,
       });
       console.log('Saved private snapshot. Events:', ledger.events.length);
-    } else throw new Error('Use inspect LEDGER or snapshot LOCAL-BUNDLE NEW-PRIVATE-FILE REVIEWER');
+    } else throw new Error('Use as-of LEDGER VIEWER UTC, inspect LEDGER or snapshot LOCAL-BUNDLE NEW-PRIVATE-FILE REVIEWER');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
