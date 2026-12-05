@@ -2904,6 +2904,13 @@ function entityForm(type, item = {}) {
         type: 'textarea',
       }),
       ...localizedFields('location', 'Location', item.profile?.location, languages),
+      ...(item.id ? [`<details class="field--wide" data-gm-dossier>
+        <summary>GM truth (this device)</summary>
+        <p>Saved separately from the public profile and campaign export.</p>
+        <label><span>Private GM note</span><textarea data-note maxlength="32000" disabled></textarea></label>
+        <button type="button" class="button" data-save-note disabled>Save private note</button>
+        <span role="status" data-note-status></span>
+      </details>`] : []),
       ...localizedFields('perceivedMotive', 'Apparent motive (public)', item.profile?.perceivedMotive, languages, { type: 'textarea' }),
       ...localizedFields('history', 'Known history', item.profile?.knownHistory, languages, {
         type: 'textarea',
@@ -3262,6 +3269,40 @@ function clearQuestDraft() {
   }
 }
 
+function bindGmDossier(panel, campaignId, npcId) {
+  const endpoint = '/api/campaigns/' + encodeURIComponent(campaignId) + '/npc-truth/' + encodeURIComponent(npcId);
+  const input = panel.querySelector('[data-note]');
+  const save = panel.querySelector('[data-save-note]');
+  const status = panel.querySelector('[data-note-status]');
+  let loaded = false;
+  let revision = null;
+  let loading = false;
+  panel.addEventListener('toggle', async () => {
+    if (!panel.open || loaded || loading) return;
+    loading = true;
+    try {
+      const note = await api(endpoint, {headers:{'X-Manager-Token':token}});
+      input.value = note.text;
+      revision = note.revision;
+      input.disabled = false;
+      save.disabled = false;
+      loaded = true;
+      status.textContent = '';
+    } catch (error) {status.textContent = error.message;}
+    finally {loading = false;}
+  });
+  save.addEventListener('click', async () => {
+    save.disabled = true;
+    input.disabled = true;
+    try {
+      const note = await api(endpoint, {method:'PUT',body:JSON.stringify({revision,text:input.value})});
+      revision = note.revision;
+      status.textContent = translate('Private note saved');
+    } catch (error) { status.textContent = error.message; }
+    finally { save.disabled = false; input.disabled = false; }
+  });
+}
+
 function openEntityEditor(type, item, { duplicate = false } = {}) {
   const labels = {
     characters: 'Character',
@@ -3287,6 +3328,8 @@ function openEntityEditor(type, item, { duplicate = false } = {}) {
     idInput.addEventListener('input', () => (idInput.dataset.touched = 'true'));
   }
   if (item?.id && idInput) idInput.readOnly = true;
+  const panel = fields.querySelector('[data-gm-dossier]');
+  if (panel && type === 'npcs' && item?.id) bindGmDossier(panel, state.selectedId, item.id);
   if (type === 'quests') {
     readQuestDraft(item, duplicate);
     const scope = fields.querySelector('[name="questScope"]');

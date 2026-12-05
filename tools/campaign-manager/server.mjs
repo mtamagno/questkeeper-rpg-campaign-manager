@@ -61,6 +61,7 @@ import {
   writePublishingConfig,
 } from './publishing.mjs';
 import { probeCompanion, resolveCompanionControl } from './companion-status.mjs';
+import { readNpcTruth, saveNpcTruth } from './npc-truth.mjs';
 import { localExtensionArchives } from './extension-lifecycle.mjs';
 import { publicLanguageCatalog } from './language-catalog.mjs';
 import { publicRulesetProfiles } from './ruleset-profiles.mjs';
@@ -995,6 +996,19 @@ async function routeApi(request, response, url) {
   }
 
   const campaignId = parts[2];
+  if (parts.length === 5 && parts[3] === 'npc-truth' && ['GET', 'PUT'].includes(request.method)) {
+    assertToken(request);
+    const npcId = parts[4];
+    const bundle = await getCampaign(PROJECT_ROOT, campaignId);
+    if (!bundle.npcs.some(npc => npc.id === npcId)) throw new Error('Unknown NPC');
+    const configRoot = STORAGE_PATHS.configRoot;
+    response.setHeader('Cache-Control', 'no-store');
+    const note = request.method === 'GET'
+      ? await readNpcTruth(configRoot,campaignId,npcId)
+      : await saveNpcTruth(configRoot,campaignId,npcId,await readBody(request));
+    sendJson(response,200,note);
+    return;
+  }
   if (request.method === 'GET' && parts[3] === 'locale-migration' && parts.length === 4) {
     sendJson(response, 200, await previewCampaignLocaleMigration(PROJECT_ROOT, campaignId));
     return;
