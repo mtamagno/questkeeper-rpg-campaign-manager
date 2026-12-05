@@ -351,6 +351,12 @@ export async function createCampaign(projectRoot, input) {
   return getCampaign(projectRoot, id);
 }
 
+function checkEpilogueSession(sessionId, sessions) {
+  if (sessionId != null && !sessions.some((session) => session.id === sessionId)) {
+    throw new Error('Choose an existing session for the campaign epilogue.');
+  }
+}
+
 export async function updateCampaign(projectRoot, campaignId, input) {
   const current = await getCampaign(projectRoot, campaignId);
   const manifestPath = join(campaignsRoot(projectRoot), 'campaigns.json');
@@ -426,6 +432,7 @@ export async function updateCampaign(projectRoot, campaignId, input) {
     ),
   };
   const campaignPatch = { ...(input.campaign ?? {}) };
+  checkEpilogueSession(campaignPatch.epilogueSessionId, current.sessions);
   delete campaignPatch.localeRegistry;
   delete campaignPatch.languages;
   delete campaignPatch.defaultLanguage;
@@ -437,6 +444,7 @@ export async function updateCampaign(projectRoot, campaignId, input) {
     description: nextEntry.description,
     gameSystem: nextEntry.gameSystem,
   };
+  if (nextCampaign.epilogueSessionId == null) delete nextCampaign.epilogueSessionId;
   if (Object.hasOwn(input.campaign ?? {}, 'narrativeMood')) {
     const narrativeMood = normalizeCampaignNarrativeMood(input.campaign.narrativeMood);
     if (narrativeMood) nextCampaign.narrativeMood = narrativeMood;
@@ -595,6 +603,14 @@ async function writeCampaignEntity(projectRoot, campaignId, campaign, type, enti
     ...normalizedEntity,
     id: entity.id || generateEntityId(campaign, type, localizedIdentityLabel(label)),
   };
+  if (
+    type === 'sessions' &&
+    previousId &&
+    previousId !== prepared.id &&
+    campaign.campaign.epilogueSessionId === previousId
+  ) {
+    throw new Error('Clear the campaign epilogue before renaming its session.');
+  }
   if (type === 'quests') validateQuest(prepared, campaign);
   validateId(prepared.id, 'Entity ID');
   assertEntityIdAvailable(campaign, type, prepared.id, previousId);
@@ -674,6 +690,9 @@ export async function deleteEntity(projectRoot, campaignId, type, entityId) {
       maps: 'location',
     }[type];
     const campaign = await getCampaign(projectRoot, campaignId);
+    if (type === 'sessions' && campaign.campaign.epilogueSessionId === entityId) {
+      throw new Error('Clear the campaign epilogue before deleting its session.');
+    }
     const blockingQuest = (campaign.quests ?? []).find(
       (quest) =>
         (type === 'characters' && quest.ownerCharacterIds?.includes(entityId)) ||
@@ -788,6 +807,7 @@ export async function importCampaign(projectRoot, bundle) {
     maps: bundle.maps ?? [],
     quests: bundle.quests ?? [],
   });
+  checkEpilogueSession(bundle.campaign?.epilogueSessionId, bundle.sessions ?? []);
   const id = validateId(bundle.manifestEntry?.id, 'Campaign ID');
   const localeRegistry = inspectCampaignLocales(bundle, id).registry;
   const legacyFields = legacyFieldsFromLocaleRegistry(localeRegistry);
@@ -804,15 +824,15 @@ export async function importCampaign(projectRoot, bundle) {
     dungeonMaster: bundle.campaign?.dungeonMaster,
     partyName: bundle.campaign?.partyName,
   });
-  await updateCampaign(projectRoot, id, {
-    ...bundle.manifestEntry,
-    campaign: bundle.campaign,
-  });
   for (const character of bundle.characters ?? [])
     await saveEntity(projectRoot, id, 'characters', character);
   for (const npc of bundle.npcs ?? []) await saveEntity(projectRoot, id, 'npcs', npc);
   for (const session of bundle.sessions ?? [])
     await saveEntity(projectRoot, id, 'sessions', session);
+  await updateCampaign(projectRoot, id, {
+    ...bundle.manifestEntry,
+    campaign: bundle.campaign,
+  });
   for (const map of bundle.maps ?? []) await saveEntity(projectRoot, id, 'maps', map);
   validateQuestCollection(bundle.quests ?? [], {
     characters: bundle.characters ?? [],

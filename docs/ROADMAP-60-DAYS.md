@@ -174,7 +174,7 @@ open. The shared data, UI and AI contract is documented in
 | 25 · 02 Dec | [x] [Campaign timeline with arcs and key events](CAMPAIGN-TIMELINE.md)                | [x] [Connect timeline events to published records](CAMPAIGN-TIMELINE.md)     |
 | 26 · 03 Dec | [x] [Campaign bookmarks and exact reading links](GLOBAL-COMMAND-PALETTE.md)           | [x] [History-aware reading recommendations](GLOBAL-COMMAND-PALETTE.md)       |
 | 27 · 04 Dec | [x] [Printable game-night packet](CAMPAIGN-CATCH-UP.md#table-mode-and-session-packet) | [x] [Compact table mode](CAMPAIGN-CATCH-UP.md#table-mode-and-session-packet) |
-| 28 · 05 Dec | [ ] `feat: add campaign ending and epilogue experience`                               | [x] [Moonmoot release advanced to 03 Dec](releases/v1.3.0.md)                |
+| 28 · 05 Dec | [x] [Campaign ending and epilogue](CAMPAIGN-TIMELINE.md#campaign-epilogue)            | [x] [Moonmoot release advanced to 03 Dec](releases/v1.3.0.md)                |
 
 The 30 November issue slot completed the personal reader preference follow-up
 for [#158](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/158).

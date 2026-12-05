@@ -2222,6 +2222,16 @@ function campaignForm(campaign) {
     section('Your table'),
     field('dungeonMaster', 'Game Master', details.dungeonMaster ?? ''),
     field('partyName', 'Party name', details.partyName ?? ''),
+    field('epilogueSessionId', 'Campaign epilogue', details.epilogueSessionId ?? '', {
+      type: 'select',
+      values: [
+        ['', 'No session linked'],
+        ...campaign.sessions.map((session) => [
+          session.id,
+          localized(session.title, entry.defaultLanguage),
+        ]),
+      ],
+    }),
     field('cover', 'Cover image', '', { type: 'file', hint: 'PNG, JPEG or WebP · up to 8 MB' }),
   ].join('');
 }
@@ -3387,6 +3397,7 @@ async function saveCampaign(form) {
       partyName: data.partyName,
       languages,
       defaultLanguage,
+      epilogueSessionId: form.get('epilogueSessionId') || null,
       storySoFar: localizedValues.story,
       narrativeMood,
       translationState: Object.keys(state.editor.translationApplied ?? {}).length

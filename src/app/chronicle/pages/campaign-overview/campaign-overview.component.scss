@@ -40,6 +40,24 @@
     line-height: $line-height-relaxed;
   }
 
+  &__ending {
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--qk-color-border);
+    border-inline-start: 0.25rem solid var(--qk-color-emphasis);
+    border-radius: 0.65rem;
+    background: var(--qk-color-surface);
+    overflow-wrap: anywhere;
+
+    h2 {
+      color: var(--qk-color-emphasis);
+      margin-top: 0;
+    }
+    p {
+      max-inline-size: 78ch;
+      line-height: 1.65;
+    }
+  }
+
   // --- Timeline ---
   &__timeline {
     @include flex-column;

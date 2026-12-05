@@ -40,6 +40,8 @@ export interface Campaign {
   readonly storySoFar?: BilingualText;
   /** Optional semantic presentation; phases activate only from published session IDs. */
   readonly narrativeMood?: CampaignNarrativeMood;
+  /** Published final chapter selected explicitly by the GM. */
+  readonly epilogueSessionId?: string;
   /** Optional editorial groupings. Only a published starting session activates an arc. */
   readonly timelineArcs?: ReadonlyArray<CampaignTimelineArc>;
 }

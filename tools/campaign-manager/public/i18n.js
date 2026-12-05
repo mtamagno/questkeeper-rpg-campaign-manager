@@ -4,6 +4,7 @@
     'Add evolution update': 'Aggiungi aggiornamento',
     'Remove update': 'Rimuovi aggiornamento',
     'Supporting session': 'Sessione di riferimento',
+    'Campaign epilogue': 'Epilogo della campagna',
     'No session linked': 'Nessuna sessione collegata',
     'People, places and sessions': 'Persone, luoghi e sessioni',
     'Evidence and related records': 'Fonti ed elementi collegati',

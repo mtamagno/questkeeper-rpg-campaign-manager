@@ -1157,6 +1157,7 @@
             "sessionTitle": "Session {number} — {title}"
           },
           "overview": {
+            "epilogue": "Epilogue",
             "loading": "Unrolling the session chronicle...",
             "title": "Session Chronicles",
             "subtitle": "A living record of the party's choices, discoveries and victories.",
@@ -2675,6 +2676,7 @@
             "sessionTitle": "Sessione {number} — {title}"
           },
           "overview": {
+            "epilogue": "Epilogo",
             "loading": "Apro le cronache delle sessioni...",
             "title": "Cronache delle sessioni",
             "subtitle": "Un resoconto vivo delle scelte, delle scoperte e delle vittorie della compagnia.",

@@ -13,6 +13,20 @@
       </p>
     </header>
 
+    @if (ending(); as finalChapter) {
+      <section
+        class="campaign-overview__ending"
+        aria-labelledby="campaign-ending-title"
+        [hidden]="tableMode()"
+      >
+        <h2 id="campaign-ending-title">{{ uiText.text('chronicle.overview.epilogue') }}</h2>
+        <h3>{{ campaignLocale.resolve(finalChapter.title) }}</h3>
+        <p>{{ campaignLocale.resolve(finalChapter.summary) }}</p>
+        <a [routerLink]="['/', campaignId(), 'campaign', 'story', finalChapter.id]">
+          {{ uiText.text('chronicle.sessionSummary.readStory') }}
+        </a>
+      </section>
+    }
     <app-game-night-brief [(tableMode)]="tableMode" />
 
     <div [hidden]="tableMode()">

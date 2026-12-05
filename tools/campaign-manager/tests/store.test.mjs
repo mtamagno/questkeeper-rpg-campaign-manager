@@ -674,3 +674,26 @@ test('allows partial secondary-language drafts but requires the default campaign
     /Campaign name is required in the default language \(fr\)/,
   );
 });
+
+test('ending is explicit, survives a bundle transfer, and can be reopened', async (t) => {
+  const root = await fixture(t);
+  const target = await fixture(t);
+  const id = campaignInput.id;
+  await createCampaign(root, campaignInput);
+  const session = { id: 'final', sessionNumber: 1, title: { it: 'Fiori' }, keyEvents: [] };
+  const setEnding = (epilogueSessionId) =>
+    updateCampaign(root, id, { campaign: { epilogueSessionId } });
+  await assert.rejects(setEnding('missing'), /existing session/);
+  await saveEntity(root, id, 'sessions', session);
+  await setEnding('final');
+  await updateCampaign(root, id, {});
+  const imported = await importCampaign(target, await exportCampaign(root, id));
+  assert.equal(imported.campaign.epilogueSessionId, 'final');
+  await assert.rejects(deleteEntity(root, id, 'sessions', 'final'), /epilogue/);
+  await assert.rejects(
+    saveEntity(root, id, 'sessions', { ...session, id: 'renamed' }, 'final'),
+    /epilogue/,
+  );
+  assert.equal((await setEnding(null)).campaign.epilogueSessionId, undefined);
+  await deleteEntity(root, id, 'sessions', 'final');
+});
