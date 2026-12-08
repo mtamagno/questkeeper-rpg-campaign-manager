@@ -2487,6 +2487,12 @@ function relationshipLines(item, kind, language) {
         entry.sessionId,
         localized(entry.title, language),
         localized(entry.description, language),
+        ...(entry.decision
+          ? [
+              localized(entry.decision.choice, language),
+              localized(entry.decision.response, language),
+            ]
+          : []),
       ].join(' | '),
     );
   }
@@ -2550,9 +2556,12 @@ function relationshipLines(item, kind, language) {
     );
   }
   return (item.evolution ?? []).map((entry) =>
-    [entry.sessionId, entry.fromType ?? '', entry.toType, localized(entry.note, language)].join(
-      ' | ',
-    ),
+    [
+      entry.sessionId,
+      entry.fromType ?? '',
+      entry.toType ?? '',
+      localized(entry.note ?? entry.summary, language),
+    ].join(' | '),
   );
 }
 
@@ -2598,7 +2607,11 @@ function relationshipForm(kind, item = {}) {
         `relationshipEvents__${language}`,
         `Shared events · ${languageName(language)} (${language})`,
         relationshipLines(item, 'events', language).join('\n'),
-        { type: 'textarea', hint: 'One per line: session ID | title | description.', wide: true },
+        {
+          type: 'textarea',
+          hint: 'Session ID | title | description | player choice (optional) | perceived response (optional).',
+          wide: true,
+        },
       ),
       field(
         `relationshipQuotes__${language}`,
@@ -2742,6 +2755,8 @@ function entityForm(type, item = {}) {
         hint: 'Optional. Used on the profile and as an artwork proportion reference.',
       }),
       entityAiImportPanel(type, languages),
+      section('Past life'),
+      '<details class="field--wide"><summary>Read an inherited character archive</summary><label class="field"><span>Choose a private legacy JSON file</span><input type="file" accept=".json,application/json" data-legacy-reader></label><div data-legacy-preview aria-live="polite"></div></details>',
       section('Character sheet'),
       field('level', 'Level', item.sheet?.level ?? 1, { type: 'number', min: 1 }),
       ...identityFields.map((definition) => rulesetIdentityField(definition, item.sheet)),
@@ -3982,11 +3997,23 @@ function buildRelationship(form, original = {}, kind = 'party') {
       reason: localizedRelationshipPart(perspectiveRows, languages, index, 3),
     });
   }
-  const sharedEvents = (eventRows[primary] ?? []).map((row, index) => ({
-    sessionId: row[0],
-    title: localizedRelationshipPart(eventRows, languages, index, 1),
-    description: localizedRelationshipPart(eventRows, languages, index, 2),
-  }));
+  const sharedEvents = (eventRows[primary] ?? []).map((row, index) => {
+    const event = {
+      sessionId: row[0],
+      title: localizedRelationshipPart(eventRows, languages, index, 1),
+      description: localizedRelationshipPart(eventRows, languages, index, 2),
+    };
+    const choice = localizedRelationshipPart(eventRows, languages, index, 3);
+    const response = localizedRelationshipPart(eventRows, languages, index, 4);
+    if (languages.some((language) => Boolean(choice[language]) !== Boolean(response[language])))
+      throw new Error('Record both the choice and the perceived response.');
+    if (Object.values(choice).some(Boolean)) {
+      if (!(state.campaign?.sessions ?? []).some((session) => session.id === event.sessionId))
+        throw new Error('Choose a published source session.');
+      event.decision = { choice, response };
+    }
+    return event;
+  });
   const quotes = (quoteRows[primary] ?? []).map((row, index) => ({
     sessionId: row[0],
     speakerId: row[1],
@@ -3995,7 +4022,7 @@ function buildRelationship(form, original = {}, kind = 'party') {
   const evolution = (evolutionRows[primary] ?? []).map((row, index) => ({
     sessionId: row[0],
     ...(row[1] ? { fromType: row[1] } : {}),
-    toType: row[2] || form.get('relationshipType'),
+    ...(row[2] ? { toType: row[2] } : {}),
     note: localizedRelationshipPart(evolutionRows, languages, index, 3),
   }));
   const historyValue = (value) => {
@@ -6348,6 +6375,61 @@ fields.addEventListener('click', (event) => {
   processSessionNotes(button.dataset.aiNotes === 'images').catch((error) =>
     toast(error.message, true),
   );
+});
+
+fields.addEventListener('change', async (event) => {
+  const input = event.target.closest('[data-legacy-reader]');
+  if (!input) return;
+  const panel = input.closest('details').querySelector('[data-legacy-preview]');
+  const file = input.files[0];
+  panel.replaceChildren();
+  if (!file) return;
+  try {
+    if (file.size > 32 * 1024 * 1024) throw Error();
+    const pkg = JSON.parse(await file.text());
+    if (input.files[0] !== file) return;
+    if (pkg.format !== 'character-legacy' || pkg.version !== 1 || !Array.isArray(pkg.records))
+      throw Error();
+    const cards = pkg.records.map((record) => {
+      if (
+        ![record.title, record.text, record.credit, record.license].every(
+          (s) => typeof s === 'string',
+        )
+      )
+        throw Error();
+      const card = document.createElement('article');
+      const heading = document.createElement('h4');
+      const excerpt = document.createElement('p');
+      const credit = document.createElement('small');
+      heading.textContent = record.title;
+      excerpt.textContent = record.text;
+      credit.textContent = record.credit + ' · ' + record.license;
+      card.append(heading, excerpt, credit);
+      if (
+        record.kind === 'portrait' &&
+        typeof record.image === 'string' &&
+        /^(iVBOR|\/9j\/|UklGR)/.test(record.image)
+      ) {
+        const image = document.createElement('img');
+        image.src =
+          'data:image/' +
+          (record.image.startsWith('iVBOR')
+            ? 'png'
+            : record.image.startsWith('/9j/')
+              ? 'jpeg'
+              : 'webp') +
+          ';base64,' +
+          record.image;
+        image.alt = record.text;
+        image.style.maxWidth = '100%';
+        card.append(image);
+      }
+      return card;
+    });
+    panel.replaceChildren(...cards);
+  } catch {
+    if (input.files[0] === file) panel.textContent = 'Could not read the character archive.';
+  }
 });
 
 fields.addEventListener('change', (event) => {

@@ -5,7 +5,7 @@
  */
 
 import { Component, ChangeDetectionStrategy, inject, computed, type Signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
@@ -126,34 +126,75 @@ export class RelationshipDetailComponent {
     return this.resolveEntity(rel.targetId);
   });
 
+  private readonly router = inject(Router);
+  private readonly requestedSession = toSignal(
+    this.route.queryParamMap.pipe(map((params) => params.get('session'))),
+  );
+  readonly historySessions = computed(() => {
+    const bond = this.relationship();
+    if (!bond) return [];
+    const ids = new Set(
+      [
+        ...(bond.sharedEvents ?? []),
+        ...(bond.quotes ?? []),
+        ...(bond.history ?? []),
+        ...(bond.evolution ?? []),
+        ...(bond.promiseHistory ?? []),
+        ...(bond.sharedMemories ?? []),
+      ].map((row) => row.sessionId),
+    );
+    return this.dataService
+      .sessions()
+      .filter((session) => ids.has(session.id))
+      .sort((a, b) => a.sessionNumber - b.sessionNumber);
+  });
+  readonly selectedSession = computed(() =>
+    this.historySessions().find((session) => session.id === this.requestedSession()),
+  );
+  selectSession(id: string): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParamsHandling: 'merge',
+      queryParams: { session: id || null },
+    });
+  }
+  private inSession<T extends { readonly sessionId: string }>(
+    entries: readonly T[] | undefined,
+  ): readonly T[] {
+    const selected = this.selectedSession();
+    return selected
+      ? (entries ?? []).filter((entry) => entry.sessionId === selected.id)
+      : (entries ?? []);
+  }
+
   /** Shared events, if any. */
-  readonly sharedEvents: Signal<ReadonlyArray<SharedEvent>> = computed(
-    () => this.relationship()?.sharedEvents ?? [],
+  readonly sharedEvents: Signal<ReadonlyArray<SharedEvent>> = computed(() =>
+    this.inSession(this.relationship()?.sharedEvents),
   );
 
   /** Quotes, if any. */
-  readonly quotes: Signal<ReadonlyArray<RelationshipQuote>> = computed(
-    () => this.relationship()?.quotes ?? [],
+  readonly quotes: Signal<ReadonlyArray<RelationshipQuote>> = computed(() =>
+    this.inSession(this.relationship()?.quotes),
   );
 
   /** Evolution notes, if any. */
-  readonly evolution: Signal<ReadonlyArray<RelationshipEvolution>> = computed(
-    () => this.relationship()?.evolution ?? [],
+  readonly evolution: Signal<ReadonlyArray<RelationshipEvolution>> = computed(() =>
+    this.inSession(this.relationship()?.evolution),
   );
 
   /** Session-linked emotional snapshots, ordered as authored. */
-  readonly history: Signal<ReadonlyArray<RelationshipHistoryEntry>> = computed(
-    () => this.relationship()?.history ?? [],
+  readonly history: Signal<ReadonlyArray<RelationshipHistoryEntry>> = computed(() =>
+    this.inSession(this.relationship()?.history),
   );
 
   /** Dated changes to stable promises between the participants. */
-  readonly promiseHistory: Signal<ReadonlyArray<RelationshipPromiseChange>> = computed(
-    () => this.relationship()?.promiseHistory ?? [],
+  readonly promiseHistory: Signal<ReadonlyArray<RelationshipPromiseChange>> = computed(() =>
+    this.inSession(this.relationship()?.promiseHistory),
   );
 
   /** Published shared memories anchored to this relationship and a canonical session. */
-  readonly sharedMemories: Signal<ReadonlyArray<SharedRelationshipMemory>> = computed(
-    () => this.relationship()?.sharedMemories ?? [],
+  readonly sharedMemories: Signal<ReadonlyArray<SharedRelationshipMemory>> = computed(() =>
+    this.inSession(this.relationship()?.sharedMemories),
   );
 
   /** Directional emotional readings, resolved to the person who holds them. */

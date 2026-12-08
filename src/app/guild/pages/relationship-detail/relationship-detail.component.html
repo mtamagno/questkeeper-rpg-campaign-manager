@@ -120,6 +120,29 @@
       </section>
     }
 
+    @if (historySessions().length) {
+      <div class="rel-detail__history-filter">
+        <label
+          ><span>{{ uiText.text('memoryGallery.session') }}</span>
+          <select #sessionFilter (change)="selectSession(sessionFilter.value)">
+            <option value="" [selected]="!selectedSession()">
+              {{ uiText.text('memoryGallery.allSessions') }}
+            </option>
+            @for (session of historySessions(); track session.id) {
+              <option [value]="session.id" [selected]="selectedSession()?.id === session.id">
+                {{ session.sessionNumber }} · {{ session.title | bilingual }}
+              </option>
+            }
+          </select>
+        </label>
+        @if (selectedSession(); as session) {
+          <a [routerLink]="['/', campaignId(), 'campaign', 'story', session.id]"
+            >{{ uiText.text('chronicle.sessionSummary.readStory') }} ·
+            {{ session.title | bilingual }}</a
+          >
+        }
+      </div>
+    }
     @if (sharedMemories().length > 0) {
       <section class="rel-detail__section" aria-labelledby="relationship-memories-heading">
         <h2 id="relationship-memories-heading" class="rel-detail__section-title">
@@ -147,12 +170,20 @@
           📜 {{ uiText.text('relationshipDetail.sharedEvents') }}
         </h2>
         <div class="rel-detail__timeline">
-          @for (event of sharedEvents(); track event.sessionId) {
+          @for (event of sharedEvents(); track $index) {
             <div class="rel-detail__event">
               <span class="rel-detail__event-dot"></span>
               <div class="rel-detail__event-content">
                 <h3 class="rel-detail__event-title">{{ event.title | bilingual }}</h3>
                 <p class="rel-detail__event-description">{{ event.description | bilingual }}</p>
+                @if (event.decision; as decision) {
+                  <dl class="rel-detail__decision">
+                    <dt>{{ uiText.text('relationshipDetail.choice') }}</dt>
+                    <dd>{{ decision.choice | bilingual }}</dd>
+                    <dt>{{ uiText.text('relationshipDetail.response') }}</dt>
+                    <dd>{{ decision.response | bilingual }}</dd>
+                  </dl>
+                }
                 <span class="rel-detail__event-session">{{ event.sessionId }}</span>
               </div>
             </div>
@@ -168,7 +199,7 @@
           💬 {{ uiText.text('relationshipDetail.memorableWords') }}
         </h2>
         <div class="rel-detail__quotes">
-          @for (quote of quotes(); track quote.sessionId + quote.speakerId) {
+          @for (quote of quotes(); track $index) {
             <blockquote class="rel-detail__quote">
               <p class="rel-detail__quote-text">"{{ quote.text | bilingual }}"</p>
               <footer class="rel-detail__quote-attribution">
@@ -188,7 +219,7 @@
         <p class="rel-detail__section-intro">{{ uiText.text('relationshipDetail.historyHelp') }}</p>
         @if (history().length > 0) {
           <div class="rel-detail__history">
-            @for (entry of history(); track entry.sessionId) {
+            @for (entry of history(); track $index) {
               <article class="rel-detail__history-entry">
                 <header>
                   <strong>{{ entry.sessionId }}</strong>
@@ -267,18 +298,22 @@
           📈 {{ uiText.text('relationshipDetail.evolution') }}
         </h2>
         <div class="rel-detail__evolution">
-          @for (evo of evolution(); track evo.sessionId + evo.toType) {
+          @for (evo of evolution(); track $index) {
             <div class="rel-detail__evo-entry">
               <div class="rel-detail__evo-change">
                 @if (evo.fromType) {
                   <span class="rel-detail__evo-type">{{ formatEvolutionType(evo.fromType) }}</span>
                   <span class="rel-detail__evo-arrow">→</span>
                 }
-                <span class="rel-detail__evo-type rel-detail__evo-type--current">{{
-                  formatEvolutionType(evo.toType)
-                }}</span>
+                @if (evo.toType) {
+                  <span class="rel-detail__evo-type rel-detail__evo-type--current">{{
+                    formatEvolutionType(evo.toType)
+                  }}</span>
+                }
               </div>
-              <p class="rel-detail__evo-note">{{ evo.note | bilingual }}</p>
+              @if (evo.note ?? evo.summary; as account) {
+                <p class="rel-detail__evo-note">{{ account | bilingual }}</p>
+              }
               <span class="rel-detail__evo-session">{{ evo.sessionId }}</span>
             </div>
           }

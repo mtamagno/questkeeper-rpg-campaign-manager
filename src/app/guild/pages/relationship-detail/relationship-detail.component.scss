@@ -549,3 +549,42 @@
     margin: 0;
   }
 }
+
+.rel-detail__history-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: end;
+  padding: 1rem;
+  margin-block: 1.5rem;
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+  label {
+    display: grid;
+    gap: 0.4rem;
+    max-width: 100%;
+    min-width: 0;
+  }
+  select {
+    min-height: 44px;
+    max-width: 100%;
+    font: inherit;
+  }
+  a {
+    color: inherit;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+  }
+}
+
+.rel-detail__decision {
+  border-inline-start: 0.2rem solid currentColor;
+  padding-inline-start: 1rem;
+  dt {
+    font-weight: bold;
+  }
+  dd {
+    margin: 0.25rem 0 0.75rem;
+    overflow-wrap: anywhere;
+  }
+}

@@ -105,6 +105,8 @@ export interface RelationshipFeeling {
  * @param description - What happened and how it affected the relationship.
  */
 export interface SharedEvent {
+  /** A player decision and the party-visible response documented in this encounter. */
+  readonly decision?: { readonly choice: BilingualText; readonly response: BilingualText };
   readonly sessionId: string;
   readonly title: BilingualText;
   readonly description: BilingualText;
@@ -132,8 +134,9 @@ export interface RelationshipQuote {
 export interface RelationshipEvolution {
   readonly sessionId: string;
   readonly fromType?: RelationshipType;
-  readonly toType: RelationshipType;
-  readonly note: BilingualText;
+  readonly toType?: RelationshipType;
+  readonly note?: BilingualText;
+  readonly summary?: BilingualText;
 }
 
 /** A session-linked snapshot of the bond's authored emotional dimensions. */

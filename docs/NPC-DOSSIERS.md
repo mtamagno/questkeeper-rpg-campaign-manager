@@ -17,3 +17,11 @@ changes in session-linked shared events and relationship evolution. Leave unsupp
 Never request private GM notes as implicit AI context. Public bundles do not include local notes.
 
 ![An open encounter in the example NPC dossier](images/npc-dossier.webp)
+
+## Trace a change to the table
+
+Open a relationship from the NPC dossier. Choose a published session to see the events, changes and memories recorded for that chapter. Open its chapter link to read what happened. Returning with the browser restores the filter. Select all sessions to read the full history.
+
+When a player's choice prompted an observable response, enter both in the shared event. In the Manager, the format is `session ID | title | description | player choice | perceived response`. The last two columns are optional together. Use a published session ID and keep corresponding events in the same order across languages. Describe what the party saw or heard. A later revelation can have its own dated entry.
+
+AI authors should use the same pair of localized fields, `decision.choice` and `decision.response`. Leave the pair absent when the source establishes only a coincidence. A perceived response is evidence available to the party. The NPC's hidden intention belongs in the GM's private notes.

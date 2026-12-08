@@ -268,3 +268,10 @@ For the public profile and the separate local GM note, see [NPC dossiers](NPC-DO
 ## Atlas and portable archives
 
 [Pin discoveries to a map](ATLAS-DISCOVERIES.md) · [Transfer approved character excerpts](CHARACTER-LEGACY.md) · [Review original packages](PACKAGE-REGISTRY.md) · [Report a showcase entry](SHOWCASE-REPORTS.md).
+
+## Evidence and personal archives
+
+- [Review proposed world changes from session notes](WORLD-PROPOSALS.md).
+- [Prepare or read a consented past-life archive](PAST-LIFE.md).
+- [Connect a local tool with a scoped grant](LOCAL-INTEGRATION-API.md).
+- [Record a player's choice and the NPC's observed response](NPC-DOSSIERS.md#trace-a-change-to-the-table).

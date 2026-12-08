@@ -188,7 +188,14 @@ export class NpcDetailComponent {
     const visible = new Set(
       [...this.dataService.characters(), ...this.dataService.npcs()].map((person) => person.id),
     );
-    const entries = new Map<string, { encounters: Set<string>; changes: Set<string> }>();
+    const entries = new Map<
+      string,
+      {
+        encounters: Set<string>;
+        changes: Set<string>;
+        decisions: { source: string; target: string; choice: string; response: string }[];
+      }
+    >();
     for (const edge of this.dataService.getRelationshipsForEntity(npc.id)()) {
       if (!visible.has(edge.sourceId) || !visible.has(edge.targetId)) continue;
       const add = (sessionId: string, key: 'encounters' | 'changes', note: string) => {
@@ -196,20 +203,38 @@ export class NpcDetailComponent {
         const row = entries.get(sessionId) ?? {
           encounters: new Set<string>(),
           changes: new Set<string>(),
+          decisions: [],
         };
         row[key].add(note);
         entries.set(sessionId, row);
       };
-      for (const e of edge.sharedEvents ?? [])
+      for (const e of edge.sharedEvents ?? []) {
         add(e.sessionId, 'encounters', this.campaignLocale.resolve(e.description));
+        if (e.decision)
+          entries.get(e.sessionId)?.decisions.push({
+            source: edge.sourceId,
+            target: edge.targetId,
+            choice: this.campaignLocale.resolve(e.decision.choice),
+            response: this.campaignLocale.resolve(e.decision.response),
+          });
+      }
       for (const e of edge.evolution ?? [])
-        add(e.sessionId, 'changes', this.campaignLocale.resolve(e.note));
+        add(e.sessionId, 'changes', this.campaignLocale.resolve(e.note ?? e.summary));
     }
     return this.dataService
       .sessions()
       .flatMap((session) => {
         const row = entries.get(session.id);
-        return row ? [{ session, encounters: [...row.encounters], changes: [...row.changes] }] : [];
+        return row
+          ? [
+              {
+                session,
+                encounters: [...row.encounters],
+                changes: [...row.changes],
+                decisions: row.decisions,
+              },
+            ]
+          : [];
       })
       .sort((a, b) => b.session.sessionNumber - a.session.sessionNumber);
   });
