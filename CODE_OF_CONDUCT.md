@@ -92,6 +92,8 @@ or severity of an incident requires it.
 This ladder is a guideline. Maintainers may use their judgement to protect the
 community, act proportionately and support meaningful repair where possible.
 
+For reports concerning showcase packages, follow the [private reporting and appeal guide](docs/SHOWCASE-REPORTS.md).
+
 ## Scope
 
 This Code of Conduct applies to repository issues, pull requests, discussions,
