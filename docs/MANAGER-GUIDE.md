@@ -264,3 +264,7 @@ credentials or files. See [Deployment](DEPLOYMENT.md) for full instructions.
 [Return to the README](../README.md)
 
 For the public profile and the separate local GM note, see [NPC dossiers](NPC-DOSSIERS.md).
+
+## Atlas and portable archives
+
+[Pin discoveries to a map](ATLAS-DISCOVERIES.md) · [Transfer approved character excerpts](CHARACTER-LEGACY.md) · [Review original packages](PACKAGE-REGISTRY.md) · [Report a showcase entry](SHOWCASE-REPORTS.md).

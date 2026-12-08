@@ -48,6 +48,8 @@
           "en": "A pale flame burns beneath the broken lens and casts its shadow toward the mountains.",
           "it": "Una fiamma pallida arde sotto la lente spezzata e proietta la propria ombra verso le montagne."
         },
+        "galleryUrls": ["images/maps/glass-beacon.svg"],
+        "marker": { "imageUrl": "images/maps/glass-beacon.svg", "x": 52.5, "y": 31 },
         "sessionId": "session-2"
       },
       {
@@ -56,6 +58,7 @@
           "en": "The flame's shadow ignores the light and points toward the mountains.",
           "it": "L'ombra della fiamma ignora la luce e indica le montagne."
         },
+        "marker": { "imageUrl": "images/maps/glass-beacon.svg", "x": 63, "y": 51 },
         "sessionId": "session-2"
       },
       {

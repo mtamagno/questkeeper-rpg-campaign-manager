@@ -1,6 +1,18 @@
 (function () {
   const STORAGE_KEY = 'questkeeper-manager-language';
   const it = {
+    'Atlas discoveries': 'Scoperte sulla mappa',
+    'Add discovery': 'Aggiungi scoperta',
+    Clue: 'Indizio',
+    'Annotated image': 'Immagine da annotare',
+    'No marker': 'Nessun segnaposto',
+    'Horizontal position (%)': 'Posizione orizzontale (%)',
+    'Vertical position (%)': 'Posizione verticale (%)',
+    'Gallery images': 'Immagini della galleria',
+    'Choose a session and title for the discovery.':
+      'Scegli una sessione e un titolo per la scoperta.',
+    'Choose a map image and two coordinates from 0 to 100.':
+      'Scegli una mappa e due coordinate da 0 a 100.',
     'GM truth (this device)': 'Verità del GM (su questo dispositivo)',
     'Saved separately from the public profile and campaign export.':
       'Salvata separatamente dal profilo pubblico e dall’esportazione della campagna.',

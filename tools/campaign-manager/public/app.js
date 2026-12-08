@@ -3075,7 +3075,127 @@ function entityForm(type, item = {}) {
     ...localizedFields('description', 'Description', item.description, languages, {
       type: 'textarea',
     }),
+    section('Atlas discoveries'),
+    ...[...(item.discoveries ?? []), {}].map((clue, index) =>
+      atlasDiscoveryFields(item, clue, index, languages),
+    ),
   ].join('');
+}
+
+function atlasDiscoveryFields(item, clue, index, languages) {
+  const key = 'atlas' + index;
+  const language = state.campaign?.manifestEntry?.defaultLanguage ?? languages[0];
+  const images = (item.images ?? []).map((image) => [image.url, image.alt || image.url]);
+  const sessions = (state.campaign?.sessions ?? []).map((s) => [
+    s.id,
+    localized(s.title, language) || s.id,
+  ]);
+  if (clue.sessionId && !sessions.some(([id]) => id === clue.sessionId))
+    sessions.push([clue.sessionId, clue.sessionId]);
+  const point = clue.marker ?? {};
+  const coordinate = (axis, label) =>
+    '<label class="field"><span>' +
+    label +
+    '</span><input type="number" step="any" min="0" max="100" name="' +
+    key +
+    axis +
+    '" value="' +
+    escapeHtml(String(point[axis] ?? '')) +
+    '"></label>';
+  return (
+    '<details class="quest-edit-update"><summary>' +
+    escapeHtml(localized(clue.title, language) || 'Add discovery') +
+    '</summary><div class="form-grid">' +
+    [
+      ...localizedFields(key + 'Title', 'Clue', clue.title, languages),
+      ...localizedFields(key + 'Body', 'Description', clue.description, languages, {
+        type: 'textarea',
+      }),
+      field(key + 'Session', 'Supporting session', clue.sessionId, {
+        type: 'select',
+        values: [['', 'No session linked'], ...sessions],
+      }),
+      field(key + 'Image', 'Annotated image', point.imageUrl, {
+        type: 'select',
+        values: [['', 'No marker'], ...images],
+      }),
+      coordinate('x', 'Horizontal position (%)'),
+      coordinate('y', 'Vertical position (%)'),
+      questReferencePicker(
+        key + 'People',
+        'NPCs',
+        (clue.npcIds ?? []).map((id) => ({ kind: 'npc', id })),
+        ['npc'],
+      ),
+      '<label class="field"><span>Gallery images</span><select multiple name="' +
+        key +
+        'Gallery">' +
+        images
+          .map(
+            ([id, label]) =>
+              '<option value="' +
+              escapeHtml(id) +
+              '"' +
+              (clue.galleryUrls?.includes(id) ? ' selected' : '') +
+              '>' +
+              escapeHtml(label) +
+              '</option>',
+          )
+          .join('') +
+        '</select></label>',
+    ].join('') +
+    '</div></details>'
+  );
+}
+
+function readAtlasDiscoveries(form, original, languages) {
+  const rows = original.discoveries ?? [];
+  if (!form.has('atlas0Session')) return rows;
+  return [...rows, {}].flatMap((clue, index) => {
+    const key = 'atlas' + index;
+    const title = questLocalizedValue(form, key + 'Title', clue.title, languages);
+    const description = questLocalizedValue(form, key + 'Body', clue.description, languages);
+    const sessionId = String(form.get(key + 'Session') ?? '');
+    const imageUrl = String(form.get(key + 'Image') ?? '');
+    const npcIds = form.getAll(key + 'People').map((value) => String(value).slice('npc:'.length));
+    const galleryUrls = form.getAll(key + 'Gallery').map(String);
+    const coords = ['x', 'y'].map((axis) => String(form.get(key + axis) ?? '').trim());
+    if (
+      index === rows.length &&
+      ![
+        ...Object.values(title),
+        ...Object.values(description),
+        sessionId,
+        imageUrl,
+        ...coords,
+        ...npcIds,
+        ...galleryUrls,
+      ].some(Boolean)
+    )
+      return [];
+    if (!Object.values(title).some(Boolean) || (!sessionId && index === rows.length))
+      throw new Error('Choose a session and title for the discovery.');
+    const next = { ...clue, title, description, sessionId };
+    delete next.marker;
+    if (npcIds.length || clue.npcIds) next.npcIds = npcIds;
+    if (galleryUrls.length || clue.galleryUrls) next.galleryUrls = galleryUrls;
+    if (imageUrl) {
+      if (
+        !original.images?.some((image) => image.url === imageUrl) ||
+        coords.some(
+          (value) =>
+            value === '' ||
+            !Number.isFinite(Number(value)) ||
+            Number(value) < 0 ||
+            Number(value) > 100,
+        )
+      )
+        throw new Error('Choose a map image and two coordinates from 0 to 100.');
+      next.marker = { imageUrl, x: Number(coords[0]), y: Number(coords[1]) };
+    } else if (index === rows.length && coords.some(Boolean))
+      throw new Error('Choose a map image and two coordinates from 0 to 100.');
+    return [next];
+  });
 }
 
 const QUEST_EDITOR_STATES = ['rumour', 'active', 'paused', 'completed', 'failed', 'abandoned'];
@@ -4295,6 +4415,7 @@ async function buildEntity(type, form, original = {}) {
       updates,
     };
   }
+  const discoveries = readAtlasDiscoveries(form, original, languages);
   const image = await uploadSelectedImage('image', 'maps');
   return {
     ...original,
@@ -4305,13 +4426,14 @@ async function buildEntity(type, form, original = {}) {
     explorationStatus: form.get('status').toString(),
     images: image
       ? [
+          ...(original.images ?? []).filter((entry) => entry.url !== image.path),
           {
             url: image.path,
             alt: localized(localizedFormValue(form, 'name', '', languages), languages[0]),
           },
         ]
       : (original.images ?? []),
-    discoveries: original.discoveries ?? [],
+    discoveries,
   };
 }
 
