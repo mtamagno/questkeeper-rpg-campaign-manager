@@ -123,14 +123,6 @@
                 </ul>
               }
               @for (decision of row.decisions; track $index) {
-                <p>
-                  <strong>{{ uiText.text('relationshipDetail.choice') }}</strong> ·
-                  {{ decision.choice }}
-                </p>
-                <p>
-                  <strong>{{ uiText.text('relationshipDetail.response') }}</strong> ·
-                  {{ decision.response }}
-                </p>
                 <a
                   [routerLink]="[
                     '/',
@@ -140,7 +132,7 @@
                     decision.target,
                   ]"
                   [queryParams]="{ session: row.session.id }"
-                  >{{ uiText.text('relationshipDetail.historyTitle') }}</a
+                  >{{ uiText.text('relationshipDetail.historyTitle') }} · {{ decision.title }}</a
                 >
               }
               @if (row.changes.length) {

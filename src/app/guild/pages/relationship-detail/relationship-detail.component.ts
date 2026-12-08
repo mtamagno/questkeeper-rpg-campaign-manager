@@ -127,9 +127,7 @@ export class RelationshipDetailComponent {
   });
 
   private readonly router = inject(Router);
-  private readonly requestedSession = toSignal(
-    this.route.queryParamMap.pipe(map((params) => params.get('session'))),
-  );
+  private readonly query = toSignal(this.route.queryParamMap);
   readonly historySessions = computed(() => {
     const bond = this.relationship();
     if (!bond) return [];
@@ -149,13 +147,32 @@ export class RelationshipDetailComponent {
       .sort((a, b) => a.sessionNumber - b.sessionNumber);
   });
   readonly selectedSession = computed(() =>
-    this.historySessions().find((session) => session.id === this.requestedSession()),
+    this.historySessions().find((session) => session.id === this.query()?.get('session')),
   );
+  readonly hasHistory = computed(() => {
+    const bond = this.relationship();
+    return (
+      !!bond &&
+      [
+        bond.sharedEvents,
+        bond.quotes,
+        bond.history,
+        bond.evolution,
+        bond.promiseHistory,
+        bond.sharedMemories,
+      ].some((entries) => entries?.length)
+    );
+  });
+  readonly readingHistory = computed(
+    () =>
+      this.hasHistory() && (this.query()?.get('view') === 'history' || !!this.selectedSession()),
+  );
+
   selectSession(id: string): void {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParamsHandling: 'merge',
-      queryParams: { session: id || null },
+      queryParams: { view: 'history', session: id || null },
     });
   }
   private inSession<T extends { readonly sessionId: string }>(
