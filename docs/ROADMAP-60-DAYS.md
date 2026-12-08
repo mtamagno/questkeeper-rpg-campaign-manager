@@ -210,7 +210,7 @@ linked evidence, and #154 tracks the remaining Quest Log release check.
 | Day         | Commit 1                                                            | Commit 2                                                             |
 | ----------- | ------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | 29 · 06 Dec | [x] `feat: expand NPC dossiers with encounters motives and changes` | [x] `feat: add public knowledge versus GM truth presentation`        |
-| 30 · 07 Dec | [ ] `feat: create interactive NPC relationship histories`           | [ ] `feat: connect NPC opinions to sessions and player choices`      |
+| 30 · 07 Dec | [x] `feat: create interactive NPC relationship histories`           | [x] `feat: connect NPC opinions to sessions and player choices`      |
 | 31 · 08 Dec | [x] `feat: add annotated maps with discovered markers`              | [x] `feat: connect map markers to sessions NPCs clues and galleries` |
 | 32 · 09 Dec | [ ] `feat: build clue board for evidence suspects and questions`    | [ ] `feat: add spoiler-aware connections and theory tracking`        |
 | 33 · 10 Dec | [ ] `feat: extend quests with promises and obligations`             | [ ] `feat: show consequences and ownership without task-app clutter` |
