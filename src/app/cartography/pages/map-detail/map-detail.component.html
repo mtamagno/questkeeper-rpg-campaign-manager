@@ -30,7 +30,7 @@
     </section>
     @for (sheet of atlasSheets(); track sheet.image.url) {
       <figure class="map-detail__atlas">
-        <img [src]="sheet.image.url" [alt]="sheet.image.alt" />
+        <img loading="lazy" decoding="async" [src]="sheet.image.url" [alt]="sheet.image.alt" />
         @for (pin of sheet.pins; track pin.index) {
           <button
             type="button"
@@ -68,6 +68,25 @@
                 {{ $index + 1 }}. {{ discovery.title | bilingual }}
               </h3>
               <p class="map-detail__discovery-desc">{{ discovery.description | bilingual }}</p>
+              @if (evidence()[$index]; as links) {
+                <div class="map-detail__links">
+                  @if (links.session; as session) {
+                    <a [routerLink]="['/', campaignId(), 'campaign', 'story', session.id]"
+                      >{{ uiText.text('chronicle.sessionSummary.readStory') }} ·
+                      {{ session.title | bilingual }}</a
+                    >
+                  }
+                  @for (person of links.people; track person.id) {
+                    <a [routerLink]="['/', campaignId(), 'npcs', person.id]">{{ person.name }}</a>
+                  }
+                </div>
+                @if (links.images.length) {
+                  <app-image-gallery
+                    [images]="links.images"
+                    [galleryTitle]="uiText.text('mapDetail.gallery')"
+                  />
+                }
+              }
             </article>
           }
         </div>

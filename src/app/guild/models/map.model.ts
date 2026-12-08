@@ -10,6 +10,8 @@ export interface Discovery {
   readonly title: BilingualText;
   readonly description: BilingualText;
   readonly sessionId: string;
+  readonly npcIds?: readonly string[];
+  readonly galleryUrls?: readonly string[];
   readonly marker?: { readonly imageUrl: string; readonly x: number; readonly y: number };
 }
 

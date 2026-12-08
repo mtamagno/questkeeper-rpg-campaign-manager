@@ -232,3 +232,14 @@
   outline: 3px solid #e8ba47;
   outline-offset: 3px;
 }
+
+.map-detail__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}

@@ -76,6 +76,19 @@ export class MapDetailComponent {
       .filter((sheet) => sheet.pins.length);
   });
 
+  readonly evidence = computed(() => {
+    const location = this.location();
+    const sessions = new Map(this.dataService.sessions().map((session) => [session.id, session]));
+    const npcs = this.dataService.npcs();
+    return (
+      location?.discoveries.map((clue) => ({
+        session: sessions.get(clue.sessionId),
+        people: npcs.filter((npc) => clue.npcIds?.includes(npc.id)),
+        images: location.images.filter((image) => clue.galleryUrls?.includes(image.url)),
+      })) ?? []
+    );
+  });
+
   focusDiscovery(index: number): void {
     const target = document.getElementById('discovery-' + index);
     target?.focus({ preventScroll: true });
