@@ -28,6 +28,25 @@
       <h2 class="map-detail__section-title">📜 {{ uiText.text('mapDetail.description') }}</h2>
       <p class="map-detail__description">{{ loc.description | bilingual }}</p>
     </section>
+    @for (sheet of atlasSheets(); track sheet.image.url) {
+      <figure class="map-detail__atlas">
+        <img [src]="sheet.image.url" [alt]="sheet.image.alt" />
+        @for (pin of sheet.pins; track pin.index) {
+          <button
+            type="button"
+            class="map-detail__pin"
+            [style.--x]="pin.x + '%'"
+            [style.--y]="pin.y + '%'"
+            [attr.aria-label]="pin.index + 1 + '. ' + (pin.title | bilingual)"
+            [title]="pin.title | bilingual"
+            [attr.aria-controls]="'discovery-' + pin.index"
+            (click)="focusDiscovery(pin.index)"
+          >
+            {{ pin.index + 1 }}
+          </button>
+        }
+      </figure>
+    }
     @if (loc.images.length > 0) {
       <section class="map-detail__section">
         <app-image-gallery
@@ -44,8 +63,10 @@
         </p>
         <div class="map-detail__discoveries">
           @for (discovery of loc.discoveries; track discovery.sessionId + '-' + $index) {
-            <article class="map-detail__discovery" [id]="'discovery-' + $index">
-              <h3 class="map-detail__discovery-title">{{ discovery.title | bilingual }}</h3>
+            <article class="map-detail__discovery" tabindex="-1" [id]="'discovery-' + $index">
+              <h3 class="map-detail__discovery-title">
+                {{ $index + 1 }}. {{ discovery.title | bilingual }}
+              </h3>
               <p class="map-detail__discovery-desc">{{ discovery.description | bilingual }}</p>
             </article>
           }

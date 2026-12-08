@@ -55,6 +55,33 @@ export class MapDetailComponent {
     return this.dataService.getMapById(id)();
   });
 
+  readonly atlasSheets = computed(() => {
+    const location = this.location();
+    return (location?.images ?? [])
+      .map((image) => ({
+        image,
+        pins: (location?.discoveries ?? []).flatMap((discovery, index) => {
+          const marker = discovery.marker;
+          if (
+            !marker ||
+            marker.imageUrl !== image.url ||
+            ![marker.x, marker.y].every(
+              (value) => Number.isFinite(value) && value >= 0 && value <= 100,
+            )
+          )
+            return [];
+          return [{ index, title: discovery.title, ...marker }];
+        }),
+      }))
+      .filter((sheet) => sheet.pins.length);
+  });
+
+  focusDiscovery(index: number): void {
+    const target = document.getElementById('discovery-' + index);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'center' });
+  }
+
   /** Whether data is still loading. */
   readonly isLoading: Signal<boolean> = this.dataService.isLoading;
 

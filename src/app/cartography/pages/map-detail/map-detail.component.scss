@@ -201,3 +201,34 @@
     }
   }
 }
+
+.map-detail__atlas {
+  position: relative;
+  margin: 1.5rem 0;
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+}
+.map-detail__pin {
+  position: absolute;
+  left: clamp(1.15rem, var(--x), calc(100% - 1.15rem));
+  top: clamp(1.15rem, var(--y), calc(100% - 1.15rem));
+  transform: translate(-50%, -50%);
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  font: bold 1rem/1 system-ui;
+  color: white;
+  background: #42233c;
+  border: 2px solid white;
+  box-shadow: 0 1px 5px #171222;
+  cursor: pointer;
+}
+.map-detail__pin:focus-visible,
+.map-detail__discovery:focus {
+  outline: 3px solid #e8ba47;
+  outline-offset: 3px;
+}
