@@ -3,7 +3,16 @@ import { link, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const kinds = ['identity', 'portrait', 'level', 'relationship', 'keepsake', 'memory'];
+const kinds = [
+  'identity',
+  'portrait',
+  'level',
+  'relationship',
+  'keepsake',
+  'memory',
+  'promise',
+  'epilogue',
+];
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const present = (v) => typeof v === 'string' && v.trim().length > 0;
 const digest = (b) => createHash('sha256').update(b).digest('hex');

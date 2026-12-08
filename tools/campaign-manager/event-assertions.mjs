@@ -114,7 +114,7 @@ export function inspectEventLedger(ledger) {
  * A local editorial preview. The caller must acquire the viewer grant separately.
  * Exclude event-level labels and actor/source IDs which may identify hidden people.
  */
-export function knowledgeAt(ledger, viewer, cutoff) {
+export function knowledgeAt(ledger, viewer, cutoff, onVisible) {
   inspectEventLedger(ledger);
   requireValue(audience(viewer) && timestamp(cutoff), 'Supply a valid viewer and UTC cutoff');
   const permits = (scope) =>
@@ -148,7 +148,11 @@ export function knowledgeAt(ledger, viewer, cutoff) {
           source: { kind: claim.source.kind, locator: claim.source.locator },
         });
     }
-    for (const [id, fact] of current) if (!removed.has(id)) facts.push(fact);
+    for (const [id, fact] of current) {
+      if (removed.has(id)) continue;
+      facts.push(fact);
+      onVisible?.(id, fact);
+    }
   }
   return { cutoff, viewer, facts, datePolicy: 'Unknown acquisition dates are omitted.' };
 }

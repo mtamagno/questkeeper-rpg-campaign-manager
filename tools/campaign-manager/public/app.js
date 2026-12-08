@@ -2742,6 +2742,8 @@ function entityForm(type, item = {}) {
         hint: 'Optional. Used on the profile and as an artwork proportion reference.',
       }),
       entityAiImportPanel(type, languages),
+      section('Past life'),
+      '<details class="field--wide"><summary>Read an inherited character archive</summary><label class="field"><span>Choose a private legacy JSON file</span><input type="file" accept=".json,application/json" data-legacy-reader></label><div data-legacy-preview aria-live="polite"></div></details>',
       section('Character sheet'),
       field('level', 'Level', item.sheet?.level ?? 1, { type: 'number', min: 1 }),
       ...identityFields.map((definition) => rulesetIdentityField(definition, item.sheet)),
@@ -6348,6 +6350,61 @@ fields.addEventListener('click', (event) => {
   processSessionNotes(button.dataset.aiNotes === 'images').catch((error) =>
     toast(error.message, true),
   );
+});
+
+fields.addEventListener('change', async (event) => {
+  const input = event.target.closest('[data-legacy-reader]');
+  if (!input) return;
+  const panel = input.closest('details').querySelector('[data-legacy-preview]');
+  const file = input.files[0];
+  panel.replaceChildren();
+  if (!file) return;
+  try {
+    if (file.size > 32 * 1024 * 1024) throw Error();
+    const pkg = JSON.parse(await file.text());
+    if (input.files[0] !== file) return;
+    if (pkg.format !== 'character-legacy' || pkg.version !== 1 || !Array.isArray(pkg.records))
+      throw Error();
+    const cards = pkg.records.map((record) => {
+      if (
+        ![record.title, record.text, record.credit, record.license].every(
+          (s) => typeof s === 'string',
+        )
+      )
+        throw Error();
+      const card = document.createElement('article');
+      const heading = document.createElement('h4');
+      const excerpt = document.createElement('p');
+      const credit = document.createElement('small');
+      heading.textContent = record.title;
+      excerpt.textContent = record.text;
+      credit.textContent = record.credit + ' · ' + record.license;
+      card.append(heading, excerpt, credit);
+      if (
+        record.kind === 'portrait' &&
+        typeof record.image === 'string' &&
+        /^(iVBOR|\/9j\/|UklGR)/.test(record.image)
+      ) {
+        const image = document.createElement('img');
+        image.src =
+          'data:image/' +
+          (record.image.startsWith('iVBOR')
+            ? 'png'
+            : record.image.startsWith('/9j/')
+              ? 'jpeg'
+              : 'webp') +
+          ';base64,' +
+          record.image;
+        image.alt = record.text;
+        image.style.maxWidth = '100%';
+        card.append(image);
+      }
+      return card;
+    });
+    panel.replaceChildren(...cards);
+  } catch {
+    if (input.files[0] === file) panel.textContent = 'Could not read the character archive.';
+  }
 });
 
 fields.addEventListener('change', (event) => {

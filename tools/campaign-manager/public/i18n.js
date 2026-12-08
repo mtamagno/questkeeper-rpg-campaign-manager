@@ -1,6 +1,10 @@
 (function () {
   const STORAGE_KEY = 'questkeeper-manager-language';
   const it = {
+    'Past life': 'Vita precedente',
+    'Read an inherited character archive': 'Leggi i ricordi ereditati del personaggio',
+    'Choose a private legacy JSON file': 'Scegli un archivio personale JSON',
+    'Could not read the character archive.': 'Impossibile leggere l’archivio del personaggio.',
     'Atlas discoveries': 'Scoperte sulla mappa',
     'Add discovery': 'Aggiungi scoperta',
     Clue: 'Indizio',
