@@ -493,6 +493,11 @@
     padding-block: 0.4rem;
     font-weight: bold;
   }
+  > a {
+    display: block;
+    width: fit-content;
+    padding-block: 0.4rem;
+  }
   li + li {
     margin-block-start: 0.45rem;
   }

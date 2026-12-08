@@ -193,7 +193,7 @@ export class NpcDetailComponent {
       {
         encounters: Set<string>;
         changes: Set<string>;
-        decisions: { source: string; target: string; choice: string; response: string }[];
+        decisions: { source: string; target: string; title: string }[];
       }
     >();
     for (const edge of this.dataService.getRelationshipsForEntity(npc.id)()) {
@@ -214,8 +214,7 @@ export class NpcDetailComponent {
           entries.get(e.sessionId)?.decisions.push({
             source: edge.sourceId,
             target: edge.targetId,
-            choice: this.campaignLocale.resolve(e.decision.choice),
-            response: this.campaignLocale.resolve(e.decision.response),
+            title: this.campaignLocale.resolve(e.title),
           });
       }
       for (const e of edge.evolution ?? [])

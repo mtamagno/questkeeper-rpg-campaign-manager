@@ -5,320 +5,358 @@
   </div>
 } @else if (relationship(); as rel) {
   <article class="rel-detail">
-    <app-language-toggle />
-
-    <!-- Dual avatar header -->
     <header class="rel-detail__header">
-      @if (sourceEntity(); as source) {
-        <div class="rel-detail__entity">
-          <img
-            class="rel-detail__avatar"
-            [src]="source.profileImageUrl ?? source.avatar.url"
-            [alt]="source.name"
-            (error)="$event.target.src = 'assets/images/placeholders/placeholder-portrait.svg'"
-            loading="lazy"
-            decoding="async"
-          />
-          <span class="rel-detail__entity-name">{{ source.name }}</span>
-        </div>
-      }
-
-      <div class="rel-detail__bond">
-        <span class="rel-detail__bond-icon">⚡</span>
-        <span class="rel-detail__bond-type">{{ relationshipTypeLabel() }}</span>
-        @if (rel.isBidirectional) {
-          <span class="rel-detail__bond-bidi"
-            >↔ {{ uiText.text('relationshipDetail.mutual') }}</span
-          >
+      <div class="rel-detail__portraits" aria-hidden="true">
+        @for (person of [sourceEntity(), targetEntity()]; track $index) {
+          @if (person) {
+            <img
+              class="rel-detail__avatar"
+              [src]="person.profileImageUrl ?? person.avatar.url"
+              alt=""
+              (error)="$event.target.src = 'assets/images/placeholders/placeholder-portrait.svg'"
+              loading="eager"
+              decoding="async"
+            />
+          }
         }
       </div>
-
-      @if (targetEntity(); as target) {
-        <div class="rel-detail__entity">
-          <img
-            class="rel-detail__avatar"
-            [src]="target.profileImageUrl ?? target.avatar.url"
-            [alt]="target.name"
-            (error)="$event.target.src = 'assets/images/placeholders/placeholder-portrait.svg'"
-            loading="lazy"
-            decoding="async"
-          />
-          <span class="rel-detail__entity-name">{{ target.name }}</span>
-        </div>
-      }
+      <div class="rel-detail__identity">
+        <h1>
+          {{ sourceEntity()?.name ?? rel.sourceId }} <span>·</span>
+          {{ targetEntity()?.name ?? rel.targetId }}
+        </h1>
+        <p>
+          {{ relationshipTypeLabel() }}
+          @if (rel.isBidirectional) {
+            · {{ uiText.text('relationshipDetail.mutual') }}
+          }
+        </p>
+      </div>
+      <app-language-toggle />
     </header>
 
-    <!-- Description -->
-    <section class="rel-detail__section">
-      <p class="rel-detail__description">{{ rel.description | bilingual }}</p>
-      @if (rel.partyPerception; as perception) {
-        <aside class="rel-detail__party-perception">
-          <span>
-            {{ uiText.text('relationshipDetail.partyReading') }} ·
-            {{ partyPerceptionLabel() }}
-          </span>
-          <strong>
-            {{ uiText.text('relationshipDetail.partyReadingHelp') }}
-          </strong>
-          <p>{{ perception.basis | bilingual }}</p>
-        </aside>
-      }
-    </section>
-
-    <!-- A single bond type can contain several directional feelings per person. -->
-    @if (perspectives().length > 0) {
-      <section class="rel-detail__section" aria-labelledby="relationship-feelings-heading">
-        <h2 id="relationship-feelings-heading" class="rel-detail__section-title">
-          💠 {{ uiText.text('relationshipDetail.feelingsTitle') }}
-        </h2>
-        <p class="rel-detail__section-intro">
-          {{ uiText.text('relationshipDetail.feelingsHelp') }}
-        </p>
-        <div class="rel-detail__perspectives">
-          @for (perspective of perspectives(); track perspective.entity.id) {
-            <article class="rel-detail__perspective">
-              <header class="rel-detail__perspective-header">
-                <img
-                  [src]="perspective.entity.profileImageUrl ?? perspective.entity.avatar.url"
-                  [alt]="perspective.entity.name"
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div>
-                  <span>{{ uiText.text('relationshipDetail.pointOfView') }}</span>
-                  <h3>{{ perspective.entity.name }}</h3>
-                </div>
-              </header>
-              <div class="rel-detail__feeling-list">
-                @for (feeling of perspective.feelings; track feeling.label.en) {
-                  <div class="rel-detail__feeling-card">
-                    <div class="rel-detail__feeling-heading">
-                      <strong>{{ feeling.label | bilingual }}</strong>
-                      <span
-                        class="rel-detail__feeling-meter"
-                        role="img"
-                        [attr.aria-label]="
-                          uiText.text('relationshipDetail.intensity', {
-                            value: normalizeFeelingIntensity(feeling.intensity),
-                          })
-                        "
-                      >
-                        @for (step of feelingScale; track step) {
-                          <i
-                            [class.is-active]="step <= normalizeFeelingIntensity(feeling.intensity)"
-                          ></i>
-                        }
-                      </span>
-                    </div>
-                    <p>{{ feeling.reason | bilingual }}</p>
-                  </div>
-                }
-              </div>
-            </article>
-          }
-        </div>
-      </section>
-    }
-
     @if (historySessions().length) {
-      <div class="rel-detail__history-filter">
-        <label
-          ><span>{{ uiText.text('memoryGallery.session') }}</span>
-          <select #sessionFilter (change)="selectSession(sessionFilter.value)">
-            <option value="" [selected]="!selectedSession()">
-              {{ uiText.text('memoryGallery.allSessions') }}
-            </option>
-            @for (session of historySessions(); track session.id) {
-              <option [value]="session.id" [selected]="selectedSession()?.id === session.id">
-                {{ session.sessionNumber }} · {{ session.title | bilingual }}
-              </option>
-            }
-          </select>
-        </label>
-        @if (selectedSession(); as session) {
-          <a [routerLink]="['/', campaignId(), 'campaign', 'story', session.id]"
-            >{{ uiText.text('chronicle.sessionSummary.readStory') }} ·
-            {{ session.title | bilingual }}</a
-          >
+      <nav
+        class="rel-detail__views"
+        [attr.aria-label]="uiText.text('commandBar.routeLabels.relationships')"
+      >
+        <a
+          [routerLink]="[]"
+          [queryParams]="{ view: null, session: null }"
+          queryParamsHandling="merge"
+          [attr.aria-current]="readingHistory() ? null : 'page'"
+          >{{ uiText.text('relationshipDetail.overview') }}</a
+        >
+        <a
+          [routerLink]="[]"
+          [queryParams]="{ view: 'history', session: selectedSession()?.id ?? null }"
+          queryParamsHandling="merge"
+          [attr.aria-current]="readingHistory() ? 'page' : null"
+          >{{ uiText.text('relationshipDetail.historyTitle') }}</a
+        >
+      </nav>
+    }
+
+    @if (!readingHistory()) {
+      <section class="rel-detail__section">
+        <p class="rel-detail__description">{{ rel.description | bilingual }}</p>
+        @if (rel.partyPerception; as perception) {
+          <aside class="rel-detail__party-perception">
+            <span>
+              {{ uiText.text('relationshipDetail.partyReading') }} ·
+              {{ partyPerceptionLabel() }}
+            </span>
+            <strong>
+              {{ uiText.text('relationshipDetail.partyReadingHelp') }}
+            </strong>
+            <p>{{ perception.basis | bilingual }}</p>
+          </aside>
         }
-      </div>
-    }
-    @if (sharedMemories().length > 0) {
-      <section class="rel-detail__section" aria-labelledby="relationship-memories-heading">
-        <h2 id="relationship-memories-heading" class="rel-detail__section-title">
-          ✦ {{ uiText.text('relationshipDetail.sharedMemories') }}
-        </h2>
-        <p class="rel-detail__section-intro">
-          {{ uiText.text('relationshipDetail.sharedMemoriesHelp') }}
-        </p>
-        <div class="rel-detail__memory-links">
-          @for (memory of sharedMemories(); track memory.id) {
-            <a [routerLink]="['/', campaignId() ?? '', 'memories', memory.id]">
-              <span>{{ memory.sessionId }}</span
-              ><strong>{{ memory.title | bilingual }}</strong
-              ><small>{{ uiText.text('relationshipDetail.openMemory') }}</small>
-            </a>
-          }
-        </div>
       </section>
-    }
 
-    <!-- Shared Events Timeline -->
-    @if (sharedEvents().length > 0) {
-      <section class="rel-detail__section">
-        <h2 class="rel-detail__section-title">
-          📜 {{ uiText.text('relationshipDetail.sharedEvents') }}
-        </h2>
-        <div class="rel-detail__timeline">
-          @for (event of sharedEvents(); track $index) {
-            <div class="rel-detail__event">
-              <span class="rel-detail__event-dot"></span>
-              <div class="rel-detail__event-content">
-                <h3 class="rel-detail__event-title">{{ event.title | bilingual }}</h3>
-                <p class="rel-detail__event-description">{{ event.description | bilingual }}</p>
-                @if (event.decision; as decision) {
-                  <dl class="rel-detail__decision">
-                    <dt>{{ uiText.text('relationshipDetail.choice') }}</dt>
-                    <dd>{{ decision.choice | bilingual }}</dd>
-                    <dt>{{ uiText.text('relationshipDetail.response') }}</dt>
-                    <dd>{{ decision.response | bilingual }}</dd>
-                  </dl>
-                }
-                <span class="rel-detail__event-session">{{ event.sessionId }}</span>
-              </div>
-            </div>
-          }
-        </div>
-      </section>
-    }
-
-    <!-- Quotes -->
-    @if (quotes().length > 0) {
-      <section class="rel-detail__section">
-        <h2 class="rel-detail__section-title">
-          💬 {{ uiText.text('relationshipDetail.memorableWords') }}
-        </h2>
-        <div class="rel-detail__quotes">
-          @for (quote of quotes(); track $index) {
-            <blockquote class="rel-detail__quote">
-              <p class="rel-detail__quote-text">"{{ quote.text | bilingual }}"</p>
-              <footer class="rel-detail__quote-attribution">
-                — {{ getSpeakerName(quote.speakerId) }}
-              </footer>
-            </blockquote>
-          }
-        </div>
-      </section>
-    }
-
-    @if (history().length > 0 || promiseHistory().length > 0) {
-      <section class="rel-detail__section" aria-labelledby="relationship-history-heading">
-        <h2 id="relationship-history-heading" class="rel-detail__section-title">
-          ◫ {{ uiText.text('relationshipDetail.historyTitle') }}
-        </h2>
-        <p class="rel-detail__section-intro">{{ uiText.text('relationshipDetail.historyHelp') }}</p>
-        @if (history().length > 0) {
-          <div class="rel-detail__history">
-            @for (entry of history(); track $index) {
-              <article class="rel-detail__history-entry">
-                <header>
-                  <strong>{{ entry.sessionId }}</strong>
-                </header>
-                <dl class="rel-detail__dimensions">
-                  @for (
-                    dimension of [
-                      { key: 'trust', label: 'relationshipDetail.trust', value: entry.trust },
-                      { key: 'tension', label: 'relationshipDetail.tension', value: entry.tension },
-                      {
-                        key: 'affection',
-                        label: 'relationshipDetail.affection',
-                        value: entry.affection,
-                      },
-                    ];
-                    track dimension.key
-                  ) {
-                    @if (dimension.value !== undefined) {
-                      <div>
-                        <dt>{{ uiText.text(dimension.label) }}</dt>
-                        <dd>
-                          <span
-                            class="rel-detail__dimension-meter"
-                            role="img"
-                            [attr.aria-label]="
-                              uiText.text('relationshipDetail.dimensionValue', {
-                                label: uiText.text(dimension.label),
-                                value: normalizeHistoryValue(dimension.value),
-                              })
-                            "
-                          >
-                            @for (step of [1, 2, 3, 4, 5]; track step) {
-                              <i
-                                [class.is-active]="step <= normalizeHistoryValue(dimension.value)"
-                              ></i>
-                            }
-                          </span>
-                        </dd>
-                      </div>
-                    }
+      <!-- A single bond type can contain several directional feelings per person. -->
+      @if (perspectives().length > 0) {
+        <section class="rel-detail__section" aria-labelledby="relationship-feelings-heading">
+          <h2 id="relationship-feelings-heading" class="rel-detail__section-title">
+            {{ uiText.text('relationshipDetail.feelingsTitle') }}
+          </h2>
+          <p class="rel-detail__section-intro">
+            {{ uiText.text('relationshipDetail.feelingsHelp') }}
+          </p>
+          <div class="rel-detail__perspectives">
+            @for (perspective of perspectives(); track perspective.entity.id) {
+              <article class="rel-detail__perspective">
+                <h3 class="rel-detail__perspective-header">{{ perspective.entity.name }}</h3>
+                <div class="rel-detail__feeling-list">
+                  @for (feeling of perspective.feelings; track $index) {
+                    <details class="rel-detail__feeling-card">
+                      <summary class="rel-detail__feeling-heading">
+                        <strong>{{ feeling.label | bilingual }}</strong>
+                        <span
+                          class="rel-detail__feeling-meter"
+                          role="img"
+                          [attr.aria-label]="
+                            uiText.text('relationshipDetail.intensity', {
+                              value: normalizeFeelingIntensity(feeling.intensity),
+                            })
+                          "
+                        >
+                          @for (step of feelingScale; track step) {
+                            <i
+                              [class.is-active]="
+                                step <= normalizeFeelingIntensity(feeling.intensity)
+                              "
+                            ></i>
+                          }
+                        </span>
+                      </summary>
+                      <p>{{ feeling.reason | bilingual }}</p>
+                    </details>
                   }
-                </dl>
-                <p>{{ entry.note | bilingual }}</p>
-              </article>
-            }
-          </div>
-        }
-        @if (promiseHistory().length > 0) {
-          <div class="rel-detail__promises">
-            @for (
-              promise of promiseHistory();
-              track promise.promiseId + promise.sessionId + promise.status
-            ) {
-              <article class="rel-detail__promise">
-                <div>
-                  <strong>{{ promise.label | bilingual }}</strong
-                  ><span [attr.data-status]="promise.status">{{
-                    uiText.text('relationshipDetail.promiseStatuses.' + promise.status)
-                  }}</span>
                 </div>
-                @if (promise.note) {
-                  <p>{{ promise.note | bilingual }}</p>
-                }
-                <small>{{ promise.sessionId }}</small>
               </article>
             }
           </div>
+        </section>
+      }
+    } @else {
+      @if (!selectedSession()) {
+        <ol
+          class="rel-detail__session-index"
+          [attr.aria-label]="uiText.text('memoryGallery.allSessions')"
+        >
+          @for (entry of historySessions(); track entry.id) {
+            <li>
+              <a
+                [routerLink]="[]"
+                [queryParams]="{ view: 'history', session: entry.id }"
+                queryParamsHandling="merge"
+              >
+                <span class="rel-detail__session-number">
+                  @if (entry.chapter; as chapter) {
+                    {{ uiText.text('memoryGallery.session') }} {{ chapter.sessionNumber }}
+                  }
+                </span>
+                <span class="rel-detail__session-name">
+                  <strong>{{
+                    entry.chapter ? (entry.chapter.title | bilingual) : entry.id
+                  }}</strong>
+                  @if (entry.highlight; as highlight) {
+                    <small>{{ highlight | bilingual }}</small>
+                  }
+                </span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          }
+        </ol>
+      } @else if (selectedSession(); as entry) {
+        <header class="rel-detail__session-header">
+          <a
+            class="rel-detail__session-index-link"
+            [routerLink]="[]"
+            [queryParams]="{ view: 'history', session: null }"
+            queryParamsHandling="merge"
+            >← {{ uiText.text('memoryGallery.allSessions') }}</a
+          >
+          <h2>
+            @if (entry.chapter; as chapter) {
+              {{ chapter.sessionNumber }} · {{ chapter.title | bilingual }}
+            } @else {
+              {{ entry.id }}
+            }
+          </h2>
+          @if (entry.chapter) {
+            <a
+              class="rel-detail__chapter-link"
+              [routerLink]="['/', campaignId(), 'campaign', 'story', entry.id]"
+              >{{ uiText.text('chronicle.sessionSummary.readStory') }}</a
+            >
+          }
+        </header>
+        @if (sharedMemories().length > 0) {
+          <section class="rel-detail__section" aria-labelledby="relationship-memories-heading">
+            <h2 id="relationship-memories-heading" class="rel-detail__section-title">
+              {{ uiText.text('relationshipDetail.sharedMemories') }}
+            </h2>
+            <p class="rel-detail__section-intro">
+              {{ uiText.text('relationshipDetail.sharedMemoriesHelp') }}
+            </p>
+            <div class="rel-detail__memory-links">
+              @for (memory of sharedMemories(); track memory.id) {
+                <a [routerLink]="['/', campaignId() ?? '', 'memories', memory.id]">
+                  <strong>{{ memory.title | bilingual }}</strong
+                  ><small>{{ uiText.text('relationshipDetail.openMemory') }}</small>
+                </a>
+              }
+            </div>
+          </section>
         }
-      </section>
-    }
 
-    <!-- Evolution -->
-    @if (evolution().length > 0) {
-      <section class="rel-detail__section">
-        <h2 class="rel-detail__section-title">
-          📈 {{ uiText.text('relationshipDetail.evolution') }}
-        </h2>
-        <div class="rel-detail__evolution">
-          @for (evo of evolution(); track $index) {
-            <div class="rel-detail__evo-entry">
-              <div class="rel-detail__evo-change">
-                @if (evo.fromType) {
-                  <span class="rel-detail__evo-type">{{ formatEvolutionType(evo.fromType) }}</span>
-                  <span class="rel-detail__evo-arrow">→</span>
-                }
-                @if (evo.toType) {
-                  <span class="rel-detail__evo-type rel-detail__evo-type--current">{{
-                    formatEvolutionType(evo.toType)
-                  }}</span>
+        <!-- Shared Events Timeline -->
+        @if (sharedEvents().length > 0) {
+          <section class="rel-detail__section">
+            <h2 class="rel-detail__section-title">
+              {{ uiText.text('relationshipDetail.sharedEvents') }}
+            </h2>
+            <div class="rel-detail__timeline">
+              @for (event of sharedEvents(); track $index) {
+                <div class="rel-detail__event">
+                  <span class="rel-detail__event-dot"></span>
+                  <div class="rel-detail__event-content">
+                    <h3 class="rel-detail__event-title">{{ event.title | bilingual }}</h3>
+                    <p class="rel-detail__event-description">{{ event.description | bilingual }}</p>
+                    @if (event.decision; as decision) {
+                      <details class="rel-detail__decision">
+                        <summary>{{ uiText.text('relationshipDetail.choice') }}</summary>
+                        <p>{{ decision.choice | bilingual }}</p>
+                        <p>
+                          <strong>{{ uiText.text('relationshipDetail.response') }}</strong> ·
+                          {{ decision.response | bilingual }}
+                        </p>
+                      </details>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+        <!-- Quotes -->
+        @if (quotes().length > 0) {
+          <section class="rel-detail__section">
+            <h2 class="rel-detail__section-title">
+              {{ uiText.text('relationshipDetail.memorableWords') }}
+            </h2>
+            <div class="rel-detail__quotes">
+              @for (quote of quotes(); track $index) {
+                <blockquote class="rel-detail__quote">
+                  <p class="rel-detail__quote-text">"{{ quote.text | bilingual }}"</p>
+                  <footer class="rel-detail__quote-attribution">
+                    — {{ getSpeakerName(quote.speakerId) }}
+                  </footer>
+                </blockquote>
+              }
+            </div>
+          </section>
+        }
+
+        @if (history().length > 0 || promiseHistory().length > 0) {
+          <section class="rel-detail__section" aria-labelledby="relationship-history-heading">
+            <h2 id="relationship-history-heading" class="rel-detail__section-title">
+              {{ uiText.text('relationshipDetail.historyTitle') }}
+            </h2>
+            <p class="rel-detail__section-intro">
+              {{ uiText.text('relationshipDetail.historyHelp') }}
+            </p>
+            @if (history().length > 0) {
+              <div class="rel-detail__history">
+                @for (entry of history(); track $index) {
+                  <article class="rel-detail__history-entry">
+                    <dl class="rel-detail__dimensions">
+                      @for (
+                        dimension of [
+                          { key: 'trust', label: 'relationshipDetail.trust', value: entry.trust },
+                          {
+                            key: 'tension',
+                            label: 'relationshipDetail.tension',
+                            value: entry.tension,
+                          },
+                          {
+                            key: 'affection',
+                            label: 'relationshipDetail.affection',
+                            value: entry.affection,
+                          },
+                        ];
+                        track dimension.key
+                      ) {
+                        @if (dimension.value !== undefined) {
+                          <div>
+                            <dt>{{ uiText.text(dimension.label) }}</dt>
+                            <dd>
+                              <span
+                                class="rel-detail__dimension-meter"
+                                role="img"
+                                [attr.aria-label]="
+                                  uiText.text('relationshipDetail.dimensionValue', {
+                                    label: uiText.text(dimension.label),
+                                    value: normalizeHistoryValue(dimension.value),
+                                  })
+                                "
+                              >
+                                @for (step of [1, 2, 3, 4, 5]; track step) {
+                                  <i
+                                    [class.is-active]="
+                                      step <= normalizeHistoryValue(dimension.value)
+                                    "
+                                  ></i>
+                                }
+                              </span>
+                            </dd>
+                          </div>
+                        }
+                      }
+                    </dl>
+                    <p>{{ entry.note | bilingual }}</p>
+                  </article>
                 }
               </div>
-              @if (evo.note ?? evo.summary; as account) {
-                <p class="rel-detail__evo-note">{{ account | bilingual }}</p>
+            }
+            @if (promiseHistory().length > 0) {
+              <div class="rel-detail__promises">
+                @for (
+                  promise of promiseHistory();
+                  track promise.promiseId + promise.sessionId + promise.status
+                ) {
+                  <article class="rel-detail__promise">
+                    <div>
+                      <strong>{{ promise.label | bilingual }}</strong
+                      ><span [attr.data-status]="promise.status">{{
+                        uiText.text('relationshipDetail.promiseStatuses.' + promise.status)
+                      }}</span>
+                    </div>
+                    @if (promise.note) {
+                      <p>{{ promise.note | bilingual }}</p>
+                    }
+                  </article>
+                }
+              </div>
+            }
+          </section>
+        }
+
+        <!-- Evolution -->
+        @if (evolution().length > 0) {
+          <section class="rel-detail__section">
+            <h2 class="rel-detail__section-title">
+              {{ uiText.text('relationshipDetail.evolution') }}
+            </h2>
+            <div class="rel-detail__evolution">
+              @for (evo of evolution(); track $index) {
+                <div class="rel-detail__evo-entry">
+                  <div class="rel-detail__evo-change">
+                    @if (evo.fromType) {
+                      <span class="rel-detail__evo-type">{{
+                        formatEvolutionType(evo.fromType)
+                      }}</span>
+                      <span class="rel-detail__evo-arrow">→</span>
+                    }
+                    @if (evo.toType) {
+                      <span class="rel-detail__evo-type rel-detail__evo-type--current">{{
+                        formatEvolutionType(evo.toType)
+                      }}</span>
+                    }
+                  </div>
+                  @if (evo.note ?? evo.summary; as account) {
+                    <p class="rel-detail__evo-note">{{ account | bilingual }}</p>
+                  }
+                </div>
               }
-              <span class="rel-detail__evo-session">{{ evo.sessionId }}</span>
             </div>
-          }
-        </div>
-      </section>
+          </section>
+        }
+      }
     }
 
     <!-- Back link -->
