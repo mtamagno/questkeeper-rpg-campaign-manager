@@ -44,17 +44,27 @@ export function openRegistry(bytes, trustedDigest) {
   return registry;
 }
 export function searchRegistry(registry, { query = '', license, source, channel } = {}) {
-  return registry.records.filter(
-    (r) =>
-      r.state === 'listed' &&
-      (channel ? r.channel === channel : r.channel !== 'local') &&
-      (!license ||
-        (r.rights.every((f) => f.license === license) && r.manifest.license === license)) &&
-      (!source ||
-        r.manifest.provenance.source === source ||
-        r.rights.some((f) => f.source === source)) &&
-      (r.manifest.name + ' ' + r.manifest.id).toLowerCase().includes(query.toLowerCase()),
-  );
+  return registry.records
+    .filter(
+      (r) =>
+        r.state === 'listed' &&
+        (channel ? r.channel === channel : r.channel !== 'local') &&
+        (!license ||
+          (r.rights.every((f) => f.license === license) && r.manifest.license === license)) &&
+        (!source ||
+          r.manifest.provenance.source === source ||
+          r.rights.some((f) => f.source === source)) &&
+        (r.manifest.name + ' ' + r.manifest.id).toLowerCase().includes(query.toLowerCase()),
+    )
+    .map(({ manifest, sha256, rights, channel, state }) => ({
+      manifest,
+      sha256,
+      rights,
+      channel,
+      state,
+      reportGuide:
+        'https://github.com/mtamagno/questkeeper-rpg-campaign-manager/blob/main/docs/SHOWCASE-REPORTS.md',
+    }));
 }
 export function previewRegistryPackage(registry, id, version, bytes, environment, installed) {
   const r = registry.records.find(

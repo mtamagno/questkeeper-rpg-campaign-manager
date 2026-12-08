@@ -1,7 +1,7 @@
 # Original package registry
 
 The original **Paper** theme is the first curated entry. Its package ID is `original.paper`,
-version `1.0.0`. It requests no permissions. The archive is produced by the [creator preflight](CREATOR-PREFLIGHT.md).
+version `1.0.0`. [Report an issue with this entry privately](SHOWCASE-REPORTS.md). It requests no permissions. The archive is produced by the [creator preflight](CREATOR-PREFLIGHT.md).
 Download a trusted revision of the example registry and take its SHA-256 from an independently trusted
 release or source checkout. A checksum delivered only by the mirror cannot authenticate that mirror.
 The registry CLI accepts the pinned snapshot and prints search results or an update review.
