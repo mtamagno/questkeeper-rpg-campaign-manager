@@ -2487,6 +2487,12 @@ function relationshipLines(item, kind, language) {
         entry.sessionId,
         localized(entry.title, language),
         localized(entry.description, language),
+        ...(entry.decision
+          ? [
+              localized(entry.decision.choice, language),
+              localized(entry.decision.response, language),
+            ]
+          : []),
       ].join(' | '),
     );
   }
@@ -2550,9 +2556,12 @@ function relationshipLines(item, kind, language) {
     );
   }
   return (item.evolution ?? []).map((entry) =>
-    [entry.sessionId, entry.fromType ?? '', entry.toType, localized(entry.note, language)].join(
-      ' | ',
-    ),
+    [
+      entry.sessionId,
+      entry.fromType ?? '',
+      entry.toType ?? '',
+      localized(entry.note ?? entry.summary, language),
+    ].join(' | '),
   );
 }
 
@@ -2598,7 +2607,11 @@ function relationshipForm(kind, item = {}) {
         `relationshipEvents__${language}`,
         `Shared events · ${languageName(language)} (${language})`,
         relationshipLines(item, 'events', language).join('\n'),
-        { type: 'textarea', hint: 'One per line: session ID | title | description.', wide: true },
+        {
+          type: 'textarea',
+          hint: 'Session ID | title | description | player choice (optional) | perceived response (optional).',
+          wide: true,
+        },
       ),
       field(
         `relationshipQuotes__${language}`,
@@ -3984,11 +3997,23 @@ function buildRelationship(form, original = {}, kind = 'party') {
       reason: localizedRelationshipPart(perspectiveRows, languages, index, 3),
     });
   }
-  const sharedEvents = (eventRows[primary] ?? []).map((row, index) => ({
-    sessionId: row[0],
-    title: localizedRelationshipPart(eventRows, languages, index, 1),
-    description: localizedRelationshipPart(eventRows, languages, index, 2),
-  }));
+  const sharedEvents = (eventRows[primary] ?? []).map((row, index) => {
+    const event = {
+      sessionId: row[0],
+      title: localizedRelationshipPart(eventRows, languages, index, 1),
+      description: localizedRelationshipPart(eventRows, languages, index, 2),
+    };
+    const choice = localizedRelationshipPart(eventRows, languages, index, 3);
+    const response = localizedRelationshipPart(eventRows, languages, index, 4);
+    if (languages.some((language) => Boolean(choice[language]) !== Boolean(response[language])))
+      throw new Error('Record both the choice and the perceived response.');
+    if (Object.values(choice).some(Boolean)) {
+      if (!(state.campaign?.sessions ?? []).some((session) => session.id === event.sessionId))
+        throw new Error('Choose a published source session.');
+      event.decision = { choice, response };
+    }
+    return event;
+  });
   const quotes = (quoteRows[primary] ?? []).map((row, index) => ({
     sessionId: row[0],
     speakerId: row[1],
@@ -3997,7 +4022,7 @@ function buildRelationship(form, original = {}, kind = 'party') {
   const evolution = (evolutionRows[primary] ?? []).map((row, index) => ({
     sessionId: row[0],
     ...(row[1] ? { fromType: row[1] } : {}),
-    toType: row[2] || form.get('relationshipType'),
+    ...(row[2] ? { toType: row[2] } : {}),
     note: localizedRelationshipPart(evolutionRows, languages, index, 3),
   }));
   const historyValue = (value) => {

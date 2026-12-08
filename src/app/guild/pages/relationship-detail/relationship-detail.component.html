@@ -176,6 +176,14 @@
               <div class="rel-detail__event-content">
                 <h3 class="rel-detail__event-title">{{ event.title | bilingual }}</h3>
                 <p class="rel-detail__event-description">{{ event.description | bilingual }}</p>
+                @if (event.decision; as decision) {
+                  <dl class="rel-detail__decision">
+                    <dt>{{ uiText.text('relationshipDetail.choice') }}</dt>
+                    <dd>{{ decision.choice | bilingual }}</dd>
+                    <dt>{{ uiText.text('relationshipDetail.response') }}</dt>
+                    <dd>{{ decision.response | bilingual }}</dd>
+                  </dl>
+                }
                 <span class="rel-detail__event-session">{{ event.sessionId }}</span>
               </div>
             </div>
@@ -297,11 +305,15 @@
                   <span class="rel-detail__evo-type">{{ formatEvolutionType(evo.fromType) }}</span>
                   <span class="rel-detail__evo-arrow">→</span>
                 }
-                <span class="rel-detail__evo-type rel-detail__evo-type--current">{{
-                  formatEvolutionType(evo.toType)
-                }}</span>
+                @if (evo.toType) {
+                  <span class="rel-detail__evo-type rel-detail__evo-type--current">{{
+                    formatEvolutionType(evo.toType)
+                  }}</span>
+                }
               </div>
-              <p class="rel-detail__evo-note">{{ evo.note | bilingual }}</p>
+              @if (evo.note ?? evo.summary; as account) {
+                <p class="rel-detail__evo-note">{{ account | bilingual }}</p>
+              }
               <span class="rel-detail__evo-session">{{ evo.sessionId }}</span>
             </div>
           }

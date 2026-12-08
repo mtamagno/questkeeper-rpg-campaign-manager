@@ -576,3 +576,15 @@
     overflow-wrap: anywhere;
   }
 }
+
+.rel-detail__decision {
+  border-inline-start: 0.2rem solid currentColor;
+  padding-inline-start: 1rem;
+  dt {
+    font-weight: bold;
+  }
+  dd {
+    margin: 0.25rem 0 0.75rem;
+    overflow-wrap: anywhere;
+  }
+}

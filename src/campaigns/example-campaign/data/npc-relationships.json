@@ -30,6 +30,26 @@
           }
         ]
       }
+    ],
+    "sharedEvents": [
+      {
+        "sessionId": "session-1",
+        "title": { "en": "The unlit lantern", "it": "La lanterna spenta" },
+        "description": {
+          "en": "The seal on the letter matched the mark in the housing Aria opened.",
+          "it": "Il sigillo sulla lettera corrispondeva al marchio nella lanterna aperta da Aria."
+        },
+        "decision": {
+          "choice": {
+            "en": "Aria opened the lantern to inspect the mechanism.",
+            "it": "Aria ha aperto la lanterna per esaminarne il meccanismo."
+          },
+          "response": {
+            "en": "Rowan recognized the marks and admitted that another light had failed.",
+            "it": "Rowan ha riconosciuto i simboli e ammesso che si era già spenta un’altra luce."
+          }
+        }
+      }
     ]
   },
   {

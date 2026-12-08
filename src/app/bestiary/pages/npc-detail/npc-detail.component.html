@@ -122,6 +122,27 @@
                   }
                 </ul>
               }
+              @for (decision of row.decisions; track $index) {
+                <p>
+                  <strong>{{ uiText.text('relationshipDetail.choice') }}</strong> ·
+                  {{ decision.choice }}
+                </p>
+                <p>
+                  <strong>{{ uiText.text('relationshipDetail.response') }}</strong> ·
+                  {{ decision.response }}
+                </p>
+                <a
+                  [routerLink]="[
+                    '/',
+                    campaignId(),
+                    'relationships',
+                    decision.source,
+                    decision.target,
+                  ]"
+                  [queryParams]="{ session: row.session.id }"
+                  >{{ uiText.text('relationshipDetail.historyTitle') }}</a
+                >
+              }
               @if (row.changes.length) {
                 <h4>{{ uiText.text('npcDetail.dossier.changes') }}</h4>
                 <ul>
