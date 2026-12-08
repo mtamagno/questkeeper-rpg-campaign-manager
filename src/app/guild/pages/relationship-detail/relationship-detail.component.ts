@@ -5,7 +5,7 @@
  */
 
 import { Component, ChangeDetectionStrategy, inject, computed, type Signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
@@ -126,7 +126,6 @@ export class RelationshipDetailComponent {
     return this.resolveEntity(rel.targetId);
   });
 
-  private readonly router = inject(Router);
   private readonly query = toSignal(this.route.queryParamMap);
   readonly historySessions = computed(() => {
     const bond = this.relationship();
@@ -141,40 +140,26 @@ export class RelationshipDetailComponent {
         ...(bond.sharedMemories ?? []),
       ].map((row) => row.sessionId),
     );
-    return this.dataService
-      .sessions()
-      .filter((session) => ids.has(session.id))
-      .sort((a, b) => a.sessionNumber - b.sessionNumber);
+    const sessions = new Map(this.dataService.sessions().map((session) => [session.id, session]));
+    const highlights = new Map<string, SharedEvent['title']>();
+    for (const event of [...(bond.sharedEvents ?? []), ...(bond.sharedMemories ?? [])]) {
+      if (!highlights.has(event.sessionId)) highlights.set(event.sessionId, event.title);
+    }
+    return Array.from(ids, (id) => ({
+      id,
+      chapter: sessions.get(id),
+      highlight: highlights.get(id),
+    })).sort((a, b) => (b.chapter?.sessionNumber ?? -1) - (a.chapter?.sessionNumber ?? -1));
   });
   readonly selectedSession = computed(() =>
     this.historySessions().find((session) => session.id === this.query()?.get('session')),
   );
-  readonly hasHistory = computed(() => {
-    const bond = this.relationship();
-    return (
-      !!bond &&
-      [
-        bond.sharedEvents,
-        bond.quotes,
-        bond.history,
-        bond.evolution,
-        bond.promiseHistory,
-        bond.sharedMemories,
-      ].some((entries) => entries?.length)
-    );
-  });
   readonly readingHistory = computed(
     () =>
-      this.hasHistory() && (this.query()?.get('view') === 'history' || !!this.selectedSession()),
+      this.historySessions().length > 0 &&
+      (this.query()?.get('view') === 'history' || !!this.selectedSession()),
   );
 
-  selectSession(id: string): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParamsHandling: 'merge',
-      queryParams: { view: 'history', session: id || null },
-    });
-  }
   private inSession<T extends { readonly sessionId: string }>(
     entries: readonly T[] | undefined,
   ): readonly T[] {

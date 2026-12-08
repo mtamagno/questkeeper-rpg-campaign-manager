@@ -20,7 +20,7 @@ Never request private GM notes as implicit AI context. Public bundles do not inc
 
 ## Trace a change to the table
 
-The relationship opens on its current description and feelings. Expand a feeling to read its explanation. Open the history view, then choose a published session to see the events, changes and memories recorded for that chapter. Open its chapter link to read what happened. Returning with the browser restores the filter. Select all sessions to read the full history.
+The relationship opens on its current description and feelings. Expand a feeling to read its explanation. Open the history view for a list of sessions, most recent first. Select a session to read its events, changes and memories, or follow its chapter link. Use All sessions to return to the list. Older entries without a published chapter remain available under their recorded session ID.
 
 When a player's choice prompted an observable response, enter both in the shared event. In the Manager, the format is `session ID | title | description | player choice | perceived response`. The last two columns are optional together. Use a published session ID and keep corresponding events in the same order across languages. Describe what the party saw or heard. A later revelation can have its own dated entry.
 
