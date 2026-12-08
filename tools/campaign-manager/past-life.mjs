@@ -75,6 +75,7 @@ export function pastLife(ledger, selection) {
       credit: item.credit,
       license: item.license,
       alt: item.alt ?? null,
+      image: item.image ?? null,
     });
     if (item.selected !== true || !approved) continue;
     const row = {

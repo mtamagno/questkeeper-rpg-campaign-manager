@@ -63,6 +63,14 @@ test('endpoint knowledge, unanimous current consent and inherited record boundar
   item.grants[0].allow = false;
   assert.equal(pastLife(ledger, options).archive, null);
   item.grants[0].allow = true;
+  item.image = 'iVBORw0KGgo=';
+  item.alt = 'A sketch of the bell';
+  const revised = pastLife(ledger, options);
+  assert.equal(revised.archive, null);
+  assert.equal(revised.preview[0].image, item.image);
+  assert.equal(revised.preview[0].alt, item.alt);
+  delete item.image;
+  delete item.alt;
   claim.statement = 'Corrected account';
   assert.equal(pastLife(ledger, options).archive, null);
 });
