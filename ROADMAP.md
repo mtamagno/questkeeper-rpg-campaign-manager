@@ -365,6 +365,19 @@ campaign-to-campaign character legacies, optional collaborative hosting and a
 larger ecosystem of community-made themes and original adventure frameworks.
 They are directions, not promises, until the 2.0 foundations prove dependable.
 
+### Parallel pilot · Run a campaign entirely in the browser
+
+The [hosted campaign epic](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/173) explores a free, opt-in service for groups that want to prepare sessions and publish from a browser. Local and self-hosted groups keep their account-free workflow. This pilot has its own backlog and can advance alongside the dated delivery plan.
+
+| Stage              | What a group can do                                                                                                 | GitHub work                                                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Foundations        | Use different roles at different tables. Operators can measure costs, cap uploads and recover drafts and media.     | [Accounts and permissions](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/174) · [Free pilot operating limits](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/180) |
+| Authoring          | Create and edit private campaign data from a second device. Load published data into a versioned Companion.         | [Browser workspace](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/175) · [Portable Companion runtime](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/176)         |
+| First publication  | Preview the player edition, publish it on QuestKeeper or on a GM-owned GitHub Pages site, and roll back a revision. | [Managed publication](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/177) · [Independent static site](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/178)          |
+| After pilot review | Publish to an existing FTPS web host or connect a custom domain to a managed campaign.                              | [External hosting](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/179) · [Custom domains](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/181)                      |
+
+The [external GM pilot](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/101) supplies feedback before wider access. Its release exercise uses two accounts and two campaigns, checks that secret material stays private, and updates the Companion from one GitHub release while preserving authored content. The external copy must remain readable during a Manager outage. Broader rollout depends on measured cost and successful backup restoration.
+
 ## Help shape the journey
 
 This roadmap is a direction, not a locked quest log. Bug reports,
