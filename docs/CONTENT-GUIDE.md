@@ -359,3 +359,7 @@ npm run build
 
 Then browse every route, test each configured language, export a PDF and verify
 direct page reloads on your hosting provider.
+
+## Evidence on the clue board
+
+Give each published map discovery its source session, an identifiable title and a description in the campaign's configured locales. Preserve the difference between observed facts and character interpretations. See the [clue board guide](CLUE-BOARD.md).

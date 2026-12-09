@@ -275,3 +275,7 @@ For the public profile and the separate local GM note, see [NPC dossiers](NPC-DO
 - [Prepare or read a consented past-life archive](PAST-LIFE.md).
 - [Connect a local tool with a scoped grant](LOCAL-INTEGRATION-API.md).
 - [Record a player's choice and the NPC's observed response](NPC-DOSSIERS.md#trace-a-change-to-the-table).
+
+## Bring an existing archive
+
+Stage an original [Markdown vault](MARKDOWN-IMPORT.md) or [Foundry export](FOUNDRY-IMPORT.md), then [preview, apply and undo](IMPORT-LIBRARY.md) changes in the local campaign library. Review audience and rights before using imported material in a published entry.

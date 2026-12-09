@@ -1,0 +1,98 @@
+:host {
+  display: block;
+}
+.board {
+  max-width: 76rem;
+  margin: auto;
+  display: grid;
+  gap: 1.2rem;
+  color: var(--qk-color-text);
+  overflow-wrap: anywhere;
+}
+header,
+form,
+li,
+.cutoff {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  flex-wrap: wrap;
+}
+header {
+  justify-content: space-between;
+}
+h1,
+h2,
+summary {
+  color: var(--qk-color-emphasis);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+section {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  background: var(--qk-color-surface);
+  border: 1px solid var(--qk-color-border);
+  border-radius: 0.6rem;
+  padding: clamp(0.85rem, 2vw, 1.5rem);
+}
+details,
+li {
+  border-top: 1px solid var(--qk-color-border-subtle);
+  padding-block: 0.35rem;
+}
+summary {
+  cursor: pointer;
+  align-content: center;
+  min-height: 44px;
+}
+details p {
+  margin-block: 0 0.6rem;
+}
+a {
+  color: var(--qk-color-accent-text);
+  text-underline-offset: 0.2em;
+}
+form {
+  align-items: end;
+}
+label {
+  min-width: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+form label:has(input) {
+  flex: 1 1 16rem;
+}
+input,
+select,
+button {
+  box-sizing: border-box;
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.4rem 0.65rem;
+  background: var(--qk-color-surface-raised);
+  color: var(--qk-color-text);
+  border: 1px solid var(--qk-color-border-strong);
+  border-radius: 0.35rem;
+}
+button {
+  cursor: pointer;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li span {
+  flex: 1 1 12rem;
+}
+.board :is(a, summary, input, select, button):focus-visible {
+  outline: 2px solid var(--qk-color-focus);
+  outline-offset: 2px;
+}

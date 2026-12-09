@@ -1476,6 +1476,31 @@
             }
           }
         },
+        "clueBoard": {
+          "title": "Clue board",
+          "cutoff": "Show discoveries through",
+          "evidence": "Evidence from the table",
+          "empty": "No discoveries recorded for these sessions.",
+          "notes": "Investigation notes",
+          "device": "Your notes stay in this browser for this campaign.",
+          "kind": "Type",
+          "question": "Open question",
+          "suspect": "Suspect",
+          "note": "Your note",
+          "add": "Add",
+          "remove": "Remove",
+          "theories": "Theories",
+          "theory": "Your theory",
+          "source": "Linked evidence",
+          "related": "Related note (optional)",
+          "none": "None",
+          "needEvidence": "A published discovery is needed to link a theory.",
+          "status": "Assessment at selected session",
+          "open": "Open",
+          "supported": "Supported",
+          "dismissed": "Dismissed",
+          "storageError": "Browser storage is unavailable. These notes last for this visit."
+        },
         "relationshipDetail": {
           "loading": "Consulting the chronicles...",
           "mutual": "Mutual",
@@ -3003,6 +3028,31 @@
               "memento": "Ricordo"
             }
           }
+        },
+        "clueBoard": {
+          "title": "Bacheca degli indizi",
+          "cutoff": "Mostra le scoperte fino a",
+          "evidence": "Prove raccolte al tavolo",
+          "empty": "Nessuna scoperta registrata per queste sessioni.",
+          "notes": "Appunti di indagine",
+          "device": "I tuoi appunti restano in questo browser per questa campagna.",
+          "kind": "Tipo",
+          "question": "Domanda aperta",
+          "suspect": "Sospettato",
+          "note": "Il tuo appunto",
+          "add": "Aggiungi",
+          "remove": "Rimuovi",
+          "theories": "Teorie",
+          "theory": "La tua teoria",
+          "source": "Prova collegata",
+          "related": "Appunto collegato (facoltativo)",
+          "none": "Nessuno",
+          "needEvidence": "Per collegare una teoria serve una scoperta pubblicata.",
+          "status": "Valutazione alla sessione selezionata",
+          "open": "Aperta",
+          "supported": "Avvalorata",
+          "dismissed": "Scartata",
+          "storageError": "Archivio del browser non disponibile. Gli appunti durano per questa visita."
         },
         "relationshipDetail": {
           "loading": "Consulto le cronache...",
