@@ -161,11 +161,27 @@ export async function applyImport(root, stage, choices, approved) {
     time: new Date().toISOString(),
   });
 }
-export async function undoImport(root, expected) {
+async function undoStates(root, expected) {
   const current = await readLibrary(root);
   if (current.revision !== expected || !current.receipt?.digest)
     fail('Later edits or a rollback exist. Review the current revision first.');
   const prior = await revision(root, current.receipt.previous);
+  return { current, prior };
+}
+export async function previewUndo(root, expected) {
+  const { current, prior } = await undoStates(root, expected);
+  const old = new Map(prior.records.map((r) => [r.id, r]));
+  return {
+    revision: expected,
+    restoreFrom: prior.revision,
+    removed: current.records.filter((r) => !old.has(r.id)).map((r) => r.id),
+    restored: current.records
+      .filter((r) => old.has(r.id) && hash(r) !== hash(old.get(r.id)))
+      .map((r) => r.id),
+  };
+}
+export async function undoImport(root, expected) {
+  const { current, prior } = await undoStates(root, expected);
   return publishRevision(root, current, prior.records, {
     undo: expected,
     previous: current.revision,
@@ -178,6 +194,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     const root = libraryPath(campaign);
     const read = async (p) => JSON.parse(await readFile(p, 'utf8'));
     if (action === 'list') console.log(JSON.stringify(await readLibrary(root), null, 2));
+    else if (action === 'preview-undo')
+      console.log(JSON.stringify(await previewUndo(root, Number(file)), null, 2));
     else if (action === 'undo') console.log((await undoImport(root, Number(file))).receipt);
     else if (action === 'preview' || action === 'apply') {
       const stage = await read(file),
@@ -186,7 +204,7 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
         const { after, ...summary } = previewImport(await readLibrary(root), stage, choices);
         console.log(JSON.stringify(summary, null, 2));
       } else console.log((await applyImport(root, stage, choices, approval)).receipt);
-    } else fail('Use preview, apply, list or undo.');
+    } else fail('Use preview, apply, list, preview-undo or undo.');
   } catch (e) {
     console.error(e.message);
     process.exitCode = 1;

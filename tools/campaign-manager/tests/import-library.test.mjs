@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { stagedImportId } from '../staged-import.mjs';
 import {
   checkImportSpace,
+  previewUndo,
   previewImport,
   applyImport,
   undoImport,
@@ -46,6 +47,7 @@ test('approved snapshots survive interruption, competing commits, retries and un
   const choices = { [id]: { action: 'replace' } };
   plan = await preview(choices);
   await applyImport(root, stage, choices, plan.digest);
+  assert.deepEqual((await previewUndo(root, 2)).restored, [id]);
   await assert.rejects(undoImport(root, 1));
   assert.equal((await undoImport(root, 2)).records[0].values.name.value, 'one');
   stage.records[0].links = { missing: 'none' };
