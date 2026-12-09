@@ -96,6 +96,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'campaign/clues',
+        loadComponent: () =>
+          import('./chronicle/pages/clue-board/clue-board.component').then(
+            (m) => m.ClueBoardComponent,
+          ),
+      },
+      {
         path: 'campaign/timeline',
         loadComponent: () =>
           import('./chronicle/pages/campaign-timeline/campaign-timeline.component').then(

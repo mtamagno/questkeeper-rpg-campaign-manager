@@ -1,0 +1,73 @@
+<article class="board">
+  <header>
+    <h1>{{ ui.text('clueBoard.title') }}</h1>
+    <app-language-toggle />
+  </header>
+  @if (sessions().length) {
+    <label class="cutoff"
+      >{{ ui.text('clueBoard.cutoff') }}
+      <select #horizon [value]="cutoff()" (change)="cutoff.set(horizon.value)">
+        @for (s of sessions(); track s.id) {
+          <option [value]="s.id">
+            {{ ui.text('memoryGallery.session') }} {{ s.sessionNumber }}
+          </option>
+        }
+      </select></label
+    >
+    <section aria-labelledby="board-evidence">
+      <h2 id="board-evidence">{{ ui.text('clueBoard.evidence') }}</h2>
+      @for (e of evidence(); track e.map.id + ':' + e.index) {
+        <details>
+          <summary>{{ e.item.title | bilingual }}</summary>
+          <p>{{ e.item.description | bilingual }}</p>
+          <a
+            [routerLink]="['/', campaign(), 'maps', e.map.id]"
+            [fragment]="'discovery-' + e.index"
+            >{{ e.map.name | bilingual }}</a
+          >
+          ·
+          <a [routerLink]="['/', campaign(), 'campaign', 'story', e.item.sessionId]">{{
+            ui.text('chronicle.sessionSummary.readStory')
+          }}</a>
+        </details>
+      } @empty {
+        <p>{{ ui.text('clueBoard.empty') }}</p>
+      }
+    </section>
+    <section aria-labelledby="board-notes">
+      <h2 id="board-notes">{{ ui.text('clueBoard.notes') }}</h2>
+      <p>{{ ui.text('clueBoard.device') }}</p>
+      <form (submit)="$event.preventDefault(); add(type.value, note.value) && (note.value = '')">
+        <label
+          >{{ ui.text('clueBoard.kind')
+          }}<select #type>
+            <option value="question">{{ ui.text('clueBoard.question') }}</option>
+            <option value="suspect">{{ ui.text('clueBoard.suspect') }}</option>
+          </select></label
+        >
+        <label>{{ ui.text('clueBoard.note') }}<input #note maxlength="500" required /></label
+        ><button type="submit">{{ ui.text('clueBoard.add') }}</button>
+      </form>
+      <ul>
+        @for (n of visibleNotes(); track n.id) {
+          <li>
+            <strong>{{ ui.text('clueBoard.' + n.kind) }}</strong
+            ><span>{{ n.text }}</span
+            ><button
+              type="button"
+              (click)="remove(n.id)"
+              [attr.aria-label]="ui.text('clueBoard.remove') + ' · ' + n.text"
+            >
+              {{ ui.text('clueBoard.remove') }}
+            </button>
+          </li>
+        }
+      </ul>
+      @if (storageError()) {
+        <p role="status">{{ ui.text('clueBoard.storageError') }}</p>
+      }
+    </section>
+  } @else if (data.isCurrentCampaignLoaded()) {
+    <p>{{ ui.text('clueBoard.empty') }}</p>
+  }
+</article>
