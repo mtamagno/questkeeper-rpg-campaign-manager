@@ -1489,6 +1489,16 @@
           "note": "Your note",
           "add": "Add",
           "remove": "Remove",
+          "theories": "Theories",
+          "theory": "Your theory",
+          "source": "Linked evidence",
+          "related": "Related note (optional)",
+          "none": "None",
+          "needEvidence": "A published discovery is needed to link a theory.",
+          "status": "Assessment at selected session",
+          "open": "Open",
+          "supported": "Supported",
+          "dismissed": "Dismissed",
           "storageError": "Browser storage is unavailable. These notes last for this visit."
         },
         "relationshipDetail": {
@@ -3032,6 +3042,16 @@
           "note": "Il tuo appunto",
           "add": "Aggiungi",
           "remove": "Rimuovi",
+          "theories": "Teorie",
+          "theory": "La tua teoria",
+          "source": "Prova collegata",
+          "related": "Appunto collegato (facoltativo)",
+          "none": "Nessuno",
+          "needEvidence": "Per collegare una teoria serve una scoperta pubblicata.",
+          "status": "Valutazione alla sessione selezionata",
+          "open": "Aperta",
+          "supported": "Avvalorata",
+          "dismissed": "Scartata",
           "storageError": "Archivio del browser non disponibile. Gli appunti durano per questa visita."
         },
         "relationshipDetail": {

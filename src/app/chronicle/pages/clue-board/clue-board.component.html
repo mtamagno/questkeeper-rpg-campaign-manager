@@ -67,6 +67,81 @@
         <p role="status">{{ ui.text('clueBoard.storageError') }}</p>
       }
     </section>
+    <section aria-labelledby="board-theories">
+      <h2 id="board-theories">{{ ui.text('clueBoard.theories') }}</h2>
+      @if (evidence().length) {
+        <form
+          (submit)="
+            $event.preventDefault();
+            addTheory(theory.value, proof.value, related.value) && (theory.value = '')
+          "
+        >
+          <label>{{ ui.text('clueBoard.theory') }}<input #theory maxlength="500" required /></label>
+          <label
+            >{{ ui.text('clueBoard.source')
+            }}<select #proof required>
+              @for (e of evidence(); track e.id) {
+                <option [value]="e.id">{{ e.item.title | bilingual }}</option>
+              }
+            </select></label
+          >
+          <label
+            >{{ ui.text('clueBoard.related')
+            }}<select #related>
+              <option value="">{{ ui.text('clueBoard.none') }}</option>
+              @for (n of visibleNotes(); track n.id) {
+                <option [value]="n.id">{{ n.text }}</option>
+              }
+            </select></label
+          >
+          <button type="submit">{{ ui.text('clueBoard.add') }}</button>
+        </form>
+      } @else {
+        <p>{{ ui.text('clueBoard.needEvidence') }}</p>
+      }
+      @for (t of theories(); track t.n.id) {
+        <details>
+          <summary>{{ t.n.text }} · {{ ui.text('clueBoard.' + t.status) }}</summary>
+          @if (t.source; as e) {
+            <p>
+              <a
+                [routerLink]="['/', campaign(), 'maps', e.map.id]"
+                [fragment]="'discovery-' + e.index"
+                >{{ e.item.title | bilingual }}</a
+              >
+            </p>
+          }
+          @if (t.related; as n) {
+            <p>{{ ui.text('clueBoard.' + n.kind) }} · {{ n.text }}</p>
+          }
+          <label
+            >{{ ui.text('clueBoard.status')
+            }}<select #state (change)="setStatus(t.n.id, state.value)">
+              @for (s of statuses; track s) {
+                <option [value]="s" [selected]="t.status === s">
+                  {{ ui.text('clueBoard.' + s) }}
+                </option>
+              }
+            </select></label
+          >
+          <ul>
+            @for (u of t.history; track u.number) {
+              <li>
+                {{ ui.text('memoryGallery.session') }} {{ u.number }} ·
+                {{ ui.text('clueBoard.' + u.status) }}
+              </li>
+            }
+          </ul>
+          <button
+            type="button"
+            (click)="remove(t.n.id)"
+            [attr.aria-label]="ui.text('clueBoard.remove') + ' · ' + t.n.text"
+          >
+            {{ ui.text('clueBoard.remove') }}
+          </button>
+        </details>
+      }
+    </section>
   } @else if (data.isCurrentCampaignLoaded()) {
     <p>{{ ui.text('clueBoard.empty') }}</p>
   }
