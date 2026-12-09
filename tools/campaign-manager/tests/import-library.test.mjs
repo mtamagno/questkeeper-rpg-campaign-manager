@@ -4,7 +4,13 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { stagedImportId } from '../staged-import.mjs';
-import { previewImport, applyImport, undoImport, readLibrary } from '../import-library.mjs';
+import {
+  checkImportSpace,
+  previewImport,
+  applyImport,
+  undoImport,
+  readLibrary,
+} from '../import-library.mjs';
 test('approved snapshots survive interruption, competing commits, retries and undo', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'qk-import-'));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -24,6 +30,9 @@ test('approved snapshots survive interruption, competing commits, retries and un
     source: { id: 'one', pointer: '1' },
     transformation: 'copy',
   };
+  assert.throws(() => checkImportSpace(65536, 1), /Insufficient disk space/);
+  assert.doesNotThrow(() => checkImportSpace(65537, 1));
+  assert.throws(() => previewImport({ revision: 0, records: [] }, {}));
   stage.records.push({ id, sourceKey: 'one', kind: 'note', values: { name: field } });
   const preview = async (choices = {}) => previewImport(await readLibrary(root), stage, choices);
   let plan = await preview();

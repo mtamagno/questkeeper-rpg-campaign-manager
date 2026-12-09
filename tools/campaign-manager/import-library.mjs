@@ -88,6 +88,8 @@ export function previewImport(current, stage, decisions = {}) {
         (f) => f.index === index && !['unmapped', 'ambiguous', 'invalid'].includes(f.code),
       ))
         problems.push(id + ': ' + issue.code + ' ' + (issue.field ?? ''));
+      if (!Object.keys(values).length)
+        problems.push(id + ': no importable fields; skip this record.');
       if (omitted.length && d.omitUnmapped !== true) problems.push(id + ': review omissions.');
       if (action === 'merge' && before) {
         next.values = { ...before.values, ...next.values };
@@ -110,15 +112,17 @@ export function previewImport(current, stage, decisions = {}) {
     problems,
     bytes,
   };
-  return { ...plan, digest: hash([plan, after]), after };
+  return { ...plan, digest: hash([stage, decisions, plan, after]), after };
+}
+export function checkImportSpace(available, bytes) {
+  if (available < bytes + 65536) fail('Insufficient disk space for a complete snapshot.');
 }
 async function publishRevision(root, current, records, receipt) {
   await mkdir(root, { recursive: true, mode: 0o700 });
   const data = { revision: current.revision + 1, records, receipt };
   const body = JSON.stringify({ data, checksum: hash(data) });
   const disk = await statfs(root);
-  if (disk.bavail * disk.bsize < Buffer.byteLength(body) + 65536)
-    fail('Insufficient disk space for a complete snapshot.');
+  checkImportSpace(disk.bavail * disk.bsize, Buffer.byteLength(body));
   const tmp = join(root, randomUUID() + '.pending');
   const f = await open(tmp, 'wx', 0o600);
   try {
