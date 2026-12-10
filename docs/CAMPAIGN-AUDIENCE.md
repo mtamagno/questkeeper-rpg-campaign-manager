@@ -99,3 +99,11 @@ artifact before putting it back online.
 
 Method references. [OWASP threat modeling](https://devguide.owasp.org/en/04-design/01-threat-modeling/).
 [RFC 9111 §5.2.2.5 on no-store](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5).
+
+## Boundary review · 10 December 2026
+
+Reviewed the earlier decision against the static delivery guide, the role contract and the OWASP Authorization Cheat Sheet. Browser passwords and the local character selector can reveal already downloaded data. Treat names in search suggestions, map thumbnails, PDF metadata, source maps, service-worker caches and archived installations as disclosures even if the primary page looks empty. A logged-in recipient can copy an authorized response. A host operator can read server-side plaintext. A local tool inherits only the operator-approved files; a configured remote provider receives only the explicitly previewed subset. Each transfer needs separate consent, retention and deletion handling.
+
+Adopt build-time exclusion for public artifacts. Require current campaign and recipient grants for future private online delivery. Defer private offline exports until #72 evaluates recovery and recipient keys. A restored backup is a private draft: publication requires review and a new authorization check. Downloaded copies cannot be recalled. The user-facing action at publication should identify who can download the output, including offline copies. See [OWASP authorization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+
+For #71, seed one original record and derived asset per restricted class using the synthetic markers in `scripts/check-audience-fixture.mjs`. Build the fixture, unpack downloads, extract PDF text and metadata, then run `node scripts/check-audience-fixture.mjs <extracted-directory>` on each public output. Include a positive control by inserting a marker into a file and its name. The scanner detects literal seeded values, including gzip/Brotli; successful results alone do not prove an unseeded real campaign is safe. Run HTTP tests for expiry, withdrawal, cached responses and direct media requests at the serving boundary. Keep protected review samples local.
