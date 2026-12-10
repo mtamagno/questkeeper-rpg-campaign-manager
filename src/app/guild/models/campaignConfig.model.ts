@@ -13,6 +13,7 @@ import { type UiTextTree } from '@guild/i18n/uiCatalog';
 
 /** A single campaign listed in the global campaigns manifest. */
 export interface CampaignManifestEntry {
+  readonly managedEntry?: boolean;
   readonly id: string;
   /** Versioned authored-content locale contract, duplicated in campaign.json. */
   readonly localeRegistry?: CampaignLocaleRegistry;

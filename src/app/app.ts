@@ -17,6 +17,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs/operators';
 
 import { SidebarComponent } from '@guild/components/sidebar/sidebar.component';
+import { CampaignEntryComponent } from '@guild/components/campaign-entry/campaign-entry.component';
 import { SiteCommandBarComponent } from '@guild/components/site-command-bar/site-command-bar.component';
 import { GuidedTourComponent } from '@guild/components/guided-tour/guided-tour.component';
 import { SFX } from '@guild/constants/sfx.constant';
@@ -94,7 +95,13 @@ function extractFirstSegment(url: string): string {
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, SidebarComponent, SiteCommandBarComponent, GuidedTourComponent],
+  imports: [
+    CampaignEntryComponent,
+    RouterOutlet,
+    SidebarComponent,
+    SiteCommandBarComponent,
+    GuidedTourComponent,
+  ],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
