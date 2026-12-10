@@ -22,6 +22,7 @@ export interface QuestUpdate {
   readonly recordedAt: string;
   readonly sessionId?: string;
   readonly state: QuestState;
+  readonly consequence?: LocalizedText;
   readonly progress: LocalizedText;
   readonly nextObjective: LocalizedText;
   readonly evidence?: ReadonlyArray<QuestReference>;
@@ -35,6 +36,11 @@ export interface Quest {
   readonly ownerCharacterIds: ReadonlyArray<string>;
   readonly audience: QuestAudience;
   readonly importance: QuestImportance;
+  readonly commitment?: {
+    readonly type: 'promise' | 'obligation';
+    readonly responsible?: ReadonlyArray<QuestReference>;
+    readonly owedTo?: ReadonlyArray<QuestReference>;
+  };
   readonly kind?: string;
   readonly title: LocalizedText;
   readonly summary: LocalizedText;
@@ -144,9 +150,15 @@ export function questFacetValues({
   return {
     state: [current.state],
     importance: [quest.importance],
-    kind: quest.kind ? [quest.kind] : [],
+    kind: [
+      ...new Set([quest.kind, quest.commitment?.type].filter((kind): kind is string => !!kind)),
+    ],
     session: references.filter((ref) => ref.kind === 'session').map((ref) => ref.id),
-    person: references
+    person: [
+      ...references,
+      ...(quest.commitment?.responsible ?? []),
+      ...(quest.commitment?.owedTo ?? []),
+    ]
       .filter((ref) => ref.kind === 'character' || ref.kind === 'npc')
       .map((ref) => ref.kind + ':' + ref.id),
     location: references.filter((ref) => ref.kind === 'location').map((ref) => ref.id),

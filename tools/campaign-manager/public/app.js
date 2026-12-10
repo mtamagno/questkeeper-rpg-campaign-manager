@@ -3065,6 +3065,26 @@ function entityForm(type, item = {}) {
       ...localizedFields('title', 'Title', item.title, languages, { required: true }),
       ...localizedFields('summary', 'Summary', item.summary, languages, { type: 'textarea' }),
       questReferencePicker('questRelated', 'People, places and sessions', item.related),
+      '<details class="field--wide"><summary>Promise or obligation</summary><div class="form-grid">' +
+        field('commitmentType', 'Commitment', item.commitment?.type ?? '', {
+          type: 'select',
+          values: [
+            ['', 'None'],
+            ['promise', 'Promise'],
+            ['obligation', 'Obligation'],
+          ],
+        }) +
+        questReferencePicker(
+          'commitmentResponsible',
+          'Who undertook it',
+          item.commitment?.responsible,
+          ['character', 'npc'],
+        ) +
+        questReferencePicker('commitmentOwedTo', 'To whom', item.commitment?.owedTo, [
+          'character',
+          'npc',
+        ]) +
+        '</div></details>',
       section('Evolution history'),
       '<p class="field field--wide form-hint">Add a new update to keep earlier history. A completed, failed or abandoned update moves the quest to the archive.</p>',
       '<div class="field--wide quest-edit-updates" data-quest-updates>' +
@@ -3307,6 +3327,13 @@ function questUpdateCard(update, languages, index) {
     localizedFields(prefix + '__progress', 'Progress', update.progress, languages, {
       type: 'textarea',
     }).join('') +
+    localizedFields(
+      prefix + '__consequence',
+      'Observed consequence',
+      update.consequence,
+      languages,
+      { type: 'textarea' },
+    ).join('') +
     localizedFields(prefix + '__objective', 'Next objective', update.nextObjective, languages, {
       type: 'textarea',
     }).join('') +
@@ -4364,6 +4391,12 @@ async function buildEntity(type, form, original = {}) {
       const prefix = 'questUpdate__' + row.dataset.questUpdateRow;
       const raw = (name) => String(form.get(prefix + '__' + name) ?? '').trim();
       const prior = knownUpdates.get(raw('id'));
+      const consequence = questLocalizedValue(
+        form,
+        prefix + '__consequence',
+        prior?.consequence,
+        languages,
+      );
       const evidence = readQuestReferences(form, prefix + '__evidence');
       const caption = questLocalizedValue(
         form,
@@ -4380,6 +4413,7 @@ async function buildEntity(type, form, original = {}) {
         : undefined;
       const update = {
         id: prior?.id ?? newQuestUpdateId(index),
+        ...(Object.values(consequence).some(Boolean) ? { consequence } : {}),
         recordedAt: raw('recordedAt'),
         state: raw('state'),
         progress: questLocalizedValue(form, prefix + '__progress', prior?.progress, languages),
@@ -4412,7 +4446,11 @@ async function buildEntity(type, form, original = {}) {
             evidence ?? [],
             image,
           ]);
-        if (snapshot(prior) !== snapshot(update)) editedHistory.add(prior.id);
+        if (
+          snapshot(prior) !== snapshot(update) ||
+          JSON.stringify(prior.consequence) !== JSON.stringify(update.consequence)
+        )
+          editedHistory.add(prior.id);
         knownUpdates.delete(prior.id);
       }
       return update;
@@ -4425,7 +4463,15 @@ async function buildEntity(type, form, original = {}) {
       throw new Error('The saved quest history is unchanged.');
     }
     const related = readQuestReferences(form, 'questRelated');
-    const { kind: previousKind, related: previousRelated, ...quest } = original;
+    const {
+      kind: previousKind,
+      related: previousRelated,
+      commitment: previousCommitment,
+      ...quest
+    } = original;
+    const commitmentType = String(form.get('commitmentType') ?? '');
+    const responsible = readQuestReferences(form, 'commitmentResponsible');
+    const owedTo = readQuestReferences(form, 'commitmentOwedTo');
     const kind = String(form.get('questKind') ?? '').trim();
     return {
       ...quest,
@@ -4436,6 +4482,15 @@ async function buildEntity(type, form, original = {}) {
       audience: String(form.get('questAudience') ?? 'party'),
       importance: String(form.get('questImportance') ?? 'standard'),
       ...(kind ? { kind } : {}),
+      ...(commitmentType
+        ? {
+            commitment: {
+              type: commitmentType,
+              ...(responsible.length ? { responsible } : {}),
+              ...(owedTo.length ? { owedTo } : {}),
+            },
+          }
+        : {}),
       ...(related.length ? { related } : {}),
       title: questLocalizedValue(form, 'title', original.title, languages),
       summary: questLocalizedValue(form, 'summary', original.summary, languages),
@@ -4799,6 +4854,29 @@ function renderQuestProposalReview(draft, language) {
           </select></label>
           ${questReviewField('progress', 'Quest progress', proposal.progress, 1000)}
           ${questReviewField('nextObjective', 'Next objective', proposal.nextObjective, 500)}
+          ${questReviewField('consequence', 'Observed consequence', proposal.consequence ?? '', 500)}
+          ${
+            creating
+              ? '<label class="field"><span>Commitment</span><select data-quest-edit="commitmentType">' +
+                [
+                  ['', 'None'],
+                  ['promise', 'Promise'],
+                  ['obligation', 'Obligation'],
+                ]
+                  .map(
+                    ([value, label]) =>
+                      '<option value="' +
+                      value +
+                      '" ' +
+                      (value === proposal.commitmentType ? 'selected' : '') +
+                      '>' +
+                      label +
+                      '</option>',
+                  )
+                  .join('') +
+                '</select></label>'
+              : ''
+          }
         `
             : ''
         }

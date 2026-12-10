@@ -1,5 +1,6 @@
 ﻿import assert from 'node:assert/strict';
 import test from 'node:test';
+import { inspectPublicFixture, marker } from '../../../scripts/check-audience-fixture.mjs';
 import {
   mkdtempSync,
   mkdirSync,
@@ -39,7 +40,7 @@ const personal = {
   ],
 };
 
-test('public projection removes protected records and exclusive images, including old manifest entries', (t) => {
+test('public projection removes protected records and exclusive images, including old manifest entries', async (t) => {
   const temp = realpathSync(tmpdir());
   const root = mkdtempSync(join(temp, 'questkeeper-projection-'));
   t.after(() => {
@@ -57,6 +58,7 @@ test('public projection removes protected records and exclusive images, includin
   put('test-campaign/data/campaign.json', { id: 'test-campaign' });
   const quest = {
     ...personal,
+    summary: { en: marker('recipient') },
     updates: [{ ...personal.updates[0], image: { url: 'images/quests/private.png' } }],
   };
   const shared = {
@@ -80,6 +82,7 @@ test('public projection removes protected records and exclusive images, includin
   put('test-campaign/data/quests/gm.json', {
     ...quest,
     id: 'gm',
+    summary: { en: marker('gm') },
     audience: 'gm',
     updates: [{ ...quest.updates[0], image: { url: 'images/quests/shared.png' } }],
   });
@@ -94,6 +97,7 @@ test('public projection removes protected records and exclusive images, includin
     put('test-campaign/images/quests/' + artifact, 'synthetic image');
   }
   const { destination, retired } = projectPublicCampaigns(root);
+  assert.deepEqual(await inspectPublicFixture(destination), []);
   const projected = join(destination, 'test-campaign');
   const manifest = JSON.parse(readFileSync(join(projected, 'data/quests/manifest.json'), 'utf8'));
   assert.deepEqual(manifest, ['shared.json']);

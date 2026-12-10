@@ -144,10 +144,25 @@ export class QuestListComponent implements OnDestroy {
   clearFacets(): void {
     this.facetFilters.set({});
   }
+  peopleNames(people: ReadonlyArray<QuestReference>): string {
+    return people.map((person) => this.referenceLabel(person)).join(', ');
+  }
+
+  responsibleNames(quest: Quest): string {
+    const people = quest.commitment?.responsible;
+    if (people?.length) return this.peopleNames(people);
+    return quest.scope === 'character'
+      ? this.ownerNames(quest.ownerCharacterIds)
+      : this.uiText.text('questLog.partyResponsibility');
+  }
+
   private facetLabel(facet: QuestFacet, value: string): string {
     if (facet === 'state') return this.stateLabel(value as QuestState);
     if (facet === 'importance') return this.importanceLabel(value as QuestImportance);
-    if (facet === 'kind') return value;
+    if (facet === 'kind')
+      return value === 'promise' || value === 'obligation'
+        ? this.uiText.text('questLog.' + value)
+        : value;
     if (facet === 'person') {
       const [kind, id] = value.split(':');
       return this.referenceLabel({ kind: kind === 'npc' ? 'npc' : 'character', id });

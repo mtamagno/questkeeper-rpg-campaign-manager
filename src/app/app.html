@@ -40,6 +40,11 @@
     [attr.aria-label]="uiText.text('app.campaignContent')"
   >
     <app-site-command-bar />
+    @if (campaignLocale.activeCampaign(); as campaign) {
+      @if (campaign.managedEntry) {
+        <app-campaign-entry [campaignId]="campaign.id" />
+      }
+    }
     <div class="app-layout__route-wrapper">
       <router-outlet />
     </div>

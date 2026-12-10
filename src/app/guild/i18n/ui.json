@@ -38,6 +38,11 @@
           "count": "Results found: {count}"
         },
         "questLog": {
+          "promise": "Promise",
+          "obligation": "Obligation",
+          "owedTo": "To",
+          "partyResponsibility": "The party",
+          "observedConsequence": "Observed consequence",
           "eyebrow": "Campaign objectives",
           "title": "Quest Log",
           "subtitle": "The party's living objectives and the evidence behind every change.",
@@ -1476,6 +1481,20 @@
             }
           }
         },
+        "campaignEntry": {
+          "heading": "Your access",
+          "loading": "Checking campaign access…",
+          "anonymous": "You can read the published campaign.",
+          "owner": "You own this campaign and can manage its members.",
+          "gm": "You can prepare and publish this campaign.",
+          "editor": "You can edit this campaign and prepare a review.",
+          "player": "You can read the campaign and material shared with you.",
+          "viewer": "You can read published chapters.",
+          "inactive": "Your access has ended. Contact the campaign owner to request access.",
+          "offline": "The service is unavailable. You can still read available public material.",
+          "manage": "Open campaign workspace",
+          "retry": "Retry"
+        },
         "clueBoard": {
           "title": "Clue board",
           "cutoff": "Show discoveries through",
@@ -1591,6 +1610,11 @@
           "count": "Risultati trovati: {count}"
         },
         "questLog": {
+          "promise": "Promessa",
+          "obligation": "Obbligo",
+          "owedTo": "Nei confronti di",
+          "partyResponsibility": "Il gruppo",
+          "observedConsequence": "Conseguenza osservata",
           "eyebrow": "Obiettivi della campagna",
           "title": "Registro delle missioni",
           "subtitle": "Gli obiettivi vivi del gruppo e le prove dietro ogni cambiamento.",
@@ -3028,6 +3052,20 @@
               "memento": "Ricordo"
             }
           }
+        },
+        "campaignEntry": {
+          "heading": "Il tuo accesso",
+          "loading": "Verifica dei permessi in corso…",
+          "anonymous": "Puoi leggere la campagna pubblicata.",
+          "owner": "La campagna è tua e puoi gestirne i membri.",
+          "gm": "Puoi preparare e pubblicare questa campagna.",
+          "editor": "Puoi modificare questa campagna e preparare una revisione.",
+          "player": "Puoi leggere la campagna e i contenuti condivisi con te.",
+          "viewer": "Puoi leggere i capitoli pubblicati.",
+          "inactive": "Il tuo accesso è terminato. Contatta il proprietario per richiederlo.",
+          "offline": "Il servizio è irraggiungibile. Puoi leggere i contenuti pubblici disponibili.",
+          "manage": "Apri lo spazio di lavoro",
+          "retry": "Riprova"
         },
         "clueBoard": {
           "title": "Bacheca degli indizi",

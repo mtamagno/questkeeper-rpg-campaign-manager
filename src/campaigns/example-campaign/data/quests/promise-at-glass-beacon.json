@@ -6,6 +6,7 @@
   "audience": "party",
   "importance": "standard",
   "kind": "promise",
+  "commitment": { "type": "promise" },
   "title": { "en": "A Promise at the Glass Beacon", "it": "Una promessa al Faro di Vetro" },
   "summary": {
     "en": "Aria and Mira agreed that neither would face the reflected flame alone.",
@@ -20,6 +21,10 @@
       "progress": {
         "en": "The promise was made beneath the broken lens.",
         "it": "La promessa è stata stretta sotto la lente infranta."
+      },
+      "consequence": {
+        "en": "Watching the reflected flame became a shared responsibility.",
+        "it": "Vegliare sulla fiamma riflessa è diventato un impegno condiviso."
       },
       "nextObjective": {
         "en": "Discover why the flame casts its shadow north.",

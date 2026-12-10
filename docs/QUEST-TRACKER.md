@@ -228,3 +228,9 @@ print, backup/import and authority-safe projection.
   presentation; it must not introduce another quest collection.
 - The GM Preparation Assistant may read approved quest records later, but it is
   neither a prerequisite nor allowed to mutate them automatically.
+
+## Promises, obligations and consequences
+
+Set optional `commitment.type` to `promise` for a voluntary undertaking or `obligation` for an established duty. Keep `kind` available for the quest's theme. Optional `responsible` and `owedTo` use character/NPC references. When the responsible people are omitted the reader uses the existing quest scope and owners. These roles never grant access. Older quests require no migration. Only annotate a commitment supported by the session record.
+
+Record a witnessed outcome in the relevant update's optional localized `consequence`, with a source session or evidence reference. Keep predictions and unaccepted requests out of this field. Local and remote AI drafts use the same schema and reviewer; the reviewer can correct or discard both the commitment type and consequence before saving.

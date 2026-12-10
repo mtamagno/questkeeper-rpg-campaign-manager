@@ -118,7 +118,12 @@ export function prepareQuestProposal(campaign, { proposal, language, edits, sess
     throw new Error('The proposed update predates the current quest update.');
   }
   const updateId = 'review-' + key;
+  const consequence = String(edits.consequence ?? proposal.consequence ?? '')
+    .trim()
+    .slice(0, 500);
+  const commitmentType = edits.commitmentType ?? proposal.commitmentType;
   const revision = {
+    ...(consequence ? { consequence: { [language]: consequence } } : {}),
     id: updateId,
     // Preserve the submitted date in a sortable timestamp; late updates on that day sort after the prior entry.
     recordedAt: current?.recordedAt.startsWith(recordedAt)
@@ -151,6 +156,9 @@ export function prepareQuestProposal(campaign, { proposal, language, edits, sess
     entity: {
       schemaVersion: 1,
       scope: proposal.scope,
+      ...(['promise', 'obligation'].includes(commitmentType)
+        ? { commitment: { type: commitmentType } }
+        : {}),
       ownerCharacterIds: proposal.ownerCharacterIds,
       audience: proposal.scope === 'character' ? 'owners' : 'party',
       importance: 'standard',
