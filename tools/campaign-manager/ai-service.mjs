@@ -22,6 +22,8 @@ const QUEST_PROPOSAL_FIELDS = {
   state: { type: 'string', enum: QUEST_STATES },
   progress: { type: 'string' },
   nextObjective: { type: 'string' },
+  commitmentType: { type: 'string', enum: ['', 'promise', 'obligation'] },
+  consequence: { type: 'string' },
   references: {
     type: 'array',
     items: {
@@ -562,6 +564,11 @@ function reviewQuestProposals(rawProposals, campaign, notes) {
       baseState: existing?.state ?? '',
       state,
       progress,
+      commitmentType:
+        operation === 'create' && ['promise', 'obligation'].includes(candidate.commitmentType)
+          ? candidate.commitmentType
+          : '',
+      consequence: normalizedEvidence(candidate.consequence).slice(0, 500),
       nextObjective: normalizedEvidence(candidate.nextObjective).slice(0, 500),
       references: references.map(({ kind, id }) => ({ kind, id })),
       evidence,
@@ -619,6 +626,7 @@ export function buildNotesPrompt({ campaign, notes, language, includeImages }) {
     'Propose public quest changes using only supplied records. A new personal quest needs explicit commitment and named owners in the source excerpt. Never infer a private goal or reference a protected quest. Use scope party with no owners, or scope character with the known owner IDs.',
     'For a new quest, use create, an empty questId and an explicitly evidenced title in the requested language. Use the existing quest ID for append-update, link or close. Use only supplied reference IDs. For link keep the current state.',
     'Quote one short verbatim excerpt from the raw notes in evidence. Never infer completion, failure, ownership or rewards. When evidence is ambiguous, set reviewOnly to true so the item is visible as a note and cannot be applied.',
+    'Propose a promise or obligation only when the notes support an undertaking. A request alone is insufficient. Report only already observed consequences with evidence. Otherwise leave commitmentType and consequence empty.',
     'Quest proposals are for review only. Never change previously saved quest history. Leave questProposals empty when the notes do not support any change.',
     'Return an empty imagePrompts array. Illustration planning is a separate, independently selectable review step.',
     `Campaign context:\n${JSON.stringify(context)}`,

@@ -10,6 +10,13 @@
     'Record both the choice and the perceived response.':
       'Indica sia la scelta sia la reazione percepita.',
     'Choose a published source session.': 'Scegli una sessione pubblicata.',
+    'Promise or obligation': 'Promessa o obbligo',
+    Commitment: 'Impegno',
+    'Who undertook it': 'Chi ha preso l’impegno',
+    'To whom': 'Nei confronti di',
+    'Observed consequence': 'Conseguenza osservata',
+    Obligation: 'Obbligo',
+    Promise: 'Promessa',
     'Atlas discoveries': 'Scoperte sulla mappa',
     'Add discovery': 'Aggiungi scoperta',
     Clue: 'Indizio',

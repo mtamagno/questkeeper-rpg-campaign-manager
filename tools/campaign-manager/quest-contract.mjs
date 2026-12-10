@@ -81,6 +81,21 @@ export function validateQuest(quest, campaign, path = `quests/${quest?.id ?? 'un
         fail(`${base}[${refIndex}].id`, `unknown ${reference.kind} "${reference.id}".`);
     }
   };
+  if (quest.commitment !== undefined) {
+    const commitment = quest.commitment;
+    if (!['promise', 'obligation'].includes(commitment?.type))
+      fail(path + '.commitment.type', 'unknown commitment type.');
+    for (const key of ['responsible', 'owedTo']) {
+      const people = commitment[key] ?? [];
+      if (
+        !Array.isArray(people) ||
+        people.some((p) => !['character', 'npc'].includes(p?.kind)) ||
+        new Set(people.map((p) => p.kind + ':' + p.id)).size !== people.length
+      )
+        fail(path + '.commitment.' + key, 'choose distinct people.');
+      validateReferences(people, path + '.commitment.' + key);
+    }
+  }
   validateReferences(quest.related, `${path}.related`);
   let previous = '';
   let previousState;
@@ -103,6 +118,20 @@ export function validateQuest(quest, campaign, path = `quests/${quest?.id ?? 'un
     previous = update.recordedAt;
     if (update.sessionId && !sessionIds.has(update.sessionId))
       fail(`${base}.sessionId`, `unknown session "${update.sessionId}".`);
+    if (update.consequence !== undefined) {
+      const value = update.consequence;
+      if (
+        !value ||
+        typeof value !== 'object' ||
+        Array.isArray(value) ||
+        !Object.values(value).length ||
+        Object.values(value).some((v) => typeof v !== 'string') ||
+        !Object.values(value).some((v) => v.trim())
+      )
+        fail(base + '.consequence', 'supply an observed outcome in a campaign language.');
+      if (!update.sessionId && !update.evidence?.length)
+        fail(base + '.consequence', 'link the session or supporting evidence.');
+    }
     validateReferences(update.evidence, `${base}.evidence`);
     if (update.image) {
       const imageUrl = String(update.image.url ?? '');

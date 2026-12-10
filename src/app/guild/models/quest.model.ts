@@ -22,6 +22,7 @@ export interface QuestUpdate {
   readonly recordedAt: string;
   readonly sessionId?: string;
   readonly state: QuestState;
+  readonly consequence?: LocalizedText;
   readonly progress: LocalizedText;
   readonly nextObjective: LocalizedText;
   readonly evidence?: ReadonlyArray<QuestReference>;
@@ -35,6 +36,11 @@ export interface Quest {
   readonly ownerCharacterIds: ReadonlyArray<string>;
   readonly audience: QuestAudience;
   readonly importance: QuestImportance;
+  readonly commitment?: {
+    readonly type: 'promise' | 'obligation';
+    readonly responsible?: ReadonlyArray<QuestReference>;
+    readonly owedTo?: ReadonlyArray<QuestReference>;
+  };
   readonly kind?: string;
   readonly title: LocalizedText;
   readonly summary: LocalizedText;
