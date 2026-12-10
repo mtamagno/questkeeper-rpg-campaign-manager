@@ -713,3 +713,12 @@
   margin-block: 0.75rem;
   overflow-wrap: anywhere;
 }
+.quest-history__consequence {
+  border-inline-start: 2px solid var(--qk-color-border-strong);
+  padding-inline-start: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.quest-history__consequence strong {
+  color: var(--qk-color-emphasis);
+  display: block;
+}

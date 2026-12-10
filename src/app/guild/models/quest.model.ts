@@ -150,9 +150,15 @@ export function questFacetValues({
   return {
     state: [current.state],
     importance: [quest.importance],
-    kind: quest.kind ? [quest.kind] : [],
+    kind: [
+      ...new Set([quest.kind, quest.commitment?.type].filter((kind): kind is string => !!kind)),
+    ],
     session: references.filter((ref) => ref.kind === 'session').map((ref) => ref.id),
-    person: references
+    person: [
+      ...references,
+      ...(quest.commitment?.responsible ?? []),
+      ...(quest.commitment?.owedTo ?? []),
+    ]
       .filter((ref) => ref.kind === 'character' || ref.kind === 'npc')
       .map((ref) => ref.kind + ':' + ref.id),
     location: references.filter((ref) => ref.kind === 'location').map((ref) => ref.id),

@@ -176,7 +176,18 @@
                   <span>{{
                     uiText.text('questLog.milestones', { count: projection.quest.updates.length })
                   }}</span>
-                  @if (projection.quest.ownerCharacterIds.length > 0) {
+                  @if (projection.quest.commitment; as promise) {
+                    <span
+                      ><strong>{{ uiText.text('questLog.' + promise.type) }}</strong> ·
+                      {{ responsibleNames(projection.quest) }}</span
+                    >
+                    @if (promise.owedTo?.length) {
+                      <span
+                        >{{ uiText.text('questLog.owedTo') }} ·
+                        {{ peopleNames(promise.owedTo ?? []) }}</span
+                      >
+                    }
+                  } @else if (projection.quest.ownerCharacterIds.length > 0) {
                     <span
                       ><strong>{{ uiText.text('questLog.owners') }}:</strong>
                       {{ ownerNames(projection.quest.ownerCharacterIds) }}</span
@@ -241,6 +252,12 @@
                             }
                             <div class="quest-history__copy">
                               <p>{{ text(update.progress) }}</p>
+                              @if (update.consequence; as result) {
+                                <p class="quest-history__consequence">
+                                  <strong>{{ uiText.text('questLog.observedConsequence') }}</strong>
+                                  {{ text(result) }}
+                                </p>
+                              }
                               @let references = updateReferences(update);
                               @if (references.length > 0) {
                                 <ng-container

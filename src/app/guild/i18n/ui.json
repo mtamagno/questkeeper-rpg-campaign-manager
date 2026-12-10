@@ -38,6 +38,11 @@
           "count": "Results found: {count}"
         },
         "questLog": {
+          "promise": "Promise",
+          "obligation": "Obligation",
+          "owedTo": "To",
+          "partyResponsibility": "The party",
+          "observedConsequence": "Observed consequence",
           "eyebrow": "Campaign objectives",
           "title": "Quest Log",
           "subtitle": "The party's living objectives and the evidence behind every change.",
@@ -1605,6 +1610,11 @@
           "count": "Risultati trovati: {count}"
         },
         "questLog": {
+          "promise": "Promessa",
+          "obligation": "Obbligo",
+          "owedTo": "Nei confronti di",
+          "partyResponsibility": "Il gruppo",
+          "observedConsequence": "Conseguenza osservata",
           "eyebrow": "Obiettivi della campagna",
           "title": "Registro delle missioni",
           "subtitle": "Gli obiettivi vivi del gruppo e le prove dietro ogni cambiamento.",
