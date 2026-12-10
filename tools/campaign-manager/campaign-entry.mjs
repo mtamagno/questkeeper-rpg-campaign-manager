@@ -25,3 +25,19 @@ export function campaignEntryResponse({
     headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' },
   });
 }
+
+/** Same-origin Fetch handler. Both callbacks are host-side trusted dependencies. */
+export async function serveCampaignEntry(request, { campaignId, lookupCampaign, sessionSubject }) {
+  const headers = { 'Cache-Control': 'private, no-store', Vary: 'Cookie, Authorization' };
+  if (request.method !== 'GET')
+    return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET' } });
+  const campaign = await lookupCampaign(campaignId);
+  if (!campaign) return new Response(null, { status: 404, headers });
+  const subjectId = await sessionSubject(request);
+  return campaignEntryResponse({
+    campaignId,
+    registry: campaign.registry,
+    managePath: campaign.managePath,
+    subjectId,
+  });
+}

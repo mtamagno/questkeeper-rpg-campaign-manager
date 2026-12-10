@@ -41,10 +41,8 @@
   >
     <app-site-command-bar />
     @if (campaignLocale.activeCampaign(); as campaign) {
-      @defer (when campaign.managedEntry) {
-        @if (campaign.managedEntry) {
-          <app-campaign-entry [campaignId]="campaign.id" />
-        }
+      @if (campaign.managedEntry) {
+        <app-campaign-entry [campaignId]="campaign.id" />
       }
     }
     <div class="app-layout__route-wrapper">

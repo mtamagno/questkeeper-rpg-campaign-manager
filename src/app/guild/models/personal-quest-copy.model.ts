@@ -25,6 +25,19 @@ function references(value: unknown): boolean {
   );
 }
 
+function commitment(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!object(value) || !['promise', 'obligation'].includes(String(value['type']))) return false;
+  return ['responsible', 'owedTo'].every((key) => {
+    const people = value[key];
+    return (
+      people === undefined ||
+      (Array.isArray(people) &&
+        references(people) &&
+        people.every((ref) => ref.kind === 'npc' || ref.kind === 'character'))
+    );
+  });
+}
 function update(value: unknown): value is QuestUpdate {
   return (
     object(value) &&
@@ -32,6 +45,7 @@ function update(value: unknown): value is QuestUpdate {
     typeof value['recordedAt'] === 'string' &&
     /^\d{4}-\d{2}-\d{2}(?:T.*)?$/.test(value['recordedAt']) &&
     states.has(String(value['state'])) &&
+    (value['consequence'] === undefined || localized(value['consequence'])) &&
     localized(value['progress']) &&
     localized(value['nextObjective']) &&
     (value['sessionId'] === undefined || id(value['sessionId'])) &&
@@ -50,6 +64,7 @@ function isOwnerQuest(value: unknown, ownerId: string): value is Quest {
     Array.isArray(value['ownerCharacterIds']) &&
     value['ownerCharacterIds'].every(id) &&
     value['ownerCharacterIds'].includes(ownerId) &&
+    commitment(value['commitment']) &&
     priorities.has(String(value['importance'])) &&
     (value['kind'] === undefined || typeof value['kind'] === 'string') &&
     localized(value['title']) &&
