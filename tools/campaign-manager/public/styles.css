@@ -3182,3 +3182,24 @@ html[data-manager-theme='contrast'] button:disabled {
   border-inline-start: 2px solid currentColor;
   overflow-wrap: anywhere;
 }
+
+.campaign-access {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.campaign-access summary {
+  cursor: pointer;
+  padding: 0.75rem 0;
+}
+.campaign-access > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  padding-block: 0.5rem;
+}
+.campaign-access :is(input, select, button) {
+  max-width: 100%;
+  width: 100%;
+  min-height: 44px;
+  white-space: normal;
+}

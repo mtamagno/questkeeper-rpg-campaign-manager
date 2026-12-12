@@ -24,6 +24,18 @@
     />
   </div>
 
+  @if (ready() && !hasQuery()) {
+    <nav class="campaign-search__explorer" aria-labelledby="explore-world">
+      <h2 id="explore-world">{{ uiText.text('campaignSearch.explore') }}</h2>
+      <ul>
+        @for (link of collections; track link.label) {
+          <li>
+            <a [routerLink]="['/', campaignId(), ...link.path]">{{ uiText.text(link.label) }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+  }
   @if (ready() && (matches().length > 0 || selected())) {
     <div
       class="campaign-search__filters"
@@ -31,7 +43,8 @@
       [attr.aria-label]="uiText.text('campaignSearch.groups.filter')"
     >
       <button type="button" [attr.aria-pressed]="!selected()" (click)="selectGroup()">
-        {{ uiText.text('campaignSearch.groups.all') }} <span>{{ matches().length }}</span>
+        {{ uiText.text(hasQuery() ? 'campaignSearch.groups.all' : 'campaignSearch.explore') }}
+        <span>{{ matches().length }}</span>
       </button>
       @for (group of groups(); track group.id) {
         @if (group.items.length > 0 || selected() === group.id) {
@@ -52,7 +65,7 @@
       {{ uiText.text('campaignSearch.error') }}
     } @else if (!ready()) {
       {{ uiText.text('campaignSearch.loading') }}
-    } @else if (!hasQuery()) {
+    } @else if (!hasQuery() && !selected()) {
       {{ uiText.text('campaignSearch.prompt') }}
     } @else if (visibleCount() === 0) {
       {{ uiText.text('campaignSearch.empty') }}
@@ -61,7 +74,7 @@
     }
   </p>
 
-  @if (ready()) {
+  @if (ready() && (hasQuery() || selected())) {
     @for (group of visibleGroups(); track group.id) {
       <section
         class="campaign-search__group"

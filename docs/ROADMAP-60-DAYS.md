@@ -214,8 +214,10 @@ linked evidence, and #154 tracks the remaining Quest Log release check.
 | 31 · 08 Dec | [x] `feat: add annotated maps with discovered markers`              | [x] `feat: connect map markers to sessions NPCs clues and galleries` |
 | 32 · 09 Dec | [x] `feat: build clue board for evidence suspects and questions`    | [x] `feat: add spoiler-aware connections and theory tracking`        |
 | 33 · 10 Dec | [x] `feat: extend quests with promises and obligations`             | [x] `feat: show consequences and ownership without task-app clutter` |
-| 34 · 11 Dec | [ ] `feat: add story arcs chapter collections and completion state` | [ ] `feat: generate arc-level recaps and cast lists`                 |
-| 35 · 12 Dec | [ ] `feat: create world explorer linking every content type`        | [x] [Waywhisper release advanced to 10 Dec](releases/v1.4.0.md)      |
+| 34 · 11 Dec | [x] [Chapter collections and completion](CAMPAIGN-TIMELINE.md)      | [ ] `feat: generate arc-level recaps and cast lists`                 |
+| 35 · 12 Dec | [x] [World explorer](CAMPAIGN-SEARCH.md)                            | [x] [Waywhisper release advanced to 10 Dec](releases/v1.4.0.md)      |
+
+[Day 35 review](reviews/2026-12-12-day-35.md) covers shared publication and the carried-over chapter index.
 
 ## Week 6 — The Game Master's creative studio
 

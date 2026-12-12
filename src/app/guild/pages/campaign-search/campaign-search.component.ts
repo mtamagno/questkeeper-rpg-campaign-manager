@@ -8,6 +8,7 @@ import { DataService } from '@guild/services/data.service';
 import { UiTextService } from '@guild/services/uiText.service';
 import {
   buildCampaignSearch,
+  exploreCampaign,
   CAMPAIGN_SEARCH_GROUPS,
   searchCampaign,
   searchKey,
@@ -56,7 +57,26 @@ export class CampaignSearchComponent {
     );
   });
 
-  readonly matches = computed(() => searchCampaign(this.index(), this.query()));
+  readonly matches = computed(() =>
+    this.hasQuery() ? searchCampaign(this.index(), this.query()) : exploreCampaign(this.index()),
+  );
+  readonly campaignId = this.campaign.activeCampaignId;
+  readonly collections = [
+    ['timeline', 'campaign/timeline'],
+    ['quests', 'campaign/quests'],
+    ['clueBoard.title', 'campaign/clues'],
+    ['commandBar.commands.partyBonds.title', 'party/relationships'],
+    ['commandBar.commands.npcBonds.title', 'npcs/relationships'],
+    ['relationshipDetail.sharedMemories', 'memories'],
+    ['gallery', 'gallery'],
+    ['tableMoments', 'campaign/table-moments'],
+    ['storySoFar', 'campaign/story-so-far'],
+    ['readingList', 'campaign/reading-list'],
+  ].map(([label, path]) => ({
+    label: label.includes('.') ? label : 'commandBar.routeLabels.' + label,
+    path: path.split('/'),
+  }));
+
   readonly groups = computed((): ReadonlyArray<ResultGroup> => {
     const results = new Map<SearchGroup, SearchResult[]>();
     for (const item of this.matches()) {
@@ -76,6 +96,7 @@ export class CampaignSearchComponent {
   );
 
   updateQuery(value: string): void {
+    if (!this.hasQuery() && searchKey(value)) this.selected.set(undefined);
     this.query.set(value);
     this.limit.set(18);
   }

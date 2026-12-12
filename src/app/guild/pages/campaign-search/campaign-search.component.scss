@@ -47,6 +47,36 @@
     color: var(--qk-color-text-secondary);
   }
 
+  &__explorer {
+    h2 {
+      margin: 0 0 $spacing-sm;
+      color: var(--qk-color-emphasis);
+    }
+
+    ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap: $spacing-xs;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    a {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      height: 100%;
+      padding: $spacing-sm $spacing-md;
+      background: var(--qk-color-surface-raised);
+      border: 1px solid var(--qk-color-border-strong);
+      border-radius: $border-radius-md;
+      color: var(--qk-color-accent-text);
+      overflow-wrap: anywhere;
+      text-underline-offset: 0.2em;
+    }
+  }
+
   &__filters {
     display: flex;
     flex-wrap: wrap;

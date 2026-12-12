@@ -73,6 +73,36 @@
     }
   }
 
+  &__collection {
+    margin-block-start: 0.75rem;
+    padding-inline: 1rem;
+    background: var(--qk-color-surface-raised);
+    border: 1px solid var(--qk-color-border-strong);
+    border-radius: 0.75rem;
+    overflow-wrap: anywhere;
+
+    summary {
+      cursor: pointer;
+      padding-block: 0.8rem;
+      color: var(--qk-color-emphasis);
+      font-weight: 600;
+    }
+
+    ol {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    a {
+      display: block;
+      padding: 0.7rem 0.5rem;
+      min-height: 2.75rem;
+    }
+  }
+
   &__sessions {
     list-style: none;
     display: grid;

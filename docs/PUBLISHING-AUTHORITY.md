@@ -8,6 +8,8 @@
 **Tracks:** [#113](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/113)
 and [#119](https://github.com/mtamagno/questkeeper-rpg-campaign-manager/issues/119)
 
+See the [shared host operator guide](SHARED-HOST.md) for the opt-in implementation, migration and recovery steps.
+
 ## Decision
 
 QuestKeeper supports two explicit publication trust levels:

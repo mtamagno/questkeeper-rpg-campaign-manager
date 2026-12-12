@@ -9,7 +9,7 @@ import { CampaignLocaleService } from '@guild/services/campaignLocale.service';
 import { DataService } from '@guild/services/data.service';
 import { UiTextService } from '@guild/services/uiText.service';
 
-import { campaignTimeline, type TimelineArc } from '../../utils/campaign-timeline';
+import { arcCompleted, campaignTimeline, type TimelineArc } from '../../utils/campaign-timeline';
 import { timelineReferences, type TimelineLink } from '../../utils/timeline-references';
 
 const PAGE_SIZE = 5;
@@ -114,6 +114,14 @@ export class CampaignTimelineComponent {
       page,
       target: this.requestedSession() ?? '',
     });
+  }
+
+  arcState(arc: TimelineArc): string {
+    return this.uiText.text(
+      arcCompleted(arc, this.arcs(), this.data.campaign())
+        ? 'chronicle.timeline.finished'
+        : 'campaignSelector.inProgress',
+    );
   }
 
   arcTitle(arc: TimelineArc): string {

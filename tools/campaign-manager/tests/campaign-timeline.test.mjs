@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { campaignTimeline } from '../../../src/app/chronicle/utils/campaign-timeline.ts';
+import {
+  arcCompleted,
+  campaignTimeline,
+} from '../../../src/app/chronicle/utils/campaign-timeline.ts';
 
 const session = (sessionNumber, keyEvents = []) => ({
   id: 's-' + sessionNumber,
@@ -36,5 +39,28 @@ test('empty campaigns and legacy campaigns work without authored arcs', () => {
       narrativeMood: { phases: [{ startsAtSessionId: 's-2' }] },
     })[1].title.fr,
     sessions[1].title.fr,
+  );
+});
+
+test('chapter collections only close at published boundaries or by editorial choice', () => {
+  const campaign = {
+    timelineArcs: [
+      { startsAtSessionId: 's-2', title: { fr: 'Deux' } },
+      { startsAtSessionId: 's-8', title: { fr: 'Huit' } },
+    ],
+  };
+  const arcs = campaignTimeline([session(1), session(2), session(3)], campaign);
+  assert.deepEqual(
+    arcs.map((arc) => arcCompleted(arc, arcs, campaign)),
+    [true, false],
+  );
+  assert.equal(arcCompleted(arcs[1], arcs, { epilogueSessionId: 's-3' }), true);
+  assert.equal(
+    arcCompleted(arcs[0], arcs, { timelineArcs: [{ startsAtSessionId: 's-1', completed: false }] }),
+    false,
+  );
+  assert.equal(
+    arcCompleted(arcs[1], arcs, { timelineArcs: [{ startsAtSessionId: 's-2', completed: true }] }),
+    true,
   );
 });

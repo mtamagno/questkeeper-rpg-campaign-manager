@@ -35,3 +35,19 @@ export function campaignTimeline(
   }
   return arcs;
 }
+
+/** Explicit editorial state wins. Unpublished boundaries never close an arc. */
+export function arcCompleted(
+  arc: TimelineArc,
+  arcs: ReadonlyArray<TimelineArc>,
+  campaign?: Campaign,
+): boolean {
+  const declared = campaign?.timelineArcs?.find(
+    (item) => item.startsAtSessionId === arc.sessions[0]?.id,
+  );
+  return (
+    declared?.completed ??
+    (arc.id !== arcs.at(-1)?.id ||
+      arc.sessions.some((session) => session.id === campaign?.epilogueSessionId))
+  );
+}
