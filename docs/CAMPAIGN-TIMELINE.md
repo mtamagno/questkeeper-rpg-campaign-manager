@@ -6,6 +6,12 @@ one into the chapter. The chapter shows that specific event and links back to
 the arc that contains it. Open **Related records** to reach the people, places,
 discoveries, visible quests and bonds linked to that session.
 
+Expand the session count under the selected arc for a complete chapter index,
+including sessions beyond the current page. An arc completes when the next
+published arc begins or the published epilogue belongs to it. Set optional
+`completed` to true or false on an authored arc to override this default.
+A future boundary with no published chapter has no effect.
+
 ## Authoring
 
 The timeline reads the existing published sessions and their key events.

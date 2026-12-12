@@ -26,3 +26,11 @@ changes, empty results and the link to a map discovery.
 
 The campaign timeline can reuse the same data boundaries and canonical links.
 It should keep its chronological structure and use recorded session order.
+
+## World explorer
+
+Leave the search field empty to open the world explorer. Browse the category
+counts or follow a collection link to the timeline, quest log, clue board,
+relationships, memories, gallery, table moments, recap or reading list.
+Selecting a category lists public records without exposing their full text.
+Entering a search term returns to ranked matches across the campaign.
