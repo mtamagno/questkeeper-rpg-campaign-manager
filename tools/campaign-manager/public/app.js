@@ -112,7 +112,7 @@ const state = {
 
 function selectedMyCharacter() {
   const characterId = state.selectedId ? state.myCharacters[state.selectedId] : undefined;
-  return state.campaign?.characters.find((character) => character.id === characterId);
+  return state.campaign?.characters?.find((character) => character.id === characterId);
 }
 
 function setMyCharacter(characterId) {
@@ -264,6 +264,9 @@ function setMenuOpen(open) {
 async function loadState({ selectFirst = false, allowFirstRunPrompt = false } = {}) {
   const result = await api('/api/state');
   state.campaigns = result.campaigns;
+  state.sharingText = result.sharingText;
+  document.querySelector('#import-campaign').disabled = result.managed;
+  state.managed = result.managed;
   state.project = {
     dependenciesReady: result.dependenciesReady,
     companion: result.companion,
@@ -481,7 +484,8 @@ function renderLibrary() {
             <div class="library-card__cover">${cover ? `<img src="${escapeHtml(cover)}" alt="" />` : `<span aria-hidden="true">${escapeHtml(name.charAt(0).toUpperCase() || '✦')}</span>`}</div>
             <div class="library-card__body"><div><span class="status-pill">${escapeHtml(localized(item.status, language) || 'Campaign')}</span><span class="library-card__ruleset">${escapeHtml(rulesetPublicLabel(item.gameSystem, item.details?.edition, language))}</span><h3>${escapeHtml(name)}</h3><p>${escapeHtml(localized(item.description, language) || 'A campaign ready to be chronicled.')}</p></div>
             <dl class="library-card__metrics"><div><dt>Party</dt><dd>${item.counts.characters}</dd></div><div><dt>NPCs</dt><dd>${item.counts.npcs}</dd></div><div><dt>Sessions</dt><dd>${item.counts.sessions}</dd></div><div><dt>Places</dt><dd>${item.counts.maps}</dd></div></dl>
-            <footer class="library-card__actions"><button class="primary-button" data-library-action="open" data-id="${escapeHtml(item.id)}">Open campaign</button><details class="library-card__menu"><summary aria-label="More actions for ${escapeHtml(name)}">•••</summary><div><button type="button" data-library-action="edit" data-id="${escapeHtml(item.id)}">Edit details</button><button type="button" data-library-action="backup" data-id="${escapeHtml(item.id)}">Download backup</button></div></details></footer></div>
+            ${sharingPanel(item)}
+            <footer class="library-card__actions"><button class="primary-button" data-library-action="open" data-id="${escapeHtml(item.id)}">Open campaign</button><details class="library-card__menu" ${sharedReadOnly(item) ? 'hidden' : ''}><summary aria-label="More actions for ${escapeHtml(name)}">•••</summary><div><button type="button" data-library-action="edit" data-id="${escapeHtml(item.id)}">Edit details</button><button type="button" data-library-action="backup" data-id="${escapeHtml(item.id)}">Download backup</button></div></details></footer></div>
           </article>`;
               })
               .join('')}</div>`
@@ -764,6 +768,21 @@ function campaignAsset(path) {
 
 function renderCampaign() {
   const data = state.campaign;
+  const item = state.campaigns.find((c) => c.id === state.selectedId);
+  if (data.readOnly) {
+    document.querySelector('#page-title').textContent = localized(
+      data.manifestEntry.name,
+      data.manifestEntry.defaultLanguage,
+    );
+    item.access = data.access;
+    content.innerHTML =
+      '<section class="project-panel"><p>' +
+      escapeHtml(accessText('readonly')) +
+      '</p>' +
+      sharingPanel(item) +
+      '</section>';
+    return;
+  }
   const displayLanguage =
     data.manifestEntry.defaultLanguage ?? data.manifestEntry.languages?.[0] ?? 'en';
   const title = localized(data.manifestEntry.name, displayLanguage);
@@ -786,7 +805,7 @@ function renderCampaign() {
     <section class="campaign-hero">
       ${heroPath ? `<img class="campaign-hero__art" src="${escapeHtml(campaignAsset(heroPath))}" alt="" />` : ''}
       <div class="campaign-hero__scrim"></div>
-      <div class="campaign-hero__actions"><button class="secondary-button" data-action="edit-campaign">Edit</button><button class="secondary-button" data-action="export">Backup</button><button class="secondary-button danger-button" data-action="delete-campaign">Delete</button></div>
+      <div class="campaign-hero__actions"><button class="secondary-button" data-action="edit-campaign">Edit</button><button class="secondary-button" data-action="export">Backup</button><button class="secondary-button danger-button" data-action="delete-campaign" ${item?.access ? 'hidden' : ''}>Delete</button></div>
       <div class="campaign-hero__copy"><span class="status-pill">${escapeHtml(localized(data.manifestEntry.status, displayLanguage) || 'Campaign')}</span><h2>${escapeHtml(title)}</h2><p>${escapeHtml(localized(data.manifestEntry.description, displayLanguage))}</p></div>
     </section>
     <nav class="tabs" aria-label="Campaign sections">${tabs.map(([id, label]) => `<button class="tab ${state.tab === id ? 'active' : ''}" data-tab="${id}">${escapeHtml(label)}</button>`).join('')}</nav>
@@ -5648,12 +5667,12 @@ function renderProject() {
       <section class="project-panel recovery-guide"><span class="eyebrow">Recovery order</span><h2>If an operation fails</h2><ol><li>Read the visible result and keep this page open.</li><li>Download or create a backup before changing storage.</li><li>Retry only the failed operation; saved campaigns and the published site stay untouched.</li></ol></section></div>
       <div id="project-panel-publishing" class="operations-panel" role="tabpanel" aria-labelledby="project-tab-publishing" data-project-view-panel="publishing" tabindex="0">
         <section class="project-panel"><span class="eyebrow">Publication boundary</span><h2>Choose how the archive reaches the realm</h2><p>GitHub Pages remains available through the included workflow. Direct hosting always builds and validates locally before upload.</p><a class="secondary-button" href="https://github.com/mtamagno/questkeeper-rpg-campaign-manager#publish" target="_blank" rel="noreferrer">Open the publishing guide</a></section>
-        <form id="publishing-form" class="project-panel publishing-panel"><span class="eyebrow">Direct hosting · FTP / FTPS</span><h2>Publish from Campaign Manager</h2><div class="publishing-grid"><label class="field"><span>Protocol</span><select name="protocol"><option value="ftps" ${publishing.protocol !== 'ftp' ? 'selected' : ''}>FTPS · encrypted (recommended)</option><option value="ftp" ${publishing.protocol === 'ftp' ? 'selected' : ''}>FTP · unencrypted</option></select></label><label class="field"><span>Host</span><input name="host" value="${escapeHtml(publishing.host)}" placeholder="ftp.example.com" /></label><label class="field"><span>Port</span><input name="port" type="number" min="1" value="${publishing.port || 21}" /></label><label class="field"><span>Remote folder</span><input name="remotePath" value="${escapeHtml(publishing.remotePath || '/')}" placeholder="/public_html/questkeeper" /></label><label class="field"><span>Username</span><input name="username" autocomplete="username" value="${escapeHtml(publishing.username)}" /></label><label class="field"><span>Password</span><input name="password" type="password" autocomplete="new-password" placeholder="${publishing.passwordConfigured ? 'Saved locally · leave blank to keep it' : 'Hosting password'}" /></label></div><label class="consent-check"><input name="insecureConsent" type="checkbox" /> I understand that plain FTP sends credentials and files without encryption. This is required only when FTP is selected instead of FTPS.</label><div class="action-row"><button class="secondary-button" type="button" data-publish-action="save">Save destination</button><button class="secondary-button" type="button" data-publish-action="test">Test connection</button><button class="primary-button" type="button" data-publish-action="publish" ${!state.project.dependenciesReady || ftpJob?.status === 'running' ? 'disabled' : ''}>Build & publish now</button><span class="job-status ${ftpJob?.status || ''}">${ftpJob ? escapeHtml(ftpJob.status) : publishing.host ? 'Configured' : 'Not configured'}</span></div><small>Credentials stay in the Git-ignored <code>.campaign-manager/</code> folder and are never returned to the browser.</small></form>
+        <p>${escapeHtml(accessText(state.managed ? 'ftp' : 'ownerOnly'))}</p><form id="publishing-form" class="project-panel publishing-panel"><span class="eyebrow">Direct hosting · FTP / FTPS</span><h2>Publish from Campaign Manager</h2><div class="publishing-grid"><label class="field"><span>Protocol</span><select name="protocol"><option value="ftps" ${publishing.protocol !== 'ftp' ? 'selected' : ''}>FTPS · encrypted (recommended)</option><option value="ftp" ${publishing.protocol === 'ftp' ? 'selected' : ''}>FTP · unencrypted</option></select></label><label class="field"><span>Host</span><input name="host" value="${escapeHtml(publishing.host)}" placeholder="ftp.example.com" /></label><label class="field"><span>Port</span><input name="port" type="number" min="1" value="${publishing.port || 21}" /></label><label class="field"><span>Remote folder</span><input name="remotePath" value="${escapeHtml(publishing.remotePath || '/')}" placeholder="/public_html/questkeeper" /></label><label class="field"><span>Username</span><input name="username" autocomplete="username" value="${escapeHtml(publishing.username)}" /></label><label class="field"><span>Password</span><input name="password" type="password" autocomplete="new-password" placeholder="${publishing.passwordConfigured ? 'Saved locally · leave blank to keep it' : 'Hosting password'}" /></label></div><label class="consent-check"><input name="insecureConsent" type="checkbox" /> I understand that plain FTP sends credentials and files without encryption. This is required only when FTP is selected instead of FTPS.</label><div class="action-row"><button class="secondary-button" type="button" data-publish-action="save">Save destination</button><button class="secondary-button" type="button" data-publish-action="test">Test connection</button><button class="primary-button" type="button" data-publish-action="publish" ${state.managed || !state.project.dependenciesReady || ftpJob?.status === 'running' ? 'disabled' : ''}>Build & publish now</button><span class="job-status ${ftpJob?.status || ''}">${ftpJob ? escapeHtml(ftpJob.status) : publishing.host ? 'Configured' : 'Not configured'}</span></div><small>Credentials stay in the Git-ignored <code>.campaign-manager/</code> folder and are never returned to the browser.</small></form>
         ${ftpJob ? projectJobLog(ftpJob) : ''}
       </div>
       <div id="project-panel-appearance" class="operations-panel" role="tabpanel" aria-labelledby="project-tab-appearance" data-project-view-panel="appearance" tabindex="0"><div class="operations-grid">
         <section class="project-panel"><span class="eyebrow">This browser</span><h2>Manager appearance</h2><p>Theme and contrast affect only this authoring app on this device.</p><button class="secondary-button" type="button" data-action="open-manager-settings">Open Manager settings</button></section>
-        <section class="project-panel"><span class="eyebrow">Selected campaign</span><h2>Companion palette</h2><p>Campaign appearance travels with its published Companion and is checked for readable contrast.</p><button class="secondary-button" type="button" data-action="edit-campaign-appearance" ${state.campaign ? '' : 'disabled'}>Edit campaign appearance</button></section>
+        <section class="project-panel"><span class="eyebrow">Selected campaign</span><h2>Companion palette</h2><p>Campaign appearance travels with its published Companion and is checked for readable contrast.</p><button class="secondary-button" type="button" data-action="edit-campaign-appearance" ${state.campaign && !state.campaign.readOnly ? '' : 'disabled'}>Edit campaign appearance</button></section>
         <section class="project-panel"><span class="eyebrow">Authoring preferences</span><h2>Advanced controls</h2><p>Keep technical identifiers hidden during normal authoring, or reveal them when you need to integrate or troubleshoot campaign data.</p><label class="consent-check"><input type="checkbox" data-advanced-mode ${state.advancedMode ? 'checked' : ''} /> Show advanced identity controls in entity forms</label></section>
       </div></div>
     </div>`;
@@ -5722,7 +5741,7 @@ function renderScribe() {
       </section>
       <div class="choice-grid">
         <section class="project-panel"><span class="eyebrow">Discord table</span><h3>Use the local Scribe</h3><p>The bot joins only after someone runs <code>/trascrivi</code>. It labels speakers, keeps temporary audio in memory and writes Markdown notes on this computer.</p><div class="action-row"><button class="primary-button" data-scribe-action="${isRunning ? 'stop' : 'start'}" ${!isRunning && !transcriber.configured ? 'disabled' : ''}>${isRunning ? 'Stop Discord Scribe' : transcriber.environmentReady ? 'Start Discord Scribe' : 'Prepare & start Scribe'}</button><span class="job-status ${escapeHtml(job?.status ?? '')}">${escapeHtml(status)}</span></div></section>
-        <section class="project-panel"><span class="eyebrow">Around a physical table</span><h3>Bring your own notes</h3><p>Write by hand, use your favorite notes app or appoint a heroic volunteer. After the session, add the summary and key events from the <strong>Sessions</strong> tab.</p><button class="secondary-button" data-action="show-sessions" ${state.campaign ? '' : 'disabled'}>Open session archive</button></section>
+        <section class="project-panel"><span class="eyebrow">Around a physical table</span><h3>Bring your own notes</h3><p>Write by hand, use your favorite notes app or appoint a heroic volunteer. After the session, add the summary and key events from the <strong>Sessions</strong> tab.</p><button class="secondary-button" data-action="show-sessions" ${state.campaign && !state.campaign.readOnly ? '' : 'disabled'}>Open session archive</button></section>
       </div>
       <section class="project-panel scribe-steps"><span class="eyebrow">First-time ritual</span><h3>Four steps, zero cloud transcription</h3><ol><li>Copy <code>discord-transcriber/.env.example</code> to <code>.env</code> and add your Discord bot token.</li><li>Return here and choose <strong>Prepare & start Scribe</strong>.</li><li>In Discord, join voice and run <code>/trascrivi</code>.</li><li>Run <code>/ferma</code> when the session ends. Notes appear in <code>${escapeHtml(transcriber.transcriptDirectory ?? 'discord-transcriber/transcripts/')}</code>.</li></ol><a class="secondary-button" href="https://github.com/mtamagno/questkeeper-rpg-campaign-manager/blob/main/discord-transcriber/README.md" target="_blank" rel="noreferrer">Open the complete setup guide</a></section>
       ${job?.logs ? `<pre class="job-log">${escapeHtml(job.logs)}</pre>` : ''}

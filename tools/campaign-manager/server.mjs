@@ -1,3 +1,5 @@
+import { bindings, withAccess, campaignGate, sharingAction } from './manager-access.mjs';
+import { PublicationError } from './publication-authority.mjs';
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { open, readFile, rename, rm, stat } from 'node:fs/promises';
@@ -760,7 +762,17 @@ async function routeApi(request, response, url) {
     return;
   }
   if (request.method === 'GET' && url.pathname === '/api/state') {
-    sendJson(response, 200, { ...(await getState(PROJECT_ROOT)), ...(await projectStatus()) });
+    const grants = await bindings();
+    const sharingText = JSON.parse(
+      await readFile(new URL('./sharing-text.json', import.meta.url), 'utf8'),
+    );
+    response.setHeader('Cache-Control', 'no-store');
+    sendJson(response, 200, {
+      ...(await withAccess(await getState(PROJECT_ROOT), grants)),
+      sharingText,
+      managed: grants.size > 0,
+      ...(await projectStatus()),
+    });
     return;
   }
   if (request.method === 'GET' && url.pathname === '/api/jobs') {
@@ -775,6 +787,16 @@ async function routeApi(request, response, url) {
   if (request.method === 'PUT') assertToken(request);
   if (request.method === 'DELETE') assertToken(request);
   if (['POST', 'PUT', 'DELETE'].includes(request.method)) assertSameOrigin(request);
+  if (
+    [
+      '/api/publishing/publish',
+      '/api/storage/backup',
+      '/api/storage/export',
+      '/api/import',
+    ].includes(url.pathname) &&
+    (await bindings()).size
+  )
+    throw new PublicationError(403);
 
   if (request.method === 'POST' && url.pathname === '/api/storage/open') {
     const body = await readBody(request);
@@ -996,6 +1018,28 @@ async function routeApi(request, response, url) {
   }
 
   const campaignId = parts[2];
+  const grants = await bindings();
+  if (parts.length === 4 && parts[3] === 'sharing' && request.method === 'POST') {
+    const binding = grants.get(campaignId);
+    if (!binding) throw new PublicationError(403);
+    sendJson(
+      response,
+      200,
+      await sharingAction(
+        binding,
+        await readBody(request),
+        join(await buildOutputDirectory(), 'campaigns', campaignId),
+      ),
+    );
+    return;
+  }
+  const access = await campaignGate(grants, campaignId, request.method, parts.slice(3));
+  if (access && (!access.capabilities.includes('editContent') || access.deleted)) {
+    const item = (await getState(PROJECT_ROOT)).campaigns.find((item) => item.id === campaignId);
+    if (!item) throw new PublicationError(403);
+    sendJson(response, 200, { manifestEntry: item, access, readOnly: true });
+    return;
+  }
   if (parts.length === 5 && parts[3] === 'npc-truth' && ['GET', 'PUT'].includes(request.method)) {
     assertToken(request);
     const npcId = parts[4];
@@ -1642,7 +1686,9 @@ export function startServer({
         response.end('Not found');
       }
     } catch (error) {
-      sendJson(response, 400, { error: error instanceof Error ? error.message : 'Unknown error' });
+      sendJson(response, error instanceof PublicationError ? error.status : 400, {
+        error: error instanceof Error ? error.message : 'Unknown error',
+      });
     }
   });
   server.listen(port, '127.0.0.1', () => {

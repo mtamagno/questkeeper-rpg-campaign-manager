@@ -42,3 +42,32 @@ before reviewing and confirming again. Never auto-retry against a newer base.
 Restore switches to a retained release under a new revision. Unpublish removes
 the live pointer. Delete retires the campaign and reserves its ID for recovery
 by its owner. Neither purges history. Keep backups under the same access policy.
+
+## Local Manager
+
+Set `QK_MANAGER_GRANTS` to an absolute, private JSON file outside the repository
+and all backup paths. Restrict its permissions to your OS account. Import or renew
+a verified grant by replacing its entry and refreshing the library.
+
+```json
+{
+  "campaigns": {
+    "sample": {
+      "url": "https://publisher.example.org",
+      "campaignId": "campaign_example",
+      "token": "replace-with-the-issued-token"
+    },
+    "archive": { "copyOnly": true }
+  }
+}
+```
+
+A missing environment variable preserves owner-managed local use. An invalid
+file fails closed. Bind each slug explicitly. The library separates local,
+read-only and editable campaigns. Open Campaign access to request membership,
+accept an invitation, manage grants or hand over ownership. Only a verified
+operator can provision the initial owner. Build the public projection locally,
+check the selected campaign in preview and compare its hash before confirming.
+Installation-wide FTP and bulk backup/import actions are blocked while bound.
+Device settings and the public Companion are independent. Local files already
+held on a computer remain under its operator's control even after revocation.

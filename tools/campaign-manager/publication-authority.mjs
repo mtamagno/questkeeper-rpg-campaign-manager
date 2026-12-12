@@ -226,6 +226,7 @@ export function openPublicationHost(filename) {
               )
               .all(id);
           if (caps.includes('manageMembers')) {
+            result.pending = Boolean(registry.pendingTransfer);
             result.members = registry.memberships
               .filter((m) => m.status === 'active')
               .map((m) => ({ subjectId: m.subjectId, role: m.role }));
