@@ -133,6 +133,7 @@ export function validateRelease(release, store) {
 export function openPublicationHost(filename) {
   const db = new DatabaseSync(filename);
   db.exec(`PRAGMA busy_timeout=5000;
+    CREATE TABLE IF NOT EXISTS claims(slug TEXT PRIMARY KEY,id TEXT UNIQUE,receipt TEXT,initial TEXT);
     CREATE TABLE IF NOT EXISTS campaigns(id TEXT PRIMARY KEY,registry TEXT,revision TEXT,live TEXT,deleted INTEGER DEFAULT 0);
     CREATE TABLE IF NOT EXISTS releases(campaign TEXT,revision TEXT,hash TEXT,PRIMARY KEY(campaign,revision));
     CREATE TABLE IF NOT EXISTS files(campaign TEXT,revision TEXT,path TEXT,bytes BLOB,PRIMARY KEY(campaign,revision,path));
@@ -155,10 +156,25 @@ export function openPublicationHost(filename) {
     validateRelease(release, (path, raw) => insert.run(id, revision, path, raw));
   }
   // Operator-only provisioning. Never exposed as an HTTP claim-by-name endpoint.
-  function provision(id, owner, release) {
+  function provision(id, owner, release, migration) {
     const registry = createCampaignAuthority({ campaignId: id, ownerSubjectId: owner });
     db.exec('BEGIN IMMEDIATE');
     try {
+      if (migration) {
+        const claim = db
+          .prepare('SELECT * FROM claims WHERE slug=? OR id=?')
+          .get(migration.slug, id);
+        if (claim) {
+          check(
+            claim.receipt === migration.receipt &&
+              claim.id === id &&
+              lookup(id)?.revision === claim.initial,
+            409,
+          );
+          db.exec('COMMIT');
+          return claim.initial;
+        }
+      }
       check(!lookup(id), 409);
       const revision = randomUUID();
       if (release) stage(id, revision, release);
@@ -168,6 +184,13 @@ export function openPublicationHost(filename) {
         revision,
         release ? revision : null,
       );
+      if (migration)
+        db.prepare('INSERT INTO claims VALUES(?,?,?,?)').run(
+          migration.slug,
+          id,
+          migration.receipt,
+          revision,
+        );
       audit(id, owner, 'provision', revision, 201);
       db.exec('COMMIT');
       return revision;
@@ -186,7 +209,7 @@ export function openPublicationHost(filename) {
     db.exec('BEGIN IMMEDIATE');
     try {
       const row = lookup(id);
-      check(row && grant.campaignId === id, 403);
+      check(row && row.deleted !== 2 && grant.campaignId === id, 403);
       let registry = JSON.parse(row.registry);
       const caps = effectiveCampaignCapabilities(registry, { subjectId: actor });
       const invite = db
@@ -375,5 +398,22 @@ export function openPublicationHost(filename) {
       )
       .get(id, path)?.bytes;
   }
-  return { provision, apply, readLive, audit, close: () => db.close() };
+  function rollbackClaim(id, receipt) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const claim = db.prepare('SELECT * FROM claims WHERE id=? AND receipt=?').get(id, receipt);
+      const row = lookup(id);
+      check(claim && row && (row.deleted === 2 || row.revision === claim.initial), 409);
+      if (row.deleted !== 2) {
+        const rev = randomUUID();
+        db.prepare('UPDATE campaigns SET deleted=2,live=NULL,revision=? WHERE id=?').run(rev, id);
+        audit(id, 'operator', 'rollback', rev, 200);
+      }
+      db.exec('COMMIT');
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+  return { provision, rollbackClaim, apply, readLive, audit, close: () => db.close() };
 }

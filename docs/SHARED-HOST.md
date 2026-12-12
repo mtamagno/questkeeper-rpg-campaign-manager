@@ -71,3 +71,51 @@ check the selected campaign in preview and compare its hash before confirming.
 Installation-wide FTP and bulk backup/import actions are blocked while bound.
 Device settings and the public Companion are independent. Local files already
 held on a computer remain under its operator's control even after revocation.
+
+## Migrating an existing publication
+
+Freeze writes and take two private snapshots. Use a reviewed local public build
+and a mounted copy of the complete remote campaigns directory. Both include
+campaigns.json. Back up the authoring workspace separately. Never point this
+tool at unprojected sources. The operator must independently verify each owner
+before adding an assignment. A common FTP password, a display name and a slug
+prove nothing. Without administrative control stay owner-managed.
+
+Prepare a private configuration outside both copies, using absolute paths.
+
+```json
+{
+  "local": "/private/build/campaigns",
+  "remote": "/private/snapshot/campaigns",
+  "database": "/private/host.db",
+  "backup": "/private/recovery",
+  "backend": "managed",
+  "assignments": {
+    "sample": { "id": "campaign_example", "owner": "person_example" }
+  }
+}
+```
+
+From tools/campaign-manager run `node migrate-host.mjs CONFIG plan`.
+The dry run reads both catalogs and projected releases without opening a
+database. Treat output as private. Local-only campaigns keep working. For a
+remote-only copy use copyOnly. Without a verified assignment request a grant.
+Any backend other than managed stays unsupported for shared ownership.
+Resolve duplicate IDs or different content offline and repeat the plan.
+Excluded non-raster files remain in the backup for operator review.
+
+For each verified row run
+`node migrate-host.mjs CONFIG apply SLUG REMOTE_SHA256 --confirm`.
+This saves both catalogs and campaign trees before creating the registry and
+first release. Keep the receipt. The original snapshots are never modified.
+Repeat the exact command after interruption. A different claim, reused slug,
+changed release or newer registry revision stops the operation. Remove abandoned
+pending directories only while the utility is stopped. Check the live projection
+before switching the proxy at the original URL. Revoke legacy write access.
+
+To undo before subsequent changes, switch the proxy back to the untouched
+snapshot, remove the issued grants and run
+`node migrate-host.mjs CONFIG rollback RECEIPT --confirm`. The ID is sealed
+and its history retained. After newer writes, reconcile with the current owner
+and restore a reviewed revision instead. Never replace a live shared database
+with an older copy to resolve one campaign.
