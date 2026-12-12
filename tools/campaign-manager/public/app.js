@@ -265,7 +265,9 @@ async function loadState({ selectFirst = false, allowFirstRunPrompt = false } = 
   const result = await api('/api/state');
   state.campaigns = result.campaigns;
   state.sharingText = result.sharingText;
-  document.querySelector('#import-campaign').disabled = result.managed;
+  const importButton = document.querySelector('#import-campaign');
+  importButton.disabled = result.managed;
+  importButton.title = result.managed ? accessText('bulk') : '';
   state.managed = result.managed;
   state.project = {
     dependenciesReady: result.dependenciesReady,
@@ -774,12 +776,11 @@ function renderCampaign() {
       data.manifestEntry.name,
       data.manifestEntry.defaultLanguage,
     );
-    item.access = data.access;
     content.innerHTML =
       '<section class="project-panel"><p>' +
       escapeHtml(accessText('readonly')) +
       '</p>' +
-      sharingPanel(item) +
+      sharingPanel({ ...item, access: data.access }) +
       '</section>';
     return;
   }
@@ -5658,7 +5659,7 @@ function renderProject() {
       </div>
       <div id="project-panel-recovery" class="operations-panel" role="tabpanel" aria-labelledby="project-tab-recovery" data-project-view-panel="recovery" tabindex="0">
       <section class="project-panel storage-panel">
-        <div class="storage-panel__heading"><div><span class="eyebrow">Your data · ${escapeHtml(storage.mode ?? 'legacy')}</span><h2>Storage & recovery</h2><p>Protected table memories stay separate from replaceable app and runtime files.</p></div><div class="action-row"><button class="primary-button" type="button" data-storage-action="backup">Back up now</button><button class="secondary-button" type="button" data-storage-action="export">Export all campaigns</button></div></div>
+        ${state.managed ? '<p>' + escapeHtml(accessText('bulk')) + '</p>' : ''}<div class="storage-panel__heading"><div><span class="eyebrow">Your data · ${escapeHtml(storage.mode ?? 'legacy')}</span><h2>Storage & recovery</h2><p>Protected table memories stay separate from replaceable app and runtime files.</p></div><div class="action-row"><button class="primary-button" type="button" data-storage-action="backup" ${state.managed ? 'disabled' : ''}>Back up now</button><button class="secondary-button" type="button" data-storage-action="export" ${state.managed ? 'disabled' : ''}>Export all campaigns</button></div></div>
         <div class="storage-health storage-health--${escapeHtml(storageHealth.status ?? 'attention')}" role="status"><div><strong>${escapeHtml(healthStatus)}</strong><span>${escapeHtml(backupStatus)}</span></div><button class="secondary-button storage-button" type="button" data-storage-action="diagnostics">Run checks</button></div>
         <div class="storage-runtime"><strong>Active Node.js</strong><code>${escapeHtml(storage.node?.version ?? '')} · ${escapeHtml(storage.node?.source ?? '')} · ${escapeHtml(storage.node?.executable ?? '')}</code></div>
         <dl class="storage-list">${storageLocations.map(([key, label, meaning]) => `<div><dt><strong>${label}</strong><span>${meaning}</span></dt><dd><code title="${escapeHtml(storage[key] ?? '')}">${escapeHtml(storage[key] ?? 'Not available')}</code><span class="storage-row__actions"><button class="secondary-button storage-button" type="button" data-storage-action="copy" data-storage-key="${key}">Copy path</button><button class="secondary-button storage-button" type="button" data-storage-action="open" data-storage-key="${key}">Open folder</button></span></dd></div>`).join('')}</dl>

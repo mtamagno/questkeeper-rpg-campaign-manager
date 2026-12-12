@@ -253,6 +253,11 @@ export function openPublicationHost(filename) {
             result.members = registry.memberships
               .filter((m) => m.status === 'active')
               .map((m) => ({ subjectId: m.subjectId, role: m.role }));
+            result.invitations = db
+              .prepare(
+                'SELECT subject,role FROM invitations WHERE campaign=? AND role IS NOT NULL AND expires>?',
+              )
+              .all(id, Date.now());
             result.requests = db
               .prepare(
                 'SELECT subject FROM invitations WHERE campaign=? AND role IS NULL AND expires>?',

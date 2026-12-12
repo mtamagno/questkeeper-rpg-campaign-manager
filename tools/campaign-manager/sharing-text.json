@@ -35,7 +35,9 @@
     "ownerOnly": "FTP and GitHub are owner-managed. They do not enforce individual campaign permissions.",
     "noPublish": "Publication requires a Game Master or owner grant.",
     "done": "Campaign access updated",
-    "retired": "Retired"
+    "retired": "Retired",
+    "invited": "Invitation pending",
+    "bulk": "Shared access is enabled. Use individual campaign backups where permitted."
   },
   "it": {
     "local": "Copia locale · gestita sul dispositivo",
@@ -73,6 +75,8 @@
     "ownerOnly": "FTP e GitHub sono gestiti dal proprietario. Non applicano permessi per singola campagna.",
     "noPublish": "Per pubblicare serve il ruolo di Game Master o proprietario.",
     "done": "Accesso alla campagna aggiornato",
-    "retired": "Ritirata"
+    "retired": "Ritirata",
+    "invited": "Invito in attesa",
+    "bulk": "Accesso condiviso attivo. Usa i backup delle singole campagne dove consentito."
   }
 }

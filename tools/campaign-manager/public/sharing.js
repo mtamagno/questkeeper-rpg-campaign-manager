@@ -17,6 +17,7 @@ function sharingPanel(item) {
     escapeHtml(target) +
     '">' +
     text(key) +
+    (target ? ' · ' + escapeHtml(target) : '') +
     '</button>';
   const lines = [button('refresh')];
   if (a.invited) lines.push(button('acceptInvite'));
@@ -43,6 +44,12 @@ function sharingPanel(item) {
           '</select></label>',
         button('invite'),
       );
+      for (const invitation of a.invitations ?? []) {
+        lines.push(
+          '<span>' + text('invited') + ' · ' + text(invitation.role) + '</span>',
+          button('revoke', invitation.subject),
+        );
+      }
       for (const m of a.members) {
         lines.push('<div>' + escapeHtml(m.subjectId) + ' · ' + text(m.role) + '</div>');
         if (m.role !== 'owner')
@@ -93,7 +100,6 @@ document.addEventListener('click', async (event) => {
   if (!button) return;
   const panel = button.closest('[data-access]');
   const id = panel.dataset.access;
-  const item = state.campaigns.find((c) => c.id === id);
   const action = button.dataset.sharing;
   const subjectId = button.dataset.target || panel.querySelector('[data-subject]')?.value.trim();
   const role = panel.querySelector('[data-role]')?.value;
