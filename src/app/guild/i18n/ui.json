@@ -1241,6 +1241,9 @@
           },
           "timeline": {
             "arcLabel": "Story arc",
+            "finished": "Complete",
+            "ongoing": "In progress",
+            "collection": "Chapter index ({count})",
             "defaultArc": "The adventure",
             "related": "Related records",
             "linkedEvent": "Selected key event"
@@ -2813,6 +2816,9 @@
           },
           "timeline": {
             "arcLabel": "Arco narrativo",
+            "finished": "Concluso",
+            "ongoing": "In corso",
+            "collection": "Indice dei capitoli ({count})",
             "defaultArc": "L’avventura",
             "related": "Collegamenti",
             "linkedEvent": "Evento chiave selezionato"

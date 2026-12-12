@@ -11,6 +11,7 @@ import { type CampaignGameSystem } from '@guild/models/rulesetProfile.model';
 import { type CampaignNarrativeMood } from '@guild/models/narrativeMood.model';
 
 export interface CampaignTimelineArc {
+  readonly completed?: boolean;
   readonly startsAtSessionId: string;
   readonly title: LocalizedText;
 }

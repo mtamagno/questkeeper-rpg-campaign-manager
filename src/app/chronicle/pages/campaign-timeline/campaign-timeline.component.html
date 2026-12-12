@@ -42,7 +42,7 @@
         <select id="timeline-arc" #arcPicker (change)="selectArc(arcPicker.value)">
           @for (option of arcs(); track option.id) {
             <option [value]="option.id" [selected]="option.id === arc.id">
-              {{ arcTitle(option) }}
+              {{ arcTitle(option) }} · {{ arcState(option) }}
             </option>
           }
         </select>
@@ -50,6 +50,21 @@
     }
     <section aria-labelledby="timeline-current-arc">
       <h2 id="timeline-current-arc">{{ arcTitle(arc) }}</h2>
+      <details class="campaign-timeline__collection">
+        <summary>
+          {{ uiText.text('chronicle.timeline.collection', { count: arc.sessions.length }) }} ·
+          {{ arcState(arc) }}
+        </summary>
+        <ol>
+          @for (chapter of arc.sessions; track chapter.id) {
+            <li>
+              <a [routerLink]="['/', campaignId(), 'campaign', 'story', chapter.id]"
+                >{{ sessionLabel(chapter) }} · {{ locale.resolve(chapter.title) }}</a
+              >
+            </li>
+          }
+        </ol>
+      </details>
       <ol class="campaign-timeline__sessions">
         @for (session of visibleSessions(); track session.id) {
           <li class="campaign-timeline__session">
