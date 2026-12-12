@@ -220,6 +220,23 @@ function indexSearchDocuments(
     });
 }
 
+/** Browse the same public projection, without copying prose into the directory. */
+export function exploreCampaign(
+  index: ReadonlyArray<IndexedDocument>,
+): ReadonlyArray<SearchResult> {
+  return index.map(({ id, group, title, context, route, fragment, questId }) => ({
+    id,
+    group,
+    title,
+    context,
+    route,
+    fragment,
+    questId,
+    fields: [],
+    snippet: '',
+  }));
+}
+
 export function searchCampaign(
   index: ReadonlyArray<IndexedDocument>,
   value: string,

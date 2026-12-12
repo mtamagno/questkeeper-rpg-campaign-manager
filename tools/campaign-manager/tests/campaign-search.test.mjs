@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   buildCampaignQuestSearch,
   buildCampaignSearch,
+  exploreCampaign,
   questNavigation,
   searchCampaign,
 } from '../../../src/app/guild/utils/campaignSearch.ts';
@@ -133,4 +134,18 @@ test('quest-only navigation returns stable permitted IDs and known references', 
   );
   assert.deepEqual(searchCampaign(navigation, 'Protected secret'), []);
   assert.deepEqual(searchCampaign(navigation, 'never-resolved'), []);
+});
+
+test('world explorer keeps public routes, clue anchors and quest selection without prose', () => {
+  const directory = exploreCampaign(buildCampaignSearch('fixture', source, localized));
+  assert.equal(directory.find((i) => i.group === 'clue').fragment, 'discovery-0');
+  assert.deepEqual(
+    directory.filter((i) => i.group === 'quest').map((i) => i.questId),
+    ['quest'],
+  );
+  assert.ok(
+    directory.every((i) => i.route[1] === 'fixture' && i.fields.length === 0 && !i.snippet),
+  );
+  assert.doesNotMatch(JSON.stringify(directory), /never-index|hidden-script|caravane/);
+  assert.deepEqual(exploreCampaign([]), []);
 });

@@ -15,6 +15,7 @@
           "loading": "Loading"
         },
         "campaignSearch": {
+          "explore": "Explore the world",
           "groups": {
             "filter": "Result type",
             "all": "All results",
@@ -31,7 +32,7 @@
           "title": "Search the campaign",
           "intro": "Find a detail from the shared campaign records.",
           "label": "Names, places or words from a session",
-          "prompt": "Enter a word or name to search.",
+          "prompt": "Browse a category or enter a search term.",
           "loading": "Loading the campaign…",
           "empty": "No matches. Try a shorter search.",
           "error": "The campaign could not be loaded. Reload to try again.",
@@ -1242,8 +1243,6 @@
           "timeline": {
             "arcLabel": "Story arc",
             "finished": "Complete",
-            "ongoing": "In progress",
-            "collection": "Chapter index ({count})",
             "defaultArc": "The adventure",
             "related": "Related records",
             "linkedEvent": "Selected key event"
@@ -1590,6 +1589,7 @@
           "loading": "Caricamento"
         },
         "campaignSearch": {
+          "explore": "Esplora il mondo",
           "groups": {
             "filter": "Tipo di risultato",
             "all": "Tutti i risultati",
@@ -1606,7 +1606,7 @@
           "title": "Cerca nella campagna",
           "intro": "Ritrova un dettaglio negli archivi condivisi della campagna.",
           "label": "Nomi, luoghi o parole di una sessione",
-          "prompt": "Inserisci una parola o un nome per cercare.",
+          "prompt": "Scegli una categoria o cerca una parola.",
           "loading": "Caricamento della campagna…",
           "empty": "Nessun risultato. Prova con meno parole.",
           "error": "Impossibile caricare la campagna. Ricarica per riprovare.",
@@ -2817,8 +2817,6 @@
           "timeline": {
             "arcLabel": "Arco narrativo",
             "finished": "Concluso",
-            "ongoing": "In corso",
-            "collection": "Indice dei capitoli ({count})",
             "defaultArc": "L’avventura",
             "related": "Collegamenti",
             "linkedEvent": "Evento chiave selezionato"

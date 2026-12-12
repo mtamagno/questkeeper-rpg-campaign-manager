@@ -120,7 +120,7 @@ export class CampaignTimelineComponent {
     return this.uiText.text(
       arcCompleted(arc, this.arcs(), this.data.campaign())
         ? 'chronicle.timeline.finished'
-        : 'chronicle.timeline.ongoing',
+        : 'campaignSelector.inProgress',
     );
   }
 
