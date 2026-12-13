@@ -163,3 +163,31 @@ test('workspace opens on a second device with locales and media, rejects stale s
   assert.equal(copy.draft.characters[0].shared, false);
   assert.throws(() => normalizeDraft({ ...bundle.draft, characters: bundle.draft.maps }));
 });
+
+import { snapshot, publicReader } from '../pilot/reader.mjs';
+import { createServer } from 'node:http';
+test('one application serves two isolated publication roots and revision changes', async (t) => {
+  const shell = { app: 'release', assets: new Map(), html: '<base href="/">' };
+  const { draft } = await sample();
+  const content = snapshot('river', draft);
+  const revision = hash(JSON.stringify(content));
+  const entry = { content, revision };
+  const read = (base) => publicReader(shell, (slug) => slug === 'river' && entry, base);
+  for (const base of ['/', '/nested/']) {
+    const server = createServer(read(base));
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    t.after(() => server.close());
+    const root = 'http://127.0.0.1:' + server.address().port + base + 'river/';
+    const page = await fetch(root);
+    assert.equal(page.url, root + revision + '/river');
+    assert.ok((await page.text()).includes(base + 'river/' + revision + '/'));
+    const file = (name) => fetch(root + revision + '/' + name);
+    assert.equal((await file('campaigns/other/data/campaign.json')).status, 404);
+    assert.equal((await file('assets/data/private.json')).status, 404);
+    assert.equal((await (await file('publication.json')).json()).app, 'release');
+    const js = await (await file('ngsw-worker.js')).text();
+    assert.doesNotMatch(js, /private-char/);
+  }
+  draft.sessions.push({ ...draft.sessions[0], id: 'harbour', sessionNumber: 2 });
+  assert.notEqual(hash(JSON.stringify(snapshot('river', draft))), revision);
+});

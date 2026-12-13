@@ -26,3 +26,11 @@ node tools/campaign-manager/pilot/exchange.mjs import-reviewed fresh-id /private
 Export prepares the supported subset of a local campaign for **Restore private copy**. All imported records start unshared. Only the first compatible map image is carried over. The reverse command imports the reviewed subset of a downloaded workspace via the local Manager store. It excludes private notes and unshared records. The workspace copy preserves the complete pilot draft. These conversions cannot migrate full local campaigns losslessly.
 
 Keep advanced sheets, lore, quest and bond editing, notebooks, custom themes, PDFs, external AI, transcription, compendia and external publishing in the local Manager. These need explicit parity and consent reviews before expanding the pilot.
+
+## Runtime publication schema 1
+
+Use a stock Companion build as the shell. Only named application scripts, styles, icons, manifest and index are served. The server supplies a mount-specific base, a minimal web manifest, a scoped offline worker and the version 1 campaign tree at runtime. The shell digest is independent of the content digest. Use the redistributable public build for any shared service.
+
+The stable reader entry is `BASE/slug`. Bookmark the resolved revision URL for offline use. The worker installs the complete allowlisted snapshot before taking control. Existing cached copies may remain readable after withdrawal. Clear this origin's site data to remove them. Browsers can evict offline copies. Preview responses are private with no HTTP storage and no worker. Avoid saving a preview on a shared device.
+
+Supported content is an explicit version 1 projection with a locale registry, campaign and entity manifests, JSON records and hash-addressed PNG files. Incompatible input fails before promotion. Restore a compatible export or run the last compatible application release if a future schema is required.
