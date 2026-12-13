@@ -10,6 +10,7 @@
       "fallbacks": [],
       "texts": {
         "common": {
+          "unavailable": "Text unavailable",
           "productName": "QuestKeeper",
           "other": "Other",
           "loading": "Loading"
@@ -1584,6 +1585,7 @@
       "fallbacks": ["en"],
       "texts": {
         "common": {
+          "unavailable": "Testo non disponibile",
           "productName": "QuestKeeper",
           "other": "Altro",
           "loading": "Caricamento"

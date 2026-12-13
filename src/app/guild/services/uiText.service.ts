@@ -35,17 +35,15 @@ export class UiTextService {
   private readonly campaign = inject(CampaignService);
   private readonly warnedKeys = new Set<string>();
 
-  text(key: string, parameters: UiTextParameters = {}): string {
+  private localeOrder() {
     const requestedLocale =
       resolveInterfaceLocale(this.language.currentLanguage()) ?? DEFAULT_INTERFACE_LOCALE;
-    const searchOrder: string[] = [];
     const visited = new Set<string>();
     const appendLocale = (locale: string | undefined): void => {
       if (locale === undefined || visited.has(locale)) return;
       const catalog = UI_TEXT_CATALOG.locales[locale];
       if (catalog === undefined) return;
       visited.add(locale);
-      searchOrder.push(locale);
       for (const fallback of catalog.fallbacks) {
         appendLocale(resolveInterfaceLocale(fallback));
       }
@@ -53,34 +51,27 @@ export class UiTextService {
     appendLocale(requestedLocale);
     appendLocale(DEFAULT_INTERFACE_LOCALE);
 
+    return visited;
+  }
+  text(key: string, parameters: UiTextParameters = {}): string {
     const campaignOverrides = this.campaign.activeInterfaceTextOverrides();
-    const resolved = searchOrder
-      .flatMap((locale) => [
-        readPath(campaignOverrides[locale] ?? {}, key),
-        readPath(UI_TEXT_DEPLOYMENT_OVERRIDES.locales[locale] ?? {}, key),
-        readPath(UI_TEXT_CATALOG.locales[locale].texts, key),
-      ])
-      .find((value) => value !== undefined);
-    if (resolved !== undefined) return interpolate(resolved, parameters);
-
+    for (const locale of this.localeOrder()) {
+      const resolved =
+        readPath(campaignOverrides[locale] ?? {}, key) ??
+        readPath(UI_TEXT_DEPLOYMENT_OVERRIDES.locales[locale] ?? {}, key) ??
+        readPath(UI_TEXT_CATALOG.locales[locale].texts, key);
+      if (resolved !== undefined) return interpolate(resolved, parameters);
+    }
     if (!this.warnedKeys.has(key)) {
       this.warnedKeys.add(key);
       console.warn(`[QuestKeeper] Missing UI text catalog key: ${key}`);
     }
-    return `Missing text: ${key}`;
+    return key === 'common.unavailable' ? '…' : this.text('common.unavailable');
   }
 
   /** Resolves data-owned labels through the interface locale fallback chain. */
   localized(value: LocalizedInterfaceText): string {
-    const requestedLocale =
-      resolveInterfaceLocale(this.language.currentLanguage()) ?? DEFAULT_INTERFACE_LOCALE;
-    const searchOrder = [
-      requestedLocale,
-      ...UI_TEXT_CATALOG.locales[requestedLocale].fallbacks,
-      DEFAULT_INTERFACE_LOCALE,
-      ...Object.keys(value),
-    ];
-    for (const locale of searchOrder) {
+    for (const locale of [...this.localeOrder(), ...Object.keys(value)]) {
       const candidate = value[locale];
       if (typeof candidate === 'string' && candidate.trim().length > 0) return candidate;
     }
