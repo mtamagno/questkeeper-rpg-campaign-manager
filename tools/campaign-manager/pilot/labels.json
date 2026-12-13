@@ -1,0 +1,60 @@
+{
+  "title": ["QuestKeeper · Online pilot", "QuestKeeper · Pilota online"],
+  "signin": ["Sign in with GitHub", "Accedi con GitHub"],
+  "logout": ["Sign out", "Esci"],
+  "erase": ["Delete my account", "Elimina il mio account"],
+  "remove": ["Revoke", "Revoca"],
+  "transfer": ["Offer ownership", "Proponi trasferimento"],
+  "cancel": ["Cancel transfer", "Annulla trasferimento"],
+  "accept": ["Accept ownership", "Accetta proprietà"],
+  "cancelInvite": ["Cancel invitation", "Annulla invito"],
+  "invite": ["Invite for 24 hours", "Invita per 24 ore"],
+  "join": ["Accept invitation", "Accetta invito"],
+  "code": ["Single-use code", "Codice monouso"],
+  "recipient": ["Recipient ID", "ID del destinatario"],
+  "slug": ["Campaign ID", "ID campagna"],
+  "you": ["Your invitation ID", "Il tuo ID per gli inviti"],
+  "role": ["Role", "Ruolo"],
+  "player": ["Player", "Giocatore"],
+  "gm": ["GM", "Master"],
+  "editor": ["Editor", "Redattore"],
+  "viewer": ["Viewer", "Lettore"],
+  "owner": ["Owner", "Proprietario"],
+  "members": ["Access", "Accessi"],
+  "create": ["Create workspace", "Crea spazio privato"],
+  "refresh": ["Refresh library", "Aggiorna elenco"],
+  "confirm": ["Confirm this change?", "Confermi questa modifica?"],
+  "denied": [
+    "Access denied or invitation expired. Refresh and check your role.",
+    "Accesso negato o invito scaduto. Aggiorna e verifica il ruolo."
+  ],
+  "transferFirst": [
+    "Transfer or delete owned tables and settle pending transfers first.",
+    "Prima trasferisci o elimina le campagne di tua proprietà e risolvi i trasferimenti in sospeso."
+  ],
+  "invalid": [
+    "Check required fields, IDs and file format. Your changes have not been confirmed.",
+    "Controlla campi, ID e formato. Modifiche non confermate."
+  ],
+  "conflict": [
+    "Another revision is available. Save a copy of your draft before reopening.",
+    "È disponibile un’altra revisione. Salva una copia prima di riaprire."
+  ],
+  "taken": ["Choose another campaign ID.", "Scegli un altro ID campagna."],
+  "badSlug": [
+    "Use 2–40 lowercase letters, digits or single hyphens, beginning with a letter.",
+    "Usa da 2 a 40 lettere minuscole, numeri o trattini singoli, iniziando con una lettera."
+  ],
+  "busy": ["Please wait and retry.", "Attendi e riprova."],
+  "delete": ["Delete workspace and all publications", "Elimina spazio e pubblicazioni"],
+  "sure": [
+    "Enter the campaign ID to delete it permanently",
+    "Digita l’ID per eliminare definitivamente la campagna"
+  ],
+  "ready": ["Updated", "Aggiornamento completato"],
+  "expires": ["Expires", "Scadenza"],
+  "offline": [
+    "Network interrupted. Keep your draft and check the saved revision before retrying.",
+    "Connessione interrotta. Conserva la bozza e verifica la versione salvata prima di riprovare."
+  ]
+}
