@@ -3288,3 +3288,50 @@ html[data-manager-theme='contrast'] button:disabled {
     color: black !important;
   }
 }
+
+.creation {
+  min-width: 0;
+}
+.creation > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0.45rem;
+  padding: 0;
+  margin: 0 0 1.2rem;
+  list-style-position: inside;
+}
+.creation > ol li {
+  font-size: 0.88rem;
+  color: var(--muted);
+  padding-block: 0.45rem;
+  border-bottom: 2px solid currentColor;
+}
+.creation > ol li[aria-current] {
+  color: var(--gold-bright);
+  font-weight: bold;
+}
+.creation > section[hidden],
+#creation-back[hidden] {
+  display: none;
+}
+.creation h3,
+.creation p,
+.creation dl,
+.creation dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.creation dt {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.creation dl {
+  display: grid;
+  gap: 1rem;
+}
+.creation dd {
+  white-space: pre-wrap;
+}
+.dialog__footer:has(#creation-back:not([hidden])) {
+  flex-wrap: wrap;
+}

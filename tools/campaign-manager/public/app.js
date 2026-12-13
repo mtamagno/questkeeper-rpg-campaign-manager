@@ -290,7 +290,6 @@ async function loadState({ selectFirst = false, allowFirstRunPrompt = false } = 
   if (allowFirstRunPrompt && !state.firstRunEvaluated) {
     state.firstRunEvaluated = true;
     if ((result.ai?.config?.setupState ?? 'unseen') === 'unseen') {
-      state.aiMode = true;
       state.aiConfigureExpanded = false;
     }
   }
@@ -2066,8 +2065,11 @@ function openDialog({ title, eyebrow, html, editor }) {
   state.editor = editor;
   state.editorDirty = false;
   syncEditorDraftState();
-  enhanceDialogSectionNavigation();
+  const creating = fields.querySelector('[data-journey]');
+  if (!creating) enhanceDialogSectionNavigation();
   dialog.showModal();
+  showCreationStep(0);
+  if (creating) return;
   fields.querySelector('input, textarea, select')?.focus();
 }
 
@@ -2184,40 +2186,53 @@ function campaignForm(campaign) {
   const entry = campaign?.manifestEntry ?? {};
   const details = campaign?.campaign ?? {};
   const editing = Boolean(campaign);
-  const languages = editing ? campaignLanguages() : ['en'];
   if (!editing) {
-    return [
-      state.advancedMode
-        ? field('id', 'Campaign ID override', '', {
-            hint: 'Optional before first save. Leave blank to generate it from the campaign name.',
-          })
-        : '',
-      field('startDate', 'Start date', new Date().toISOString().slice(0, 10), { type: 'date' }),
-      section('Languages'),
-      campaignLanguagePicker(languages, 'en', {
-        version: 1,
-        locales: [{ tag: 'en', direction: 'auto' }],
-        defaultLocale: 'en',
-        sourceLocale: 'en',
-      }),
-      campaignLocalizedBlock(
-        { name: {}, description: {}, status: { en: 'In progress' }, story: {} },
-        languages,
-        'en',
-        false,
-      ),
-      section('Game system'),
-      rulesetPicker({ id: 'generic', customLabels: {} }),
-      customEditionField('', 'generic'),
-      palettePicker('heroic'),
-      section('Narrative presentation'),
-      campaignMoodEditor({}),
-      section('Your table'),
-      field('dungeonMaster', 'Game Master', ''),
-      field('partyName', 'Party name', ''),
-      field('cover', 'Cover image', '', { type: 'file', hint: 'PNG, JPEG or WebP · up to 8 MB' }),
-    ].join('');
+    const initial = window.managerI18n?.language || state.project.languageCatalog[0]?.code || 'en';
+    const languages = [initial];
+    return creationJourney([
+      [
+        campaignLanguagePicker(languages, initial, {
+          version: 1,
+          locales: [{ tag: initial, direction: 'auto' }],
+          defaultLocale: initial,
+          sourceLocale: initial,
+        }),
+      ],
+      [
+        state.advancedMode
+          ? field('id', 'Campaign ID override', '', {
+              hint: 'Optional before first save. Leave blank to generate it from the campaign name.',
+            })
+          : '',
+        field('startDate', 'Start date', new Date().toISOString().slice(0, 10), { type: 'date' }),
+        campaignLocalizedBlock(
+          {
+            name: {},
+            description: {},
+            status: { [initial]: studioText('journeyStatus') },
+            story: {},
+          },
+          languages,
+          initial,
+          false,
+        ),
+        section('Your table'),
+        field('dungeonMaster', 'Game Master', ''),
+        field('partyName', 'Party name', ''),
+      ],
+      [
+        section('Game system'),
+        rulesetPicker({ id: 'generic', customLabels: {} }),
+        customEditionField('', 'generic'),
+        palettePicker('heroic'),
+        section('Narrative presentation'),
+        campaignMoodEditor({}),
+        field('cover', 'Cover image', '', { type: 'file', hint: 'PNG, JPEG or WebP · up to 8 MB' }),
+      ],
+      ['<dl class="field--wide" data-summary></dl>'],
+    ]);
   }
+  const languages = campaignLanguages();
   const gameSystem = campaignRuleset(campaign);
   return [
     state.advancedMode
@@ -5531,6 +5546,8 @@ async function saveEditor() {
     state.campaign = await api(`/api/campaigns/${encodeURIComponent(state.selectedId)}`);
   }
   await loadState();
+  if (state.editor.kind === 'campaign' && !state.editor.editing)
+    await selectCampaign(state.selectedId);
   if (returnToLibrary && !state.libraryMode) showLibrary();
   clearQuestDraft();
   state.editorDirty = false;
@@ -6654,6 +6671,7 @@ editorForm.addEventListener('submit', (event) => {
   const save = document.querySelector('#dialog-save');
   if (save.disabled) return;
   clearDialogError();
+  if (advanceCreation()) return;
   const invalidField = editorForm.querySelector(':invalid');
   if (invalidField) {
     showDialogError(
@@ -6664,11 +6682,16 @@ editorForm.addEventListener('submit', (event) => {
   }
   save.disabled = true;
   save.textContent = 'Saving…';
+  const back = document.querySelector('#creation-back');
+  back.disabled = true;
   saveEditor()
     .catch((error) => showDialogError(error.message))
     .finally(() => {
       save.disabled = false;
-      save.textContent = 'Save';
+      back.disabled = false;
+      save.textContent = fields.querySelector('[data-journey]')
+        ? studioText('journeyFinish')
+        : translate('Save');
     });
 });
 editorForm.addEventListener('input', () => {
