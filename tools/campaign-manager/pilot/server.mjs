@@ -60,7 +60,9 @@ export function deskServer(
     check(r.ok, 'signin', 401);
     return r.json();
   }
+  let active = 0;
   return createServer(async (req, res) => {
+    let counted = false;
     res.setHeader('Cache-Control', 'private, no-store');
     res.setHeader('Referrer-Policy', 'no-referrer');
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -144,6 +146,9 @@ export function deskServer(
       );
       const { person } = desk.command(key, 'home');
       admit(person);
+      check(active < 3, 'busy', 429);
+      active++;
+      counted = true;
       let size = 0;
       const buffers = [];
       for await (const part of req) {
@@ -170,6 +175,8 @@ export function deskServer(
       const error = e instanceof Fault ? e : new Fault('invalid', 400);
       res.writeHead(error.status, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: error.message }));
+    } finally {
+      if (counted) active--;
     }
   });
 }

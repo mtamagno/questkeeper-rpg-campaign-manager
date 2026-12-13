@@ -127,6 +127,7 @@ async function refresh() {
     home = await api('home');
   } catch (e) {
     if (e.message !== 'signin') throw e;
+    library.hidden = false;
     library.replaceChildren(link('signin', '/login'));
     workspace.hidden = true;
     workspace.replaceChildren();
@@ -134,6 +135,7 @@ async function refresh() {
   }
   workspace.hidden = true;
   workspace.replaceChildren();
+  library.hidden = false;
   library.replaceChildren(
     row(
       t('you'),
@@ -315,7 +317,6 @@ async function edit(slug) {
       button('back', async () => {
         if (!dirty || confirm(t('discard'))) {
           dirty = false;
-          library.hidden = false;
           await refresh();
         }
       }),

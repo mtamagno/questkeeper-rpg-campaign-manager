@@ -1,6 +1,6 @@
 # Browser pilot · operator guide
 
-Run this opt-in service separately from the local Manager. The local app keeps its existing offline access. Use an isolated HTTPS origin for each of the desk and the reader. Keep the database outside every static directory. Limit access to the operating system service account.
+Check the [capacity decision and recovery procedure](HOSTED-CAPACITY.md) first. Run this opt-in service separately from the local Manager. The local app keeps its existing offline access. Use an isolated HTTPS origin for each of the desk and the reader. Keep the database outside every static directory. Limit access to the operating system service account.
 
 ## Identity and recovery
 

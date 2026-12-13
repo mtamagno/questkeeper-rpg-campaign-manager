@@ -6,6 +6,7 @@ import { publications, previewReader, liveLookup } from './publications.mjs';
 import { publicReader, loadShell } from './reader.mjs';
 import { deskServer } from './server.mjs';
 
+import { limits, limiter } from './limits.mjs';
 const env = process.env;
 const origin = env.QK_DESK_ORIGIN,
   readerOrigin = env.QK_READER_ORIGIN;
@@ -17,11 +18,12 @@ check(
     readerOrigin.startsWith('https://'),
 );
 const shell = loadShell(env.QK_READER_BUILD);
-const desk = openDesk(env.QK_DESK_DB, { extensions: [workspaces, publications] });
+const desk = openDesk(env.QK_DESK_DB, { extensions: [workspaces, publications, limits()] });
 const api = deskServer(desk, {
   origin,
   readerOrigin,
   reader: previewReader(shell),
+  admit: limiter(),
   prepare: prepareDraft,
   clientId: env.QK_GITHUB_ID,
   clientSecret: env.QK_GITHUB_SECRET,

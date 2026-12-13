@@ -86,13 +86,13 @@ export function normalizeDraft(value) {
   check(Buffer.byteLength(JSON.stringify(result)) <= 1000000, 'quota', 413);
   return result;
 }
-export function projectDraft(slug, value, includePrivate = false) {
+export function projectDraft(slug, value) {
   const draft = normalizeDraft(value);
   const localeRegistry = draft.registry,
     settings = { localeRegistry, ...legacyFieldsFromLocaleRegistry(localeRegistry) };
   const { name, description } = draft;
   const gameSystem = normalizeGameSystem({ id: 'generic' });
-  const visible = (kind) => draft[kind].filter((item) => includePrivate || item.shared);
+  const visible = (kind) => draft[kind].filter((item) => item.shared);
   const characters = visible('characters').map((item) => ({
     id: item.id,
     name: item.title[settings.defaultLanguage],
@@ -206,11 +206,14 @@ export async function prepareDraft(action, input, desk, key) {
     action === 'create' && !input.bundle ? newDraft(input) : input.bundle?.draft,
   );
   const files = new Map();
+  let total = 0;
   for (const item of draft.maps) {
     const encoded = input.bundle?.images?.[item.image];
     if (item.image && encoded && !files.has(item.image)) {
       const bytes = await picture(encoded);
       check(hash(Buffer.from(encoded, 'base64')) === item.image, 'invalid', 400);
+      total += bytes.length;
+      check(total <= 12 * 1024 * 1024, 'quota', 413);
       files.set(item.image, bytes);
     }
     if (item.image && files.has(item.image)) item.image = hash(files.get(item.image));

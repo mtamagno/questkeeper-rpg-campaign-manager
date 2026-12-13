@@ -250,3 +250,67 @@ test('the preview hash is the promoted artifact, with stale, interrupted and rep
   assert.throws(() => call('save', { ...save, revision: 6, draft: { version: 2 } }), /schema/);
   assert.equal(call('open').revision, 6);
 });
+
+import { limits, limiter, copyDesk } from '../pilot/limits.mjs';
+test('storage charges each map once per workspace and rolls back both local and global overages', async (t) => {
+  const sampleInput = await sample();
+  const options = await prepareDraft('create', { slug: 'blue', bundle: sampleInput });
+  const size = options.images.values().next().value.length;
+  const desk = openDesk(':memory:', {
+    extensions: [workspaces, publications, limits({ campaign: size, global: 2 * size })],
+  });
+  t.after(() => desk.close());
+  const key = desk.login('github:7');
+  const call = (action, input) => desk.command(key, action, input);
+  options.draft.maps.push({ ...options.draft.maps[0], id: 'twin' });
+  call('create', options);
+  const before = call('open', { slug: 'blue' });
+  assert.equal(Object.keys(before.images).length, 1);
+  call('create', { ...options, slug: 'green' });
+  assert.throws(() => call('create', { ...options, slug: 'red' }), /quota/);
+  call('save', { ...options, slug: 'green', draft: { ...options.draft, maps: [] }, revision: 1 });
+  assert.equal(desk.db.prepare('select count(*) n from media').get().n, 1);
+  const bytes = Buffer.from('x'),
+    image = hash(bytes);
+  const bigger = structuredClone(options);
+  bigger.images.set(image, bytes);
+  bigger.draft.maps[1].image = image;
+  assert.throws(() => call('save', { ...bigger, revision: 1 }), /quota/);
+  assert.deepEqual(call('open', { slug: 'blue' }), before);
+  call('delete', { slug: 'blue', revision: 1, confirm: 'blue' });
+  assert.throws(() => call('create', options), /taken/);
+  assert.equal(desk.db.prepare('select count(*) n from media').get().n, 0);
+  let time = 0;
+  const limit = limiter(1, 1000, () => time);
+  limit('device');
+  assert.throws(() => limit('device'), /busy/);
+  time = 1000;
+  limit('device');
+});
+test('clean recovery binds database, public revision and media without reviving access tokens', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'desk-copy-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const [source, backup, target] = ['source', 'backup', 'restored'].map((x) => join(root, x));
+  const config = { extensions: [workspaces, publications, limits()] };
+  const desk = openDesk(source, config);
+  const key = desk.login('github:6'),
+    slug = 'dock';
+  desk.command(key, 'create', await prepareDraft('create', { slug, bundle: await sample() }));
+  const { digest } = desk.command(key, 'review', { slug, revision: 1 });
+  desk.command(key, 'publish', { slug, revision: 1, digest, confirm: true });
+  const before = desk.command(key, 'open', { slug });
+  desk.close();
+  assert.equal(copyDesk(source, backup), 1);
+  assert.equal(copyDesk(backup, target, true), 1);
+  assert.throws(() => copyDesk(backup, target, true));
+  const restored = openDesk(target, config);
+  try {
+    assert.throws(() => restored.command(key, 'home'), /signin/);
+    assert.deepEqual(restored.command(restored.login('github:6'), 'open', { slug }), before);
+    assert.equal(liveLookup(restored.db)(slug).revision, digest);
+  } finally {
+    restored.close();
+  }
+  await writeFile(backup, 'corrupt');
+  assert.throws(() => copyDesk(backup, join(root, 'new'), true));
+});
