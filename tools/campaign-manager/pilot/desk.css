@@ -1,0 +1,143 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #10131f;
+  color: #f2ede4;
+  font: 1rem/1.55 system-ui;
+  overflow-wrap: anywhere;
+}
+main {
+  max-width: 70rem;
+  margin: auto;
+  padding: clamp(0.65rem, 3vw, 2rem);
+}
+h1,
+h2,
+h3,
+summary,
+a,
+output,
+[role='status'] {
+  color: #ffdc91;
+}
+h1,
+h2,
+h3 {
+  font-family: Georgia, serif;
+  margin: 0.3rem 0;
+}
+article,
+section,
+details {
+  margin-block: 1rem;
+  border-radius: 0.7rem;
+  border: 1px solid #57617b;
+  padding: clamp(0.75rem, 2vw, 1.35rem);
+}
+article,
+section {
+  background: #20263b;
+}
+summary {
+  cursor: pointer;
+  padding: 0.35rem;
+  font-weight: bold;
+}
+.row,
+form {
+  display: flex;
+  align-items: end;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin: 0.8rem 0;
+}
+label {
+  flex: 1 1 11rem;
+  min-width: 0;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  background: #101522;
+  border-radius: 0.45rem;
+  border: 1px solid #8490ad;
+  padding: 0.55rem 0.8rem;
+  color: inherit;
+  min-height: 44px;
+  max-width: 100%;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  display: block;
+}
+textarea {
+  min-height: 7rem;
+}
+button {
+  cursor: pointer;
+  background: #323d5e;
+}
+button:hover,
+form button {
+  background: #ffdc91;
+  color: #151826;
+}
+button:disabled {
+  opacity: 0.65;
+}
+strong {
+  color: #ffe6af;
+}
+button:focus-visible,
+summary:focus-visible,
+:focus-visible {
+  outline: 3px solid #83e2ff;
+  outline-offset: 3px;
+}
+img {
+  max-width: 100%;
+  max-height: 14rem;
+}
+code {
+  user-select: all;
+}
+[role='status']:empty {
+  display: none;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+a {
+  display: inline-block;
+  padding: 0.65rem;
+}
+.editor {
+  display: block;
+}
+.editor label {
+  display: block;
+  margin: 0.8rem 0;
+}
+input[type='checkbox'] {
+  display: inline-block;
+  width: 1.35rem;
+  vertical-align: middle;
+  margin-left: 0.75rem;
+  accent-color: #eec472;
+}
+.editor h3 {
+  margin-right: auto;
+}
+.editor details {
+  background: #191f31;
+}
+.editor .row {
+  align-items: center;
+}

@@ -1,3 +1,4 @@
+import { hasProfileText } from '@adventurers/utils/hasProfileText';
 import type { Quest } from '@guild/models/quest.model';
 import {
   MAX_PERSONAL_QUEST_COPY_BYTES,
@@ -377,11 +378,7 @@ export class CharacterDetailComponent {
     return diary.length > 0 ? diary[diary.length - 1] : undefined;
   });
 
-  /** Detects the shared bilingual placeholders used by not-yet-authored profiles. */
-  isRecorded(value: BilingualText): boolean {
-    const normalized = `${value.en} ${value.it}`.toLowerCase();
-    return !normalized.includes('not yet recorded') && !normalized.includes('non ancora registrat');
-  }
+  readonly isRecorded = hasProfileText;
 
   /** Returns a compact, word-safe preview while preserving the full source elsewhere. */
   profileExcerpt(value: BilingualText, maxLength = 210): string {

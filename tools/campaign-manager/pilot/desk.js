@@ -1,0 +1,443 @@
+const labels = await (await fetch('/labels.json')).json();
+const lang = navigator.language.startsWith('it') ? 1 : 0;
+const t = (k) => labels[k]?.[lang] ?? k;
+document.documentElement.lang = lang ? 'it' : 'en';
+document.title = document.querySelector('h1').textContent = t('title');
+const library = document.querySelector('#library'),
+  workspace = document.querySelector('#workspace'),
+  message = document.querySelector('[role=status]');
+const el = (tag, ...children) => {
+  const e = document.createElement(tag);
+  e.append(...children);
+  return e;
+};
+const row = (...items) => {
+  const e = el('div', ...items);
+  e.className = 'row';
+  return e;
+};
+function announce(s) {
+  message.textContent = s;
+  message.focus();
+}
+async function api(action, input = {}) {
+  const response = await fetch('/desk', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action, input }),
+  });
+  const data = await response.json();
+  if (!response.ok) throw Error(data.error);
+  return data;
+}
+function handle(control, fn) {
+  return async (event) => {
+    event.preventDefault();
+    if (control.disabled) return;
+    control.disabled = true;
+    try {
+      await fn();
+    } catch (error) {
+      announce(t(labels[error.message] ? error.message : 'offline'));
+    } finally {
+      control.disabled = false;
+    }
+  };
+}
+function button(k, fn) {
+  const b = el('button', t(k));
+  b.type = 'button';
+  b.onclick = handle(b, fn);
+  return b;
+}
+function field(name, type = 'text', value = '', required = true) {
+  const input = el(type === 'textarea' ? 'textarea' : 'input');
+  if (type !== 'textarea') input.type = type;
+  input.required = required;
+  input.name = name;
+  if (type !== 'file') input.value = value;
+  return el('label', t(name), input);
+}
+function choice(name, options) {
+  const select = el('select');
+  select.name = name;
+  for (const value of options) select.add(new Option(t(value), value));
+  return el('label', t(name), select);
+}
+function form(label, inputs, fn) {
+  const submit = el('button', t(label)),
+    f = el('form', ...inputs, submit);
+  f.onsubmit = handle(submit, () => fn(Object.fromEntries(new FormData(f)), f));
+  return f;
+}
+function link(text, url) {
+  const a = el('a', t(text));
+  a.href = url;
+  return a;
+}
+const features = [];
+async function act(action, input = {}, ask = false) {
+  if (ask && !confirm(t('confirm'))) return;
+  const result = await api(action, input);
+  await refresh();
+  if (result.code) announce(t('code') + ' · ' + result.code);
+  else if (!['erase', 'logout'].includes(action)) announce(t('ready'));
+}
+function table(info) {
+  const { slug, revision, role, members, invites } = info;
+  const card = el('article', el('h2', slug + ' · ' + t(role)));
+  const action = (k, recipient) => button(k, () => act(k, { slug, revision, recipient }, true));
+  if (info.transfer) card.append(action('accept'));
+  for (const feature of features) feature.table?.(card, info);
+  if (members) {
+    const panel = el('details', el('summary', t('members')));
+    if (info.pending) panel.append(action('cancel'));
+    for (const m of members) {
+      const line = row(el('code', m.subjectId), t(m.role));
+      if (m.role !== 'owner' && !info.pending)
+        line.append(action('remove', m.subjectId), action('transfer', m.subjectId));
+      panel.append(line);
+    }
+    for (const i of invites)
+      panel.append(
+        row(
+          i.recipient,
+          t(i.role),
+          t('expires') + ' ' + new Date(i.expires).toLocaleString(),
+          action('cancelInvite', i.recipient),
+        ),
+      );
+    panel.append(
+      form(
+        'invite',
+        [field('recipient'), choice('role', ['player', 'viewer', 'editor', 'gm'])],
+        (values) => act('invite', { slug, revision, ...values }),
+      ),
+      button('delete', async () => {
+        if (prompt(t('sure')) === slug) await act('delete', { slug, revision, confirm: slug });
+      }),
+    );
+    card.append(panel);
+  }
+  return card;
+}
+async function refresh() {
+  let home;
+  try {
+    home = await api('home');
+  } catch (e) {
+    if (e.message !== 'signin') throw e;
+    library.hidden = false;
+    library.replaceChildren(link('signin', '/login'));
+    workspace.hidden = true;
+    workspace.replaceChildren();
+    return;
+  }
+  workspace.hidden = true;
+  workspace.replaceChildren();
+  library.hidden = false;
+  library.replaceChildren(
+    row(
+      t('you'),
+      el('code', home.person),
+      button('refresh', refresh),
+      button('logout', () => act('logout')),
+    ),
+    ...home.tables.map(table),
+    ...features.flatMap((f) => f.home?.() ?? []),
+    el(
+      'details',
+      el('summary', t('join')),
+      form('join', [field('slug'), field('code')], (v) => act('join', v)),
+    ),
+    button('erase', () => act('erase', {}, true)),
+  );
+}
+let dirty = false;
+window.addEventListener('beforeunload', (event) => {
+  if (dirty) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+});
+function download(value, name) {
+  const uri = URL.createObjectURL(new Blob([JSON.stringify(value)], { type: 'application/json' }));
+  const a = link('download', uri);
+  a.download = name + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(uri), 30000);
+}
+async function encode(file) {
+  if (file.size > 8 * 1024 * 1024) throw Error('quota');
+  const data = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  let raw = '';
+  const array = new Uint8Array(data);
+  for (let i = 0; i < array.length; i += 8192)
+    raw += String.fromCharCode(...array.subarray(i, i + 8192));
+  return [
+    Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join(''),
+    btoa(raw),
+  ];
+}
+async function edit(slug) {
+  const { draft, images, revision, usage } = await api('open', { slug });
+  const root = el('form');
+  root.className = 'editor';
+  const { defaultLocale, locales } = draft.registry;
+  const bundle = () => ({
+    draft,
+    images: Object.fromEntries(
+      draft.maps.filter((m) => m.image).map((m) => [m.image, images[m.image]]),
+    ),
+  });
+  const mark = () => {
+    dirty = true;
+  };
+  function bind(obj, key, type = 'text', required = false, label = t(key)) {
+    const node = field(key, type, obj[key] ?? '', required);
+    node.firstChild.textContent = label;
+    const input = node.lastChild;
+    if (type === 'checkbox') input.checked = !!obj[key];
+    if (type === 'number') input.min = 0;
+    input.oninput = () => {
+      obj[key] =
+        type === 'checkbox' ? input.checked : type === 'number' ? input.valueAsNumber : input.value;
+      mark();
+    };
+    return node;
+  }
+  function localized(obj, key, required) {
+    obj[key] ??= {};
+    return locales.map(({ tag }) =>
+      bind(
+        obj[key],
+        tag,
+        required ? 'text' : 'textarea',
+        required && tag === defaultLocale,
+        t(key === 'title' ? 'heading' : key) + ' · ' + tag,
+      ),
+    );
+  }
+  function record(kind, item, added = false) {
+    const details = el('details', el('summary', item.title?.[defaultLocale] || t(kind)));
+    details.open = added;
+    const id = bind(item, 'id', 'text', true);
+    id.lastChild.readOnly = !added;
+    details.append(id, ...localized(item, 'title', true), ...localized(item, 'summary', false));
+    if (kind === 'sessions')
+      details.append(
+        row(bind(item, 'sessionNumber', 'number', true), bind(item, 'date', 'date', true)),
+      );
+    if (kind === 'maps') {
+      const input = field('image', 'file', '', false),
+        img = el('img');
+      const update = () => {
+        img.hidden = !item.image;
+        if (item.image) img.src = 'data:image/png;base64,' + images[item.image];
+        img.alt = item.title[defaultLocale] || item.id;
+      };
+      update();
+      input.lastChild.accept = 'image/jpeg,image/png,image/webp';
+      input.lastChild.onchange = handle(input.lastChild, async () => {
+        const file = input.lastChild.files[0];
+        if (!file) return;
+        const [key, data] = await encode(file);
+        images[key] = data;
+        item.image = key;
+        mark();
+        update();
+      });
+      details.append(
+        input,
+        img,
+        button('clear', () => {
+          delete item.image;
+          input.lastChild.value = '';
+          mark();
+          update();
+        }),
+      );
+    }
+    details.append(
+      bind(item, 'notes', 'textarea'),
+      row(
+        bind(item, 'shared', 'checkbox'),
+        button('drop', () => {
+          if (!confirm(t('confirm'))) return;
+          draft[kind].splice(draft[kind].indexOf(item), 1);
+          details.remove();
+          mark();
+        }),
+      ),
+    );
+    return details;
+  }
+  const save = el('button', t('save'));
+  root.append(
+    ...localized(draft, 'name', true),
+    ...localized(draft, 'description', false),
+    bind(draft, 'notes', 'textarea'),
+  );
+  for (const kind of ['characters', 'sessions', 'maps']) {
+    const group = el('div', ...draft[kind].map((item) => record(kind, item)));
+    const add = button('add', () => {
+      const item = { id: '', shared: false };
+      draft[kind].push(item);
+      mark();
+      const node = record(kind, item, true);
+      group.append(node);
+      node.querySelector('input').focus();
+    });
+    add.dataset.add = kind;
+    add.setAttribute('aria-label', t('add') + ' · ' + t(kind));
+    root.append(row(el('h3', t(kind)), add), group);
+  }
+  root.append(
+    row(
+      save,
+      button('download', () => download({ slug, ...bundle() }, slug + '-private')),
+    ),
+  );
+  root.onsubmit = handle(save, async () => {
+    if (root.querySelector('input[type=file]:disabled')) throw Error('busy');
+    root.inert = true;
+    try {
+      await api('save', { slug, revision, bundle: bundle() });
+      dirty = false;
+      await edit(slug);
+      announce(t('ready'));
+    } finally {
+      root.inert = false;
+    }
+  });
+  workspace.replaceChildren(
+    row(
+      el('h2', slug + ' · ' + t('revision') + ' ' + revision),
+      button('back', async () => {
+        if (!dirty || confirm(t('discard'))) {
+          dirty = false;
+          await refresh();
+        }
+      }),
+    ),
+    el('p', t('private')),
+    el('p', t('pilot')),
+    root,
+  );
+  if (usage) workspace.prepend(el('output', usage.used + ' / ' + usage.limit + ' MiB'));
+  library.hidden = true;
+  workspace.hidden = false;
+  workspace.querySelector('button').focus();
+}
+features.push({
+  table(card, { slug, capabilities }) {
+    if (capabilities.includes('editContent')) card.append(button('open', () => edit(slug)));
+  },
+  home() {
+    return [
+      el(
+        'details',
+        el('summary', t('create')),
+        form(
+          'create',
+          [field('slug'), field('name'), field('languages', 'text', navigator.language)],
+          (v) => act('create', { ...v, languages: v.languages.trim().split(/[,\s]+/) }),
+        ),
+      ),
+      el(
+        'details',
+        el('summary', t('restore')),
+        form('restore', [field('slug'), field('bundle', 'file')], async (v) => {
+          if (v.bundle.size > 23000000) throw Error('quota');
+          await act('create', { slug: v.slug, bundle: JSON.parse(await v.bundle.text()) });
+        }),
+      ),
+    ];
+  },
+});
+function external(label, url) {
+  const a = link(label, url);
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  return a;
+}
+features.push({
+  table(card, { slug, revision, capabilities, live }) {
+    const can = (cap) => capabilities.includes(cap);
+    const command = (action, digest) =>
+      button(action, async () => {
+        if (!confirm(t(action === 'withdraw' ? 'withdrawWarning' : 'warning'))) return;
+        await act(action, { slug, revision, digest, confirm: true });
+      });
+    if (live) card.append(external('public', '/published/' + slug));
+    if (!can('reviewRelease')) return;
+    const output = el('div');
+    const actions = row(
+      button('review', async () => {
+        const data = await api('review', { slug, revision });
+        const { digest } = data;
+        const panel = el(
+          'section',
+          el('h3', t('review')),
+          el('p', t('expiry')),
+          el('code', digest),
+          el(
+            'ul',
+            ...data.items.map((i) =>
+              el('li', t(i.kind) + ' · ' + i.id + ' · ' + t(i.shared ? 'include' : 'exclude')),
+            ),
+          ),
+          el('p', t('assets') + ' · ' + data.images),
+        );
+        const preview = external('playerPreview', '/review/' + slug + '/' + digest + '/' + slug);
+        panel.append(preview);
+        if (can('publish')) {
+          const agreed = field('reviewed', 'checkbox'),
+            publish = command('publish', digest);
+          publish.disabled = true;
+          const box = agreed.lastChild;
+          box.disabled = true;
+          preview.onclick = () => {
+            box.disabled = false;
+          };
+          box.onchange = () => {
+            publish.disabled = !box.checked;
+          };
+          panel.append(agreed, publish);
+        }
+        output.replaceChildren(panel);
+        preview.focus();
+      }),
+      button('past', async () => {
+        const entries = await api('history', { slug });
+        output.replaceChildren(
+          el('h3', t('past')),
+          ...entries.map((item) => {
+            const r = row(
+              new Date(item.stamp).toLocaleString(),
+              t(item.event),
+              el('code', item.actor),
+              el('code', item.digest),
+            );
+            if (
+              item.retained &&
+              item.digest !== live &&
+              item.event !== 'withdraw' &&
+              can('restoreCampaign')
+            )
+              r.append(command('rollback', item.digest));
+            return r;
+          }),
+        );
+      }),
+    );
+    if (live && can('unpublish')) actions.append(command('withdraw', live));
+    card.append(actions, output);
+  },
+});
+try {
+  await refresh();
+} catch {
+  announce(t('offline'));
+}

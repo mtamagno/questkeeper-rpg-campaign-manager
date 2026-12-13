@@ -1,3 +1,4 @@
+import { hasProfileText } from '@adventurers/utils/hasProfileText';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
 import { BilingualTextPipe } from '@guild/components/bilingual-text/bilingual-text.pipe';
@@ -108,8 +109,5 @@ export class CharacterProfileOverviewComponent {
     });
   }
 
-  private isRecorded(value: BilingualText): boolean {
-    const normalized = `${value.en} ${value.it}`.toLowerCase();
-    return !normalized.includes('not yet recorded') && !normalized.includes('non ancora registrat');
-  }
+  readonly isRecorded = hasProfileText;
 }

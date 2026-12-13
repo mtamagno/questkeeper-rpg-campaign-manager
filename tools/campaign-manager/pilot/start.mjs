@@ -1,0 +1,42 @@
+import { createServer } from 'node:http';
+import { fileURLToPath } from 'node:url';
+import { openDesk, check } from './accounts.mjs';
+import { workspaces, prepareDraft } from './draft.mjs';
+import { publications, previewReader, liveLookup } from './publications.mjs';
+import { publicReader, loadShell } from './reader.mjs';
+import { deskServer } from './server.mjs';
+
+import { limits, limiter, privateDatabase } from './limits.mjs';
+const env = process.env;
+const origin = env.QK_DESK_ORIGIN,
+  readerOrigin = env.QK_READER_ORIGIN;
+check(
+  origin !== readerOrigin &&
+    new URL(readerOrigin).origin === readerOrigin &&
+    readerOrigin.startsWith('https://'),
+);
+const shell = loadShell(env.QK_READER_BUILD);
+const file = privateDatabase(env.QK_DESK_DB, [
+  fileURLToPath(new URL('../../../', import.meta.url)),
+  env.QK_READER_BUILD,
+]);
+const accounts = new Set(
+  env.QK_GITHUB_USERS.split(',')
+    .map((id) => id.trim())
+    .filter((id) => /^[1-9]\d*$/.test(id)),
+);
+check(accounts.size);
+const desk = openDesk(file, { accounts, extensions: [workspaces, publications, limits()] });
+const api = deskServer(desk, {
+  origin,
+  readerOrigin,
+  reader: previewReader(shell),
+  admit: limiter(),
+  prepare: prepareDraft,
+  clientId: env.QK_GITHUB_ID,
+  clientSecret: env.QK_GITHUB_SECRET,
+  accounts,
+});
+const site = createServer(publicReader(shell, liveLookup(desk.db)));
+api.listen(4192, '127.0.0.1');
+site.listen(4191, '127.0.0.1');

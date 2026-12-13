@@ -1,3 +1,4 @@
+import { hasProfileText } from '@adventurers/utils/hasProfileText';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -73,8 +74,5 @@ export class CharacterStoryOverviewComponent {
     ];
   });
 
-  private isRecorded(value: { readonly en: string; readonly it: string }): boolean {
-    const normalized = `${value.en} ${value.it}`.toLowerCase();
-    return !normalized.includes('not yet recorded') && !normalized.includes('non ancora registrat');
-  }
+  readonly isRecorded = hasProfileText;
 }
