@@ -113,7 +113,13 @@ async function sample() {
     .png({ compressionLevel: 8 })
     .toBuffer();
   const image = hash(tile);
-  draft.characters.push({ id: 'mara', title: { it: 'Mara' }, shared: true, notes: 'private-char' });
+  draft.characters.push({
+    id: 'mara',
+    title: { it: 'Mara' },
+    summary: { it: 'La viaggiatrice' },
+    shared: true,
+    notes: 'private-char',
+  });
   draft.sessions.push({
     id: 'quay',
     title: { it: 'Porto' },
@@ -161,6 +167,7 @@ test('workspace opens on a second device with locales and media, rejects stale s
   assert.equal(copy.draft.sessions[0].id, 'quay');
   assert.doesNotMatch(JSON.stringify(copy), /private-char/);
   assert.equal(copy.draft.characters[0].shared, false);
+  assert.equal(copy.draft.characters[0].summary.it, 'La viaggiatrice');
   assert.throws(() => normalizeDraft({ ...bundle.draft, characters: bundle.draft.maps }));
 });
 
@@ -313,4 +320,34 @@ test('clean recovery binds database, public revision and media without reviving 
   }
   await writeFile(backup, 'corrupt');
   assert.throws(() => copyDesk(backup, join(root, 'new'), true));
+});
+
+test('swapped owners can edit and publish only their own campaign, even with a valid digest', async (t) => {
+  const desk = openDesk(':memory:', { extensions: [workspaces, publications, limits()] });
+  t.after(() => desk.close());
+  const a = desk.login('github:1'),
+    b = desk.login('github:2');
+  for (const [owner, player, slug] of [
+    [a, b, 'river'],
+    [b, a, 'moon'],
+  ]) {
+    const bundle = await sample();
+    const call = (key, action, input = {}) => desk.command(key, action, { slug, ...input });
+    call(owner, 'create', await prepareDraft('create', { slug, bundle }));
+    const recipient = desk.command(player, 'home').person;
+    call(player, 'join', call(owner, 'invite', { revision: 1, recipient, role: 'player' }));
+    const save = await prepareDraft('save', { slug, bundle, revision: 3 }, desk, owner);
+    assert.throws(() => call(player, 'save', save), /denied/);
+    call(owner, 'save', save);
+    const { digest } = call(owner, 'review', { revision: 4 });
+    const promote = { digest, revision: 4, confirm: true };
+    for (const op of ['open', 'review', 'inspect', 'history', 'publish', 'withdraw', 'rollback']) {
+      assert.throws(() => call(player, op, promote), /denied/, op);
+    }
+    call(owner, 'publish', promote);
+    assert.equal(desk.command(player, 'home').tables.find((x) => x.slug === slug).live, digest);
+    call(owner, 'remove', { recipient, revision: 5 });
+    assert.ok(!desk.command(player, 'home').tables.some((x) => x.slug === slug));
+    assert.throws(() => call(player, 'open'), /denied/);
+  }
 });

@@ -22,7 +22,7 @@ export async function toDesk(root, slug) {
     draft.characters.push({
       id: c.id,
       title: localized(c.name),
-      summary: localized(c.publicProfile?.description),
+      summary: localized(c.publicProfile?.traits ?? c.publicProfile?.backstory),
     });
   for (const s of source.sessions)
     draft.sessions.push({
