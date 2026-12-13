@@ -9,3 +9,20 @@ Register a dedicated [GitHub OAuth app](https://docs.github.com/en/apps/oauth-ap
 A participant first signs in and copies their opaque ID to the owner. The owner selects the role under Access and sends the single-use 24-hour code privately with the campaign ID. A player sees membership and published content only. Editor access includes the entire draft, including private notes. Grant it only to trusted co-authors. The GM can also promote and withdraw content. Only the owner manages membership and offers ownership. The recipient must accept within 24 hours. An owner can cancel a pending or expired transfer.
 
 Recover a lost login through GitHub account recovery. A renamed account keeps the same numeric ID. Never reassign membership based on email or display name. For suspected compromise, stop the desk, remove the ID from the allowlist, clear the sessions table and revoke the OAuth grant at GitHub. Restart after rotating suspected exposed secrets. Ownership cannot be recovered automatically from a different identity. Keep controlled offline backups. Transfer or delete owned workspaces before erasing an account. Erasure removes the provider mapping, sessions and invitations and disables remaining memberships. Pseudonymous IDs persist in audit records. Never log codes, cookies, request bodies or callback queries.
+
+## Private workspace and exchange
+
+Use a distinct lowercase slug. Enter locales in order, starting with the default. The pilot supports titles, descriptions, character summaries, dated session summaries and a raster image per map. Keep the title and description player-safe. Each record starts private. Editors can read all notes. Only explicitly shared records enter a preview. Uploaded map images are decoded, stripped of metadata and saved as PNG. Check images for visible spoilers. Character sheets have placeholder values only.
+
+Save compares the revision on the server. If another user has saved, download a private copy before reopening. Restore that copy under a fresh slug to compare. Private downloads include notes and hidden records. Store them outside any website. Membership and sign-in state stay on the host.
+
+For local exchange, run these commands from the respective project root with the local Manager stopped. Use a fresh target ID. Keep the private original until you verify the copy.
+
+```sh
+node tools/campaign-manager/pilot/exchange.mjs export original-id /private/copy.json
+node tools/campaign-manager/pilot/exchange.mjs import-reviewed fresh-id /private/reviewed.json
+```
+
+Export prepares the supported subset of a local campaign for **Restore private copy**. All imported records start unshared. Only the first compatible map image is carried over. The reverse command imports the reviewed subset of a downloaded workspace via the local Manager store. It excludes private notes and unshared records. The workspace copy preserves the complete pilot draft. These conversions cannot migrate full local campaigns losslessly.
+
+Keep advanced sheets, lore, quest and bond editing, notebooks, custom themes, PDFs, external AI, transcription, compendia and external publishing in the local Manager. These need explicit parity and consent reviews before expanding the pilot.

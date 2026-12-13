@@ -56,5 +56,53 @@
   "offline": [
     "Network interrupted. Keep your draft and check the saved revision before retrying.",
     "Connessione interrotta. Conserva la bozza e verifica la versione salvata prima di riprovare."
+  ],
+  "name": ["Campaign title", "Titolo campagna"],
+  "languages": [
+    "Language tags, default first (it, fr-CA)",
+    "Codici lingua, predefinita per prima (it, fr-CA)"
+  ],
+  "open": ["Open draft", "Apri bozza"],
+  "notes": ["Private co-author notes", "Note private dei coautori"],
+  "shared": ["Include in player preview", "Includi in anteprima giocatori"],
+  "characters": ["Characters", "Personaggi"],
+  "maps": ["Maps", "Mappe"],
+  "sessions": ["Sessions", "Sessioni"],
+  "add": ["Add", "Aggiungi"],
+  "save": ["Save draft", "Salva bozza"],
+  "download": ["Download private copy", "Scarica copia privata"],
+  "restore": ["Restore private copy", "Ripristina copia privata"],
+  "bundle": ["Private workspace file", "File dello spazio privato"],
+  "id": ["Stable ID", "ID stabile"],
+  "date": ["Date", "Data"],
+  "sessionNumber": ["Session number", "Numero sessione"],
+  "image": ["Map image · PNG, JPEG, WebP", "Mappa · PNG, JPEG, WebP"],
+  "clear": ["Remove image", "Rimuovi immagine"],
+  "media": [
+    "Missing map file. Restore a complete copy.",
+    "Immagine mancante. Ripristina una copia completa."
+  ],
+  "quota": [
+    "Storage or upload limit reached. Remove large images or contact the operator.",
+    "Limite di spazio o caricamento raggiunto. Riduci le immagini o contatta il gestore."
+  ],
+  "schema": [
+    "Unsupported revision. Keep using the previous release.",
+    "Versione incompatibile. Continua con la versione precedente."
+  ],
+  "discard": ["Discard unsaved edits?", "Scartare le modifiche non salvate?"],
+  "heading": ["Title or name", "Titolo o nome"],
+  "description": ["Description", "Descrizione"],
+  "summary": ["Summary", "Riassunto"],
+  "revision": ["Revision", "Revisione"],
+  "drop": ["Remove record", "Rimuovi voce"],
+  "private": [
+    "Visible to editors, GMs and the owner. Save before previewing.",
+    "Visibile a redattori, master e proprietario. Salva prima di aprire l’anteprima."
+  ],
+  "back": ["Back to library", "Torna alla raccolta"],
+  "pilot": [
+    "Pilot · character profiles use placeholder statistics. Edit full sheets in the local Manager.",
+    "Pilota · le statistiche sono provvisorie. Modifica le schede complete nel Manager locale."
   ]
 }

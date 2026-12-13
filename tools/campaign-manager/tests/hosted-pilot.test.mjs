@@ -99,3 +99,67 @@ test('roles reverse per campaign, invitations expire and transfer precedes erasu
   assert.throws(() => desk.command(a, 'home'));
   assert.ok(desk.command(b, 'home').tables.every((x) => x.role === 'owner'));
 });
+
+import { workspaces, prepareDraft, newDraft, normalizeDraft } from '../pilot/draft.mjs';
+import { toLocal, toDesk } from '../pilot/exchange.mjs';
+import { hash } from '../pilot/accounts.mjs';
+import { mkdtemp, rm, mkdir, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import sharp from 'sharp';
+async function sample() {
+  const draft = newDraft({ languages: ['it', 'fr-CA'], name: 'Laguna' });
+  const tile = await sharp({ create: { width: 8, height: 8, channels: 3, background: 'blue' } })
+    .png({ compressionLevel: 8 })
+    .toBuffer();
+  const image = hash(tile);
+  draft.characters.push({ id: 'mara', title: { it: 'Mara' }, shared: true, notes: 'private-char' });
+  draft.sessions.push({
+    id: 'quay',
+    title: { it: 'Porto' },
+    date: '2026-01-01',
+    sessionNumber: 1,
+    shared: true,
+    summary: { it: 'La barca.' },
+  });
+  draft.maps.push({ id: 'delta', title: { it: 'Delta' }, image, shared: true });
+  return { draft, images: { [image]: tile.toString('base64') } };
+}
+test('workspace opens on a second device with locales and media, rejects stale saves and round trips through local store', async (t) => {
+  const desk = openDesk(':memory:', { extensions: [workspaces] });
+  t.after(() => desk.close());
+  const owner = desk.login('github:1'),
+    other = desk.login('github:2');
+  const slug = 'canal',
+    bundle = await sample();
+  const call = async (key, action, input = {}) =>
+    desk.command(key, action, await prepareDraft(action, { slug, ...input }, desk, key));
+  await call(owner, 'create', { bundle });
+  const second = desk.login('github:1');
+  const initial = await call(second, 'open');
+  const code = await call(owner, 'invite', {
+    revision: 1,
+    recipient: desk.command(other, 'home').person,
+    role: 'player',
+  });
+  await call(other, 'join', code);
+  await assert.rejects(call(other, 'open'));
+  await assert.rejects(call(other, 'save', { bundle, revision: 3 }));
+  await assert.rejects(call(owner, 'save', { bundle, revision: 1 }), /conflict/);
+  const broken = structuredClone(bundle);
+  broken.images[broken.draft.maps[0].image] = 'broken';
+  await assert.rejects(call(owner, 'save', { bundle: broken, revision: 3 }));
+  assert.deepEqual((await call(second, 'open')).draft, initial.draft);
+  const root = await mkdtemp(join(tmpdir(), 'desk-local-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, 'src', 'campaigns'), { recursive: true });
+  await writeFile(join(root, 'src', 'campaigns', 'campaigns.json'), '[]');
+  await toLocal(root, slug, initial);
+  const copy = await toDesk(root, slug);
+  assert.equal(copy.draft.maps[0].image, initial.draft.maps[0].image);
+  assert.deepEqual(copy.draft.registry, initial.draft.registry);
+  assert.equal(copy.draft.sessions[0].id, 'quay');
+  assert.doesNotMatch(JSON.stringify(copy), /private-char/);
+  assert.equal(copy.draft.characters[0].shared, false);
+  assert.throws(() => normalizeDraft({ ...bundle.draft, characters: bundle.draft.maps }));
+});

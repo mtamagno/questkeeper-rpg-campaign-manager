@@ -118,3 +118,26 @@ a {
   display: inline-block;
   padding: 0.65rem;
 }
+.editor {
+  display: block;
+}
+.editor label {
+  display: block;
+  margin: 0.8rem 0;
+}
+.editor input[type='checkbox'] {
+  display: inline-block;
+  width: 1.35rem;
+  vertical-align: middle;
+  margin-left: 0.75rem;
+  accent-color: #eec472;
+}
+.editor h3 {
+  margin-right: auto;
+}
+.editor details {
+  background: #191f31;
+}
+.editor .row {
+  align-items: center;
+}

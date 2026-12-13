@@ -151,6 +151,210 @@ async function refresh() {
     button('erase', () => act('erase', {}, true)),
   );
 }
+let dirty = false;
+window.addEventListener('beforeunload', (event) => {
+  if (dirty) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+});
+function download(value, name) {
+  const uri = URL.createObjectURL(new Blob([JSON.stringify(value)], { type: 'application/json' }));
+  const a = link('download', uri);
+  a.download = name + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(uri), 30000);
+}
+async function encode(file) {
+  if (file.size > 8 * 1024 * 1024) throw Error('quota');
+  const data = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', data);
+  let raw = '';
+  const array = new Uint8Array(data);
+  for (let i = 0; i < array.length; i += 8192)
+    raw += String.fromCharCode(...array.subarray(i, i + 8192));
+  return [
+    Array.from(new Uint8Array(digest), (n) => n.toString(16).padStart(2, '0')).join(''),
+    btoa(raw),
+  ];
+}
+async function edit(slug) {
+  const { draft, images, revision, usage } = await api('open', { slug });
+  const root = el('form');
+  root.className = 'editor';
+  const { defaultLocale, locales } = draft.registry;
+  const bundle = () => ({
+    draft,
+    images: Object.fromEntries(
+      draft.maps.filter((m) => m.image).map((m) => [m.image, images[m.image]]),
+    ),
+  });
+  const mark = () => {
+    dirty = true;
+  };
+  function bind(obj, key, type = 'text', required = false, label = t(key)) {
+    const node = field(key, type, obj[key] ?? '', required);
+    node.firstChild.textContent = label;
+    const input = node.lastChild;
+    if (type === 'checkbox') input.checked = !!obj[key];
+    if (type === 'number') input.min = 0;
+    input.oninput = () => {
+      obj[key] =
+        type === 'checkbox' ? input.checked : type === 'number' ? input.valueAsNumber : input.value;
+      mark();
+    };
+    return node;
+  }
+  function localized(obj, key, required) {
+    obj[key] ??= {};
+    return locales.map(({ tag }) =>
+      bind(
+        obj[key],
+        tag,
+        required ? 'text' : 'textarea',
+        required && tag === defaultLocale,
+        t(key === 'title' ? 'heading' : key) + ' · ' + tag,
+      ),
+    );
+  }
+  function record(kind, item, added = false) {
+    const details = el('details', el('summary', item.title?.[defaultLocale] || t(kind)));
+    details.open = added;
+    const id = bind(item, 'id', 'text', true);
+    id.lastChild.readOnly = !added;
+    details.append(id, ...localized(item, 'title', true), ...localized(item, 'summary', false));
+    if (kind === 'sessions')
+      details.append(
+        row(bind(item, 'sessionNumber', 'number', true), bind(item, 'date', 'date', true)),
+      );
+    if (kind === 'maps') {
+      const input = field('image', 'file', '', false),
+        img = el('img');
+      const update = () => {
+        img.hidden = !item.image;
+        if (item.image) img.src = 'data:image/png;base64,' + images[item.image];
+        img.alt = item.title[defaultLocale] || item.id;
+      };
+      update();
+      input.lastChild.accept = 'image/jpeg,image/png,image/webp';
+      input.lastChild.onchange = handle(input.lastChild, async () => {
+        const file = input.lastChild.files[0];
+        if (!file) return;
+        const [key, data] = await encode(file);
+        images[key] = data;
+        item.image = key;
+        mark();
+        update();
+      });
+      details.append(
+        input,
+        img,
+        button('clear', () => {
+          delete item.image;
+          input.lastChild.value = '';
+          mark();
+          update();
+        }),
+      );
+    }
+    details.append(
+      bind(item, 'notes', 'textarea'),
+      row(
+        bind(item, 'shared', 'checkbox'),
+        button('drop', () => {
+          if (!confirm(t('confirm'))) return;
+          draft[kind].splice(draft[kind].indexOf(item), 1);
+          details.remove();
+          mark();
+        }),
+      ),
+    );
+    return details;
+  }
+  const save = el('button', t('save'));
+  root.append(
+    ...localized(draft, 'name', true),
+    ...localized(draft, 'description', false),
+    bind(draft, 'notes', 'textarea'),
+  );
+  for (const kind of ['characters', 'sessions', 'maps']) {
+    const group = el('div', ...draft[kind].map((item) => record(kind, item)));
+    const add = button('add', () => {
+      const item = { id: '', shared: false };
+      draft[kind].push(item);
+      mark();
+      const node = record(kind, item, true);
+      group.append(node);
+      node.querySelector('input').focus();
+    });
+    add.dataset.add = kind;
+    add.setAttribute('aria-label', t('add') + ' · ' + t(kind));
+    root.append(row(el('h3', t(kind)), add), group);
+  }
+  root.append(
+    row(
+      save,
+      button('download', () => download({ slug, ...bundle() }, slug + '-private')),
+    ),
+  );
+  root.onsubmit = handle(save, async () => {
+    if (root.querySelector('input[type=file]:disabled')) throw Error('busy');
+    root.inert = true;
+    try {
+      await api('save', { slug, revision, bundle: bundle() });
+      dirty = false;
+      await edit(slug);
+      announce(t('ready'));
+    } finally {
+      root.inert = false;
+    }
+  });
+  workspace.replaceChildren(
+    row(
+      el('h2', slug + ' · ' + t('revision') + ' ' + revision),
+      button('back', async () => {
+        if (!dirty || confirm(t('discard'))) {
+          dirty = false;
+          library.hidden = false;
+          await refresh();
+        }
+      }),
+    ),
+    el('p', t('private')),
+    el('p', t('pilot')),
+    root,
+  );
+  if (usage) workspace.prepend(el('output', usage.used + ' / ' + usage.limit + ' MiB'));
+  library.hidden = true;
+  workspace.hidden = false;
+  workspace.querySelector('button').focus();
+}
+features.push({
+  table(card, { slug, capabilities }) {
+    if (capabilities.includes('editContent')) card.append(button('open', () => edit(slug)));
+  },
+  home() {
+    return [
+      el(
+        'details',
+        el('summary', t('create')),
+        form(
+          'create',
+          [field('slug'), field('name'), field('languages', 'text', navigator.language)],
+          (v) => act('create', { ...v, languages: v.languages.trim().split(/[,\s]+/) }),
+        ),
+      ),
+      el(
+        'details',
+        el('summary', t('restore')),
+        form('restore', [field('slug'), field('bundle', 'file')], async (v) => {
+          if (v.bundle.size > 23000000) throw Error('quota');
+          await act('create', { slug: v.slug, bundle: JSON.parse(await v.bundle.text()) });
+        }),
+      ),
+    ];
+  },
+});
 try {
   await refresh();
 } catch {
