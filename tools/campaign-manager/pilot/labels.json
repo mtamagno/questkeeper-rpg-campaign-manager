@@ -104,5 +104,35 @@
   "pilot": [
     "Pilot · character profiles use placeholder statistics. Edit full sheets in the local Manager.",
     "Pilota · le statistiche sono provvisorie. Modifica le schede complete nel Manager locale."
+  ],
+  "review": ["Review publication", "Controlla pubblicazione"],
+  "include": ["Included", "Incluso"],
+  "exclude": ["Excluded", "Escluso"],
+  "publish": ["Publish reviewed revision", "Pubblica revisione verificata"],
+  "withdraw": ["Withdraw from site", "Ritira dal sito"],
+  "rollback": ["Restore this publication", "Ripristina pubblicazione"],
+  "public": ["Open published site", "Apri sito pubblicato"],
+  "past": ["Publication history", "Storico pubblicazioni"],
+  "playerPreview": ["Preview as a player", "Anteprima giocatore"],
+  "mixed": [
+    "A shared map also uses a hidden image. Separate the files or review visibility.",
+    "Una mappa condivisa usa anche un’immagine nascosta. Separa i file o verifica la visibilità."
+  ],
+  "expiry": [
+    "Private preview · 15 minutes. Open it in a separate tab and check the content.",
+    "Anteprima privata · 15 minuti. Aprila in un’altra scheda e controlla i contenuti."
+  ],
+  "warning": [
+    "The reviewed snapshot will be public. Downloaded copies cannot be recalled. Continue?",
+    "La revisione verificata sarà pubblica. Le copie scaricate non sono revocabili. Continuare?"
+  ],
+  "reviewed": [
+    "I checked all player-visible content, including text and images.",
+    "Ho verificato tutti i contenuti visibili, inclusi testi e immagini."
+  ],
+  "assets": ["Map files", "Immagini delle mappe"],
+  "withdrawWarning": [
+    "Stop public access? Saved copies remain readable.",
+    "Ritirare la pubblicazione? Le copie salvate resteranno leggibili."
   ]
 }

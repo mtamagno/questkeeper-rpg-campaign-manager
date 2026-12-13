@@ -30,6 +30,7 @@ function redirect(res, url) {
 export function deskServer(
   desk,
   {
+    readerOrigin,
     origin,
     clientId,
     clientSecret,
@@ -126,6 +127,8 @@ export function deskServer(
           ]);
           return redirect(res, '/');
         }
+        if (readerOrigin && /^\/published\/[a-z0-9-]+$/.test(path))
+          return redirect(res, readerOrigin + '/' + path.split('/')[2]);
         if (await reader({ path, res, key, desk, req })) return;
         const name = path === '/' ? 'index.html' : path.slice(1);
         check(ui.has(name), 'missing', 404);

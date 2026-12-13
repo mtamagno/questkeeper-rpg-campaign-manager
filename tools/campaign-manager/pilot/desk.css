@@ -125,7 +125,7 @@ a {
   display: block;
   margin: 0.8rem 0;
 }
-.editor input[type='checkbox'] {
+input[type='checkbox'] {
   display: inline-block;
   width: 1.35rem;
   vertical-align: middle;

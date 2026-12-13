@@ -355,6 +355,86 @@ features.push({
     ];
   },
 });
+function external(label, url) {
+  const a = link(label, url);
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  return a;
+}
+features.push({
+  table(card, { slug, revision, capabilities, live }) {
+    const can = (cap) => capabilities.includes(cap);
+    const command = (action, digest) =>
+      button(action, async () => {
+        if (!confirm(t(action === 'withdraw' ? 'withdrawWarning' : 'warning'))) return;
+        await act(action, { slug, revision, digest, confirm: true });
+      });
+    if (live) card.append(external('public', '/published/' + slug));
+    if (!can('reviewRelease')) return;
+    const output = el('div');
+    const actions = row(
+      button('review', async () => {
+        const data = await api('review', { slug, revision });
+        const { digest } = data;
+        const panel = el(
+          'section',
+          el('h3', t('review')),
+          el('p', t('expiry')),
+          el('code', digest),
+          el(
+            'ul',
+            ...data.items.map((i) =>
+              el('li', t(i.kind) + ' · ' + i.id + ' · ' + t(i.shared ? 'include' : 'exclude')),
+            ),
+          ),
+          el('p', t('assets') + ' · ' + data.images),
+        );
+        const preview = external('playerPreview', '/review/' + slug + '/' + digest + '/' + slug);
+        panel.append(preview);
+        if (can('publish')) {
+          const agreed = field('reviewed', 'checkbox'),
+            publish = command('publish', digest);
+          publish.disabled = true;
+          const box = agreed.lastChild;
+          box.disabled = true;
+          preview.onclick = () => {
+            box.disabled = false;
+          };
+          box.onchange = () => {
+            publish.disabled = !box.checked;
+          };
+          panel.append(agreed, publish);
+        }
+        output.replaceChildren(panel);
+        preview.focus();
+      }),
+      button('past', async () => {
+        const entries = await api('history', { slug });
+        output.replaceChildren(
+          el('h3', t('past')),
+          ...entries.map((item) => {
+            const r = row(
+              new Date(item.stamp).toLocaleString(),
+              t(item.event),
+              el('code', item.actor),
+              el('code', item.digest),
+            );
+            if (
+              item.retained &&
+              item.digest !== live &&
+              item.event !== 'withdraw' &&
+              can('restoreCampaign')
+            )
+              r.append(command('rollback', item.digest));
+            return r;
+          }),
+        );
+      }),
+    );
+    if (live && can('unpublish')) actions.append(command('withdraw', live));
+    card.append(actions, output);
+  },
+});
 try {
   await refresh();
 } catch {

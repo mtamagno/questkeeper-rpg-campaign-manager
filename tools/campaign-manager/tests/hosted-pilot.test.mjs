@@ -191,3 +191,62 @@ test('one application serves two isolated publication roots and revision changes
   draft.sessions.push({ ...draft.sessions[0], id: 'harbour', sessionNumber: 2 });
   assert.notEqual(hash(JSON.stringify(snapshot('river', draft))), revision);
 });
+
+import { publications, liveLookup } from '../pilot/publications.mjs';
+test('the preview hash is the promoted artifact, with stale, interrupted and repeated operations, rollback and withdrawal', async (t) => {
+  let clock = Date.now();
+  const desk = openDesk(':memory:', { extensions: [workspaces, publications], now: () => clock });
+  t.after(() => desk.close());
+  const key = desk.login('github:1'),
+    other = desk.login('github:2');
+  const slug = 'canal',
+    bundle = await sample();
+  const secret = await sharp({ create: { width: 4, height: 3, channels: 3, background: 'red' } })
+    .png()
+    .toBuffer();
+  bundle.images[hash(secret)] = secret.toString('base64');
+  bundle.draft.notes = 'private-note';
+  bundle.draft.maps.push({ id: 'cave', title: { it: 'unrevealed-location' }, image: hash(secret) });
+  desk.command(key, 'create', await prepareDraft('create', { slug, bundle }));
+  const call = (action, params = {}, session = key) =>
+    desk.command(session, action, { slug, confirm: true, ...params });
+  const live = liveLookup(desk.db);
+  const { digest } = call('review', { revision: 1 });
+  assert.throws(() => call('inspect', { digest }, other));
+  const preview = call('inspect', { digest });
+  const hidden = call('open').draft.maps[1].image;
+  assert.doesNotMatch(
+    JSON.stringify(preview),
+    new RegExp('private-char|private-note|unrevealed-location|cave|' + hidden),
+  );
+  assert.equal(live(slug), undefined);
+  clock += 910000;
+  assert.throws(() => call('publish', { digest, revision: 1 }));
+  call('review', { revision: 1 });
+  const first = { digest, revision: 1 };
+  assert.throws(() => call('publish', first, other));
+  call('publish', first);
+  call('publish', first);
+  assert.equal(call('history').length, 1);
+  assert.deepEqual(live(slug).content, preview);
+  bundle.draft.sessions.push({ ...bundle.draft.sessions[0], id: 'quay-next', sessionNumber: 2 });
+  const save = await prepareDraft('save', { slug, bundle, revision: 2 }, desk, key);
+  call('save', save);
+  assert.throws(() => call('publish', first));
+  const next = { revision: 3, ...call('review', { revision: 3 }) };
+  desk.db.exec(
+    "CREATE TRIGGER interrupt BEFORE INSERT ON history BEGIN SELECT RAISE(ABORT,'interrupt'); END",
+  );
+  assert.throws(() => call('publish', next), /interrupt/);
+  assert.equal(live(slug).revision, digest);
+  desk.db.exec('DROP TRIGGER interrupt');
+  call('publish', next);
+  assert.equal(live(slug).revision, next.digest);
+  assert.throws(() => call('rollback', { revision: 3, digest }));
+  call('rollback', { revision: 4, digest });
+  assert.equal(live(slug).revision, digest);
+  call('withdraw', { revision: 5, digest });
+  assert.equal(live(slug), undefined);
+  assert.throws(() => call('save', { ...save, revision: 6, draft: { version: 2 } }), /schema/);
+  assert.equal(call('open').revision, 6);
+});

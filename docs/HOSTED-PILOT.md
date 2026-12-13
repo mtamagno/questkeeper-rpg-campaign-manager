@@ -34,3 +34,20 @@ Use a stock Companion build as the shell. Only named application scripts, styles
 The stable reader entry is `BASE/slug`. Bookmark the resolved revision URL for offline use. The worker installs the complete allowlisted snapshot before taking control. Existing cached copies may remain readable after withdrawal. Clear this origin's site data to remove them. Browsers can evict offline copies. Preview responses are private with no HTTP storage and no worker. Avoid saving a preview on a shared device.
 
 Supported content is an explicit version 1 projection with a locale registry, campaign and entity manifests, JSON records and hash-addressed PNG files. Incompatible input fails before promotion. Restore a compatible export or run the last compatible application release if a future schema is required.
+
+## Run and publish
+
+Build the redistributable Companion with `npm run build`. Use the Node version required by the checkout and install dependencies including sharp. Set the following variables through the server environment and run `node tools/campaign-manager/pilot/start.mjs`.
+
+| Variable                          | Operator value                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------ |
+| QK_DESK_ORIGIN                    | HTTPS origin without a trailing slash, proxied to loopback port 4190           |
+| QK_READER_ORIGIN                  | Different HTTPS origin without a trailing slash, proxied to loopback port 4191 |
+| QK_READER_BUILD                   | Trusted compiled browser directory, e.g. dist/campaign-companion/browser       |
+| QK_DESK_DB                        | Absolute private SQLite path outside both project and build directories        |
+| QK_GITHUB_ID and QK_GITHUB_SECRET | OAuth application client ID and server secret                                  |
+| QK_GITHUB_USERS                   | Comma-separated numeric provider IDs                                           |
+
+Keep private URLs and response data out of proxy logs and intermediate caches. Never point a wildcard static file handler at the distribution. Serve only the designated listener for each origin. Keep the local Manager on loopback.
+
+Choose **Review publication** and verify included IDs, excluded IDs, the image count and the actual player view. Inspect prose and images manually for indirect spoilers. A shared record referencing the same file as a hidden map blocks release. Confirm the snapshot to publish. Shared content becomes public without sign-in. A concurrent change or expired preview requires fresh review. Check history for the actor, operation, digest and timestamp. Rollback reactivates a retained public snapshot. Withdraw cuts off future requests to the host. Previously saved copies remain outside its control.
