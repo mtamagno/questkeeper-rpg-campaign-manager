@@ -116,6 +116,7 @@ points readers toward the right guide without turning this page into a manual.
 | Prepare characters and recaps for unreliable internet  | **[Offline Guide](docs/OFFLINE-GAME-NIGHT.md)**      |
 | Create content, use optional AI, transcribe or publish | **[Manager Guide](docs/MANAGER-GUIDE.md)**           |
 | Edit campaign JSON directly                            | [Content Guide](docs/CONTENT-GUIDE.md)               |
+| Evaluate the optional, invite-only browser pilot       | [Host operator guide](docs/HOSTED-PILOT.md)          |
 | See what comes next                                    | [Public Roadmap](ROADMAP.md)                         |
 | Meet each version's fantasy companion                  | [Release Codex](RELEASES.md)                         |
 | Contribute code or design                              | [Contributing](CONTRIBUTING.md)                      |

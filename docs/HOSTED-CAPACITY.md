@@ -2,6 +2,14 @@
 
 **No-go for open registration or a zero-cost hosted service promise.** Allow an invitation rehearsal only on existing, fixed-cost infrastructure with HTTPS, a disk limit and a hard traffic ceiling. No paid service or live tenant was provisioned during this review. Prices are USD before tax. Recheck before each expansion.
 
+## Research outcome for #180
+
+**Disposition** — ready as one issue under #173. The local Manager already supports local copies and recovery. The hosted operator also needs a shared ceiling and a consistent recovery point for accounts, media and publication history. Both repositories use the same portable implementation. No additional epic is needed.
+
+A GM must be able to recover a draft when a quota is reached. The desk reports usage and announces failures, keeps the form available and offers a private download. Players retain access to the last complete publication. Use only original or redistributable fixtures in rehearsals. A host must check redistribution rights and obtain consent before making a campaign public.
+
+**Next action** — before issuing invitations, run the recovery procedure below on the intended host, prove that its proxy rejects traffic above the ceiling, exercise a real provider login and revocation, and check quota feedback with a keyboard and screen reader. Freeze enrollment on any failed gate. External hosting adapters and unlimited media remain outside this decision.
+
 ## Primary sources and assumptions
 
 | Option                                                                                                                                                                        | Included capacity and operational limit                                                                                                                                                                                                                                        | Exposure outside the allowance                                                                                                                                                                                                                                    |
