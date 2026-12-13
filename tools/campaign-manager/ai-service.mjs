@@ -837,7 +837,7 @@ async function geminiStructured({ config, engine, prompt, schema, role, images, 
   return extractGeminiText(result);
 }
 
-async function structuredTextRequest({
+export async function structuredTextRequest({
   config,
   selection,
   prompt,

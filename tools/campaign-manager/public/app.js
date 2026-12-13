@@ -265,6 +265,7 @@ async function loadState({ selectFirst = false, allowFirstRunPrompt = false } = 
   const result = await api('/api/state');
   state.campaigns = result.campaigns;
   state.sharingText = result.sharingText;
+  state.studioText = result.studioText;
   const importButton = document.querySelector('#import-campaign');
   importButton.disabled = result.managed;
   importButton.title = result.managed ? accessText('bulk') : '';
@@ -791,6 +792,9 @@ function renderCampaign() {
   const heroPath = data.manifestEntry.thumbnail || data.campaign.heroImages?.[0];
   const tabs = [
     ['overview', 'Overview'],
+    ...(!item?.access || ['owner', 'gm'].includes(item.access.mode)
+      ? [['preparation', studioText('prep')]]
+      : []),
     ['characters', `Characters · ${data.characters.length}`],
     ['npcs', `NPCs · ${data.npcs.length}`],
     ['sessions', `Sessions · ${data.sessions.length}`],
@@ -815,6 +819,8 @@ function renderCampaign() {
 
 function renderTab() {
   switch (state.tab) {
+    case 'preparation':
+      return preparationPanel();
     case 'characters':
       return renderEntities('characters', 'Characters', 'Add character');
     case 'npcs':

@@ -1,3 +1,4 @@
+import { sessionPrep } from './session-prep.mjs';
 import { bindings, withAccess, campaignGate, sharingAction } from './manager-access.mjs';
 import { PublicationError } from './publication-authority.mjs';
 import { createServer } from 'node:http';
@@ -770,6 +771,9 @@ async function routeApi(request, response, url) {
     sendJson(response, 200, {
       ...(await withAccess(await getState(PROJECT_ROOT), grants)),
       sharingText,
+      studioText: JSON.parse(
+        await readFile(new URL('./studio-text.json', import.meta.url), 'utf8'),
+      ),
       managed: grants.size > 0,
       ...(await projectStatus()),
     });
@@ -1038,6 +1042,25 @@ async function routeApi(request, response, url) {
     const item = (await getState(PROJECT_ROOT)).campaigns.find((item) => item.id === campaignId);
     if (!item) throw new PublicationError(403);
     sendJson(response, 200, { manifestEntry: item, access, readOnly: true });
+    return;
+  }
+  if (parts.length === 4 && parts[3] === 'preparation' && request.method === 'POST') {
+    const input = await readBody(request);
+    const bundle = await getCampaign(PROJECT_ROOT, campaignId);
+    response.setHeader('Cache-Control', 'no-store');
+    sendJson(
+      response,
+      200,
+      await sessionPrep({
+        bundle,
+        root: STORAGE_PATHS.configRoot,
+        input,
+        resolveEngine: async () => {
+          const config = await readAiConfig(PROJECT_ROOT);
+          return { config, selection: taskEngine(input.engine, config, 'prose') };
+        },
+      }),
+    );
     return;
   }
   if (parts.length === 5 && parts[3] === 'npc-truth' && ['GET', 'PUT'].includes(request.method)) {

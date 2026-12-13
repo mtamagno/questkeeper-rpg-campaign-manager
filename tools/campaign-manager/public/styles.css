@@ -3203,3 +3203,88 @@ html[data-manager-theme='contrast'] button:disabled {
   min-height: 44px;
   white-space: normal;
 }
+
+.prep,
+.prep-source,
+.prep-card,
+[data-prep-content],
+[data-preview] {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.prep-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+.prep-card,
+.prep-source {
+  background: var(--surface-2);
+  padding: 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  align-content: start;
+}
+.prep h4,
+.prep blockquote,
+.prep pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.prep summary {
+  cursor: pointer;
+  padding-block: 0.7rem;
+  color: var(--gold-bright);
+}
+.prep select,
+.prep label,
+.prep textarea,
+.prep input {
+  min-width: 0;
+  max-width: 100%;
+}
+.prep blockquote {
+  border-inline-start: 3px solid var(--green);
+  padding-inline-start: 0.8rem;
+}
+.prep-paper {
+  display: none;
+}
+@media print {
+  body:has(.prep)
+    :is(
+      .sidebar,
+      .topbar,
+      .tabs,
+      .campaign-hero,
+      .toast,
+      .prep-source,
+      .action-row,
+      .prep-discarded,
+      .prep-grid:not([data-active]),
+      .prep button,
+      .prep .field,
+      .prep > p,
+      [data-omit='true']
+    ) {
+    display: none !important;
+  }
+  body:has(.prep) :is(.shell, .workspace, .content, .prep, .prep-grid, .prep-card, .prep-paper) {
+    display: block;
+    overflow: visible;
+    height: auto;
+    width: 100%;
+    margin: 0;
+    background: white;
+    color: black;
+    white-space: pre-wrap;
+  }
+  body:has(.prep) .prep-card {
+    break-inside: avoid;
+  }
+  body:has(.prep) .prep * {
+    color: black !important;
+  }
+}

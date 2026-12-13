@@ -50,6 +50,8 @@ export async function campaignGate(map, id, method, path) {
   const binding = map.get(id);
   if (!binding) return;
   const access = await accessFor(binding);
+  if (path[0] === 'preparation' && !['owner', 'gm'].includes(access.mode))
+    throw new PublicationError(403);
   if (method === 'GET' && !path.length) return access;
   if (
     !access.capabilities.includes('editContent') ||
