@@ -112,3 +112,105 @@ function advanceCreation() {
   if (!last) showCreationStep(index + 1);
   return !last;
 }
+
+const starterIds = ['bell', 'kite', 'mask'];
+// Keep the last choice in this Manager window. Examples are not campaign metadata.
+const starterChoices = new Map();
+
+function starterLibrary(creating = false) {
+  const choice = creating ? null : starterChoices.get(state.selectedId);
+  const button = (type, label) =>
+    '<button type="button" class="secondary-button" data-example="' +
+    type +
+    '">' +
+    escapeHtml(studioText(label)) +
+    '</button>';
+  return (
+    '<details class="field--wide project-panel starter-library" ' +
+    (choice ? 'open' : '') +
+    '><summary>' +
+    escapeHtml(studioText('starterPick')) +
+    '</summary><p>' +
+    escapeHtml(studioText(creating ? 'starterHelp' : 'starterGuide')) +
+    '</p>' +
+    starterIds
+      .map((id) => {
+        const copy = (key) => escapeHtml(studioText(id + key));
+        return (
+          '<details data-starter="' +
+          id +
+          '" ' +
+          (choice === id ? 'open' : '') +
+          '><summary>' +
+          copy('Name') +
+          '</summary><p>' +
+          copy('Intro') +
+          '</p><p><strong>' +
+          copy('Person') +
+          ' · ' +
+          copy('Role') +
+          '</strong> ' +
+          copy('Detail') +
+          '</p><p><strong>' +
+          copy('Place') +
+          '</strong> ' +
+          copy('Prompt') +
+          '</p><div>' +
+          (creating
+            ? button('campaign', 'starterApply')
+            : button('npcs', 'starterNPC') + button('sessions', 'starterScene')) +
+          '</div><small role="status"></small></details>'
+        );
+      })
+      .join('') +
+    '</details>'
+  );
+}
+
+function starterFields(id, kind, languages, catalog) {
+  if (!starterIds.includes(id)) return {};
+  const keys = {
+    campaign: { name: 'Name', description: 'Intro' },
+    npcs: { description: 'Detail', role: 'Role', location: 'Place' },
+    sessions: { title: 'Scene', summary: 'Prompt', location: 'Place' },
+  }[kind];
+  const entries = {};
+  if (kind === 'npcs') entries.name = catalog.en[id + 'Person'];
+  for (const lang of languages) {
+    const copy = catalog[lang] ?? catalog[lang.split('-')[0]];
+    for (const [key, suffix] of Object.entries(keys)) {
+      const text = copy?.[id + suffix];
+      if (text) entries['loc__' + key + '__' + lang] = text;
+    }
+  }
+  return entries;
+}
+
+function applyStarter(button) {
+  const target = button.closest('[data-starter]');
+  const id = target.dataset.starter;
+  const kind = button.dataset.example;
+  const creating = kind === 'campaign';
+  const languages = creating
+    ? normalizeLanguageCodes(editorForm.elements.languages.value)
+    : campaignLanguages();
+  const example = starterFields(id, kind, languages, state.studioText);
+  if (!creating) openEntityEditor(kind);
+  let changed = false;
+  for (const [name, value] of Object.entries(example)) {
+    const input = editorForm.elements.namedItem(name);
+    if (!input || input.value.trim()) continue;
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    changed = true;
+  }
+  if (creating) {
+    if (changed) state.editor.starter = id;
+    target.querySelector('[role="status"]').textContent = studioText(
+      changed ? 'starterDone' : 'starterNoMatch',
+    );
+  } else {
+    if (!changed) toast(studioText('starterNoMatch'));
+    fields.querySelector('[name="name"],[name^="loc__title__"]')?.focus();
+  }
+}

@@ -2562,6 +2562,12 @@ html[data-manager-theme='contrast'] button:disabled {
   font-size: 1.05rem;
 }
 
+.language-picker,
+.language-picker .field,
+.language-picker select,
+.language-picker__fallbacks {
+  min-width: 0;
+}
 .language-picker {
   gap: 0.85rem;
   padding: 1rem;
@@ -2586,7 +2592,7 @@ html[data-manager-theme='contrast'] button:disabled {
 
 .language-picker__selected {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 0.55rem;
   margin: 0;
   padding: 0;
@@ -2969,8 +2975,9 @@ html[data-manager-theme='contrast'] button:disabled {
   .ai-image-card {
     grid-template-columns: 1fr;
   }
-  .language-picker__add {
-    grid-template-columns: 1fr;
+  .language-picker__add,
+  .language-picker__selected li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -3334,4 +3341,32 @@ html[data-manager-theme='contrast'] button:disabled {
 }
 .dialog__footer:has(#creation-back:not([hidden])) {
   flex-wrap: wrap;
+}
+
+.starter-library {
+  margin-block: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.starter-library summary {
+  color: var(--gold-bright);
+  cursor: pointer;
+  padding: 0.7rem 0;
+  font-weight: 700;
+}
+.starter-library details {
+  border-top: 1px solid var(--line);
+}
+.starter-library p {
+  margin: 0 0 0.8rem;
+  line-height: 1.55;
+}
+.starter-library details > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.starter-library small {
+  display: block;
+  margin-block: 0.6rem;
 }

@@ -44,3 +44,23 @@ test('all four steps retain their fields, with the first three transitions separ
     assert.equal(at, Math.min(i + 1, 3));
   }
 });
+
+test('original starters provide independent drafts without inventing translations', () => {
+  for (const id of ['bell', 'kite', 'mask']) {
+    for (const [kind, key] of [
+      ['campaign', 'name'],
+      ['sessions', 'summary'],
+      ['npcs', 'description'],
+    ]) {
+      const values = context.starterFields(id, kind, ['it-IT', 'en', 'fr'], catalog);
+      assert.ok(values['loc__' + key + '__it-IT']);
+      assert.ok(values['loc__' + key + '__en']);
+      assert.notEqual(values['loc__' + key + '__en'], values['loc__' + key + '__it-IT']);
+      assert.equal(values['loc__' + key + '__fr'], undefined);
+    }
+  }
+  assert.equal(
+    Object.keys(context.starterFields('unknown', 'campaign', ['en'], catalog)).length,
+    0,
+  );
+});

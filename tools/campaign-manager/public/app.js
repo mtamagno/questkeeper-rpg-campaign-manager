@@ -1018,6 +1018,7 @@ function renderOverview() {
         )
         .join('')}
     </div>
+    ${starterLibrary()}
     <div class="overview-grid">
       <section class="project-panel my-character-panel"><span class="eyebrow">Quick return</span><h3>${myCharacter ? escapeHtml(entityName('characters', myCharacter)) : 'Choose my character'}</h3><p>${myCharacter ? 'The Manager will open this profile directly whenever the Companion is ready.' : 'Choose your character once from the Characters tab to make every return immediate.'}</p>${myCharacter ? `<button class="primary-button" data-action="open-my-character">Open my character</button>` : `<button class="secondary-button" data-action="show-characters">Choose from the party</button>`}</section>
       <section class="project-panel"><span class="eyebrow">The story so far</span><h2>${escapeHtml(localized(campaign.name))}</h2><p>${escapeHtml(localized(campaign.storySoFar) || 'Your running campaign recap will appear here.')}</p></section>
@@ -2205,6 +2206,7 @@ function campaignForm(campaign) {
             })
           : '',
         field('startDate', 'Start date', new Date().toISOString().slice(0, 10), { type: 'date' }),
+        starterLibrary(true),
         campaignLocalizedBlock(
           {
             name: {},
@@ -3643,6 +3645,8 @@ async function saveCampaign(form) {
   if (creating) {
     const created = await api('/api/campaigns', { method: 'POST', body: JSON.stringify(data) });
     state.selectedId = created.manifestEntry.id;
+    if (state.editor.starter) starterChoices.set(state.selectedId, state.editor.starter);
+    else starterChoices.delete(state.selectedId);
     state.campaign = created;
     const image = await uploadSelectedImage('cover', 'group');
     if (image) {
@@ -5981,6 +5985,8 @@ document
   .addEventListener('click', () => quitManager('all').catch((error) => toast(error.message, true)));
 
 content.addEventListener('click', async (event) => {
+  const example = event.target.closest('[data-example]');
+  if (example) return applyStarter(example);
   const projectView = event.target.closest('[data-project-view]');
   if (projectView) {
     selectProjectView(projectView.dataset.projectView, {
@@ -6306,6 +6312,8 @@ content.addEventListener('submit', (event) => {
 });
 
 fields.addEventListener('click', (event) => {
+  const example = event.target.closest('[data-example]');
+  if (example) return applyStarter(example);
   if (event.target.closest('[data-mood-phase-add]')) {
     const list = fields.querySelector('[data-mood-phase-list]');
     const index = list?.querySelectorAll('[data-mood-phase]').length ?? 0;
