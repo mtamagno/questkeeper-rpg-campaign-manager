@@ -351,3 +351,26 @@ test('swapped owners can edit and publish only their own campaign, even with a v
     assert.throws(() => call(player, 'open'), /denied/);
   }
 });
+
+import { privateDatabase } from '../pilot/limits.mjs';
+test('operator restart revokes removed accounts across devices and isolates the store from served files', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'desk-access-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const build = join(root, 'build');
+  await mkdir(build);
+  assert.throws(() => privateDatabase(join(build, 'secret.db'), [build]));
+  const path = privateDatabase(join(root, 'desk.db'), [build]);
+  const initial = openDesk(path, { accounts: new Set(['1', '2']) });
+  const phone = initial.login('github:1'),
+    laptop = initial.login('github:1'),
+    other = initial.login('github:2');
+  initial.close();
+  const reopened = openDesk(path, { accounts: new Set(['2']) });
+  try {
+    for (const key of [phone, laptop]) assert.throws(() => reopened.command(key, 'home'), /signin/);
+    assert.throws(() => reopened.login('github:1'));
+    assert.ok(reopened.command(other, 'home').person);
+  } finally {
+    reopened.close();
+  }
+});

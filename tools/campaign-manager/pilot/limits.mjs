@@ -2,10 +2,30 @@ import { check, hash } from './accounts.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { normalizeDraft } from './draft.mjs';
 import { validateCampaignAuthority } from '../campaign-authority.mjs';
-import { readFileSync, writeFileSync, existsSync, chmodSync, unlinkSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  chmodSync,
+  unlinkSync,
+  realpathSync,
+  lstatSync,
+} from 'node:fs';
+import { basename, dirname, join, relative, resolve, isAbsolute, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { schema } from './reader.mjs';
+
+export function privateDatabase(file, roots) {
+  check(isAbsolute(file));
+  const existing = lstatSync(file, { throwIfNoEntry: false });
+  check(!existing || (existing.isFile() && existing.nlink === 1));
+  const location = join(realpathSync(dirname(file)), basename(file));
+  for (const root of roots) {
+    const path = relative(realpathSync(root), location);
+    check(isAbsolute(path) || path.startsWith('..' + sep));
+  }
+  return location;
+}
 
 export const MiB = 1024 * 1024;
 export function limiter(limit = 40, windowMs = 60000, now = Date.now) {

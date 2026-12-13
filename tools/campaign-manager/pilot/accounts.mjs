@@ -23,7 +23,7 @@ export function check(ok, code = 'denied', status = 403) {
   if (!ok) throw new Fault(code, status);
 }
 const hour = 3600000;
-export function openDesk(path, { now = Date.now, extensions = [] } = {}) {
+export function openDesk(path, { now = Date.now, extensions = [], accounts } = {}) {
   const db = new DatabaseSync(path);
   db.exec(`PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000; PRAGMA secure_delete=ON;
  CREATE TABLE IF NOT EXISTS accounts (identity TEXT PRIMARY KEY, id TEXT UNIQUE NOT NULL);
@@ -47,7 +47,18 @@ export function openDesk(path, { now = Date.now, extensions = [] } = {}) {
   };
   const env = { db, run, one, all, now };
   const features = extensions.map((install) => install(env));
+  // The host reloads its provider allowlist at startup. Drop sessions on every device
+  // for removed identities, while retaining ownership for operator-assisted recovery.
+  if (accounts) {
+    const permitted = new Set([...accounts].map((id) => hash('github:' + id)));
+    tx(() => {
+      for (const { id, identity } of all('SELECT id, identity FROM accounts')) {
+        if (!permitted.has(identity)) run('DELETE FROM sessions WHERE person=?', id);
+      }
+    });
+  }
   function login(identity) {
+    if (accounts) check(typeof identity === 'string' && accounts.has(identity.slice(7)));
     check(typeof identity === 'string' && /^github:[1-9]\d*$/.test(identity));
     return tx(() => {
       const key = secret();
