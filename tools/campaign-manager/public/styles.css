@@ -2562,6 +2562,12 @@ html[data-manager-theme='contrast'] button:disabled {
   font-size: 1.05rem;
 }
 
+.language-picker,
+.language-picker .field,
+.language-picker select,
+.language-picker__fallbacks {
+  min-width: 0;
+}
 .language-picker {
   gap: 0.85rem;
   padding: 1rem;
@@ -2586,7 +2592,7 @@ html[data-manager-theme='contrast'] button:disabled {
 
 .language-picker__selected {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 0.55rem;
   margin: 0;
   padding: 0;
@@ -2969,8 +2975,9 @@ html[data-manager-theme='contrast'] button:disabled {
   .ai-image-card {
     grid-template-columns: 1fr;
   }
-  .language-picker__add {
-    grid-template-columns: 1fr;
+  .language-picker__add,
+  .language-picker__selected li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -3202,4 +3209,165 @@ html[data-manager-theme='contrast'] button:disabled {
   width: 100%;
   min-height: 44px;
   white-space: normal;
+}
+
+.prep,
+.prep-source,
+.prep-card,
+[data-prep-content],
+[data-preview] {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.prep-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+.prep-card,
+.prep-source {
+  background: var(--surface-2);
+  padding: 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  align-content: start;
+}
+.prep h4,
+.prep blockquote,
+.prep pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.prep summary {
+  cursor: pointer;
+  padding-block: 0.7rem;
+  color: var(--gold-bright);
+}
+.prep select,
+.prep label,
+.prep textarea,
+.prep input {
+  min-width: 0;
+  max-width: 100%;
+}
+.prep blockquote {
+  border-inline-start: 3px solid var(--green);
+  padding-inline-start: 0.8rem;
+}
+.prep-paper {
+  display: none;
+}
+@media print {
+  body:has(.prep)
+    :is(
+      .sidebar,
+      .topbar,
+      .tabs,
+      .campaign-hero,
+      .toast,
+      .prep-source,
+      .action-row,
+      .prep-discarded,
+      .prep-card details,
+      .prep-grid:not([data-active]),
+      .prep button,
+      .prep .field,
+      .prep > p,
+      [data-omit='true']
+    ) {
+    display: none !important;
+  }
+  body:has(.prep) :is(.shell, .workspace, .content, .prep, .prep-grid, .prep-card, .prep-paper) {
+    display: block;
+    overflow: visible;
+    height: auto;
+    width: 100%;
+    margin: 0;
+    background: white;
+    color: black;
+    white-space: pre-wrap;
+  }
+  body:has(.prep) .prep-card {
+    break-inside: avoid;
+  }
+  body:has(.prep) .prep * {
+    color: black !important;
+  }
+}
+
+.creation {
+  min-width: 0;
+}
+.creation > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0.45rem;
+  padding: 0;
+  margin: 0 0 1.2rem;
+  list-style-position: inside;
+}
+.creation > ol li {
+  font-size: 0.88rem;
+  color: var(--muted);
+  padding-block: 0.45rem;
+  border-bottom: 2px solid currentColor;
+}
+.creation > ol li[aria-current] {
+  color: var(--gold-bright);
+  font-weight: bold;
+}
+.creation > section[hidden],
+#creation-back[hidden] {
+  display: none;
+}
+.creation h3,
+.creation p,
+.creation dl,
+.creation dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.creation dt {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.creation dl {
+  display: grid;
+  gap: 1rem;
+}
+.creation dd {
+  white-space: pre-wrap;
+}
+.dialog__footer:has(#creation-back:not([hidden])) {
+  flex-wrap: wrap;
+}
+
+.starter-library {
+  margin-block: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.starter-library summary {
+  color: var(--gold-bright);
+  cursor: pointer;
+  padding: 0.7rem 0;
+  font-weight: 700;
+}
+.starter-library details {
+  border-top: 1px solid var(--line);
+}
+.starter-library p {
+  margin: 0 0 0.8rem;
+  line-height: 1.55;
+}
+.starter-library details > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.starter-library small {
+  display: block;
+  margin-block: 0.6rem;
 }

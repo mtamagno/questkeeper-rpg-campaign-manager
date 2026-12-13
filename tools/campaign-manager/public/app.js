@@ -265,6 +265,7 @@ async function loadState({ selectFirst = false, allowFirstRunPrompt = false } = 
   const result = await api('/api/state');
   state.campaigns = result.campaigns;
   state.sharingText = result.sharingText;
+  state.studioText = result.studioText;
   const importButton = document.querySelector('#import-campaign');
   importButton.disabled = result.managed;
   importButton.title = result.managed ? accessText('bulk') : '';
@@ -289,7 +290,6 @@ async function loadState({ selectFirst = false, allowFirstRunPrompt = false } = 
   if (allowFirstRunPrompt && !state.firstRunEvaluated) {
     state.firstRunEvaluated = true;
     if ((result.ai?.config?.setupState ?? 'unseen') === 'unseen') {
-      state.aiMode = true;
       state.aiConfigureExpanded = false;
     }
   }
@@ -791,6 +791,9 @@ function renderCampaign() {
   const heroPath = data.manifestEntry.thumbnail || data.campaign.heroImages?.[0];
   const tabs = [
     ['overview', 'Overview'],
+    ...(!item?.access || ['owner', 'gm'].includes(item.access.mode)
+      ? [['preparation', studioText('prep')]]
+      : []),
     ['characters', `Characters · ${data.characters.length}`],
     ['npcs', `NPCs · ${data.npcs.length}`],
     ['sessions', `Sessions · ${data.sessions.length}`],
@@ -815,6 +818,8 @@ function renderCampaign() {
 
 function renderTab() {
   switch (state.tab) {
+    case 'preparation':
+      return preparationPanel();
     case 'characters':
       return renderEntities('characters', 'Characters', 'Add character');
     case 'npcs':
@@ -1013,6 +1018,7 @@ function renderOverview() {
         )
         .join('')}
     </div>
+    ${starterLibrary()}
     <div class="overview-grid">
       <section class="project-panel my-character-panel"><span class="eyebrow">Quick return</span><h3>${myCharacter ? escapeHtml(entityName('characters', myCharacter)) : 'Choose my character'}</h3><p>${myCharacter ? 'The Manager will open this profile directly whenever the Companion is ready.' : 'Choose your character once from the Characters tab to make every return immediate.'}</p>${myCharacter ? `<button class="primary-button" data-action="open-my-character">Open my character</button>` : `<button class="secondary-button" data-action="show-characters">Choose from the party</button>`}</section>
       <section class="project-panel"><span class="eyebrow">The story so far</span><h2>${escapeHtml(localized(campaign.name))}</h2><p>${escapeHtml(localized(campaign.storySoFar) || 'Your running campaign recap will appear here.')}</p></section>
@@ -2060,8 +2066,11 @@ function openDialog({ title, eyebrow, html, editor }) {
   state.editor = editor;
   state.editorDirty = false;
   syncEditorDraftState();
-  enhanceDialogSectionNavigation();
+  const creating = fields.querySelector('[data-journey]');
+  if (!creating) enhanceDialogSectionNavigation();
   dialog.showModal();
+  showCreationStep(0);
+  if (creating) return;
   fields.querySelector('input, textarea, select')?.focus();
 }
 
@@ -2178,40 +2187,54 @@ function campaignForm(campaign) {
   const entry = campaign?.manifestEntry ?? {};
   const details = campaign?.campaign ?? {};
   const editing = Boolean(campaign);
-  const languages = editing ? campaignLanguages() : ['en'];
   if (!editing) {
-    return [
-      state.advancedMode
-        ? field('id', 'Campaign ID override', '', {
-            hint: 'Optional before first save. Leave blank to generate it from the campaign name.',
-          })
-        : '',
-      field('startDate', 'Start date', new Date().toISOString().slice(0, 10), { type: 'date' }),
-      section('Languages'),
-      campaignLanguagePicker(languages, 'en', {
-        version: 1,
-        locales: [{ tag: 'en', direction: 'auto' }],
-        defaultLocale: 'en',
-        sourceLocale: 'en',
-      }),
-      campaignLocalizedBlock(
-        { name: {}, description: {}, status: { en: 'In progress' }, story: {} },
-        languages,
-        'en',
-        false,
-      ),
-      section('Game system'),
-      rulesetPicker({ id: 'generic', customLabels: {} }),
-      customEditionField('', 'generic'),
-      palettePicker('heroic'),
-      section('Narrative presentation'),
-      campaignMoodEditor({}),
-      section('Your table'),
-      field('dungeonMaster', 'Game Master', ''),
-      field('partyName', 'Party name', ''),
-      field('cover', 'Cover image', '', { type: 'file', hint: 'PNG, JPEG or WebP · up to 8 MB' }),
-    ].join('');
+    const initial = window.managerI18n?.language || state.project.languageCatalog[0]?.code || 'en';
+    const languages = [initial];
+    return creationJourney([
+      [
+        campaignLanguagePicker(languages, initial, {
+          version: 1,
+          locales: [{ tag: initial, direction: 'auto' }],
+          defaultLocale: initial,
+          sourceLocale: initial,
+        }),
+      ],
+      [
+        state.advancedMode
+          ? field('id', 'Campaign ID override', '', {
+              hint: 'Optional before first save. Leave blank to generate it from the campaign name.',
+            })
+          : '',
+        field('startDate', 'Start date', new Date().toISOString().slice(0, 10), { type: 'date' }),
+        starterLibrary(true),
+        campaignLocalizedBlock(
+          {
+            name: {},
+            description: {},
+            status: { [initial]: studioText('journeyStatus') },
+            story: {},
+          },
+          languages,
+          initial,
+          false,
+        ),
+        section('Your table'),
+        field('dungeonMaster', 'Game Master', ''),
+        field('partyName', 'Party name', ''),
+      ],
+      [
+        section('Game system'),
+        rulesetPicker({ id: 'generic', customLabels: {} }),
+        customEditionField('', 'generic'),
+        palettePicker('heroic'),
+        section('Narrative presentation'),
+        campaignMoodEditor({}),
+        field('cover', 'Cover image', '', { type: 'file', hint: 'PNG, JPEG or WebP · up to 8 MB' }),
+      ],
+      ['<dl class="field--wide" data-summary></dl>'],
+    ]);
   }
+  const languages = campaignLanguages();
   const gameSystem = campaignRuleset(campaign);
   return [
     state.advancedMode
@@ -3622,6 +3645,8 @@ async function saveCampaign(form) {
   if (creating) {
     const created = await api('/api/campaigns', { method: 'POST', body: JSON.stringify(data) });
     state.selectedId = created.manifestEntry.id;
+    if (state.editor.starter) starterChoices.set(state.selectedId, state.editor.starter);
+    else starterChoices.delete(state.selectedId);
     state.campaign = created;
     const image = await uploadSelectedImage('cover', 'group');
     if (image) {
@@ -5525,6 +5550,8 @@ async function saveEditor() {
     state.campaign = await api(`/api/campaigns/${encodeURIComponent(state.selectedId)}`);
   }
   await loadState();
+  if (state.editor.kind === 'campaign' && !state.editor.editing)
+    await selectCampaign(state.selectedId);
   if (returnToLibrary && !state.libraryMode) showLibrary();
   clearQuestDraft();
   state.editorDirty = false;
@@ -5958,6 +5985,8 @@ document
   .addEventListener('click', () => quitManager('all').catch((error) => toast(error.message, true)));
 
 content.addEventListener('click', async (event) => {
+  const example = event.target.closest('[data-example]');
+  if (example) return applyStarter(example);
   const projectView = event.target.closest('[data-project-view]');
   if (projectView) {
     selectProjectView(projectView.dataset.projectView, {
@@ -6283,6 +6312,8 @@ content.addEventListener('submit', (event) => {
 });
 
 fields.addEventListener('click', (event) => {
+  const example = event.target.closest('[data-example]');
+  if (example) return applyStarter(example);
   if (event.target.closest('[data-mood-phase-add]')) {
     const list = fields.querySelector('[data-mood-phase-list]');
     const index = list?.querySelectorAll('[data-mood-phase]').length ?? 0;
@@ -6648,6 +6679,7 @@ editorForm.addEventListener('submit', (event) => {
   const save = document.querySelector('#dialog-save');
   if (save.disabled) return;
   clearDialogError();
+  if (advanceCreation()) return;
   const invalidField = editorForm.querySelector(':invalid');
   if (invalidField) {
     showDialogError(
@@ -6658,11 +6690,16 @@ editorForm.addEventListener('submit', (event) => {
   }
   save.disabled = true;
   save.textContent = 'Saving…';
+  const back = document.querySelector('#creation-back');
+  back.disabled = true;
   saveEditor()
     .catch((error) => showDialogError(error.message))
     .finally(() => {
       save.disabled = false;
-      save.textContent = 'Save';
+      back.disabled = false;
+      save.textContent = fields.querySelector('[data-journey]')
+        ? studioText('journeyFinish')
+        : translate('Save');
     });
 });
 editorForm.addEventListener('input', () => {

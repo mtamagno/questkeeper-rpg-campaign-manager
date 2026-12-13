@@ -119,3 +119,27 @@ snapshot, remove the issued grants and run
 and its history retained. After newer writes, reconcile with the current owner
 and restore a reviewed revision instead. Never replace a live shared database
 with an older copy to resolve one campaign.
+
+## Companion entry on the same host
+
+For managed campaigns set `managedEntry` to true on their public catalog rows.
+Proxy the Companion's relative `api/campaign-entry/SLUG` to the service at
+`/api/campaign-entry/SLUG`. Set `QK_COMPANION_ENTRY` to a separate private
+JSON file maintained by the trusted sign-in service.
+
+```json
+{
+  "routes": { "sample": { "campaignId": "campaign_example", "managePath": "/manager/sample" } },
+  "sessions": []
+}
+```
+
+After verifying the user, the sign-in service sets an independent random
+32-byte hex session cookie named `__Host-qk-entry` with Secure, HttpOnly,
+Path=/ and SameSite=Strict. Store only its SHA-256 hex tokenHash, verified
+subjectId and ISO expiresAt in sessions. Remove it on logout. Never reuse
+Manager grants. This adapter does not provide sign-in or authorize editing.
+The host reads the current publication registry on each request. Retired and
+unpublished campaigns have no entry. Anonymous readers can use public routes.
+Omit managePath unless the site serves its own authenticated Manager landing
+page. Keep all private configuration out of the public catalog.

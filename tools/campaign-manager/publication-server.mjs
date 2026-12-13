@@ -1,3 +1,4 @@
+import { serveCampaignEntry } from './campaign-entry.mjs';
 import { createServer } from 'node:http';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -76,7 +77,32 @@ async function receive(request, dir, upload) {
   requireValid(!remaining.length && (await chunks.next()).done);
   return input;
 }
-export function publicationServer(host, loadGrants) {
+
+async function companionEntry(host, req, slug, loadEntry) {
+  const { routes, sessions } = await loadEntry();
+  const route = Object.hasOwn(routes, slug) ? routes[slug] : undefined;
+  const registry = route && host.entryRegistry(route.campaignId);
+  const managePath = /^\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*\/?$/i.test(route?.managePath)
+    ? route.managePath
+    : undefined;
+  return serveCampaignEntry(new Request('https://localhost' + req.url, { method: req.method }), {
+    campaignId: slug,
+    lookupCampaign: () => (registry ? { registry, managePath } : undefined),
+    sessionSubject: () => {
+      const cookies = (req.headers.cookie ?? '')
+        .split(';')
+        .map((c) => c.trim())
+        .filter((c) => c.startsWith('__Host-qk-entry='));
+      const token =
+        cookies.length === 1 && /^__Host-qk-entry=([a-f0-9]{64})$/.exec(cookies[0])?.[1];
+      if (!token) return;
+      return sessions.find(
+        (s) => s.tokenHash === digest(token) && Date.parse(s.expiresAt) > Date.now(),
+      )?.subjectId;
+    },
+  });
+}
+export function publicationServer(host, loadGrants, loadEntry) {
   return createServer(async (req, res) => {
     let dir,
       actor,
@@ -88,6 +114,18 @@ export function publicationServer(host, loadGrants) {
     res.setHeader('Content-Security-Policy', "default-src 'none'");
     res.setHeader('Content-Type', 'application/json');
     try {
+      const slug = /^\/api\/campaign-entry\/([a-z0-9_-]+)$/.exec(req.url)?.[1];
+      if (slug) {
+        if (!loadEntry) {
+          res.writeHead(404).end();
+          return;
+        }
+        const response = await companionEntry(host, req, slug, loadEntry);
+        res
+          .writeHead(response.status, Object.fromEntries(response.headers))
+          .end(await response.text());
+        return;
+      }
       const match = /^\/v1\/(campaign_[a-z0-9][a-z0-9_-]{5,127})\/([a-zA-Z]+)(?:\/(.+))?$/.exec(
         req.url,
       );
@@ -149,7 +187,11 @@ export function publicationServer(host, loadGrants) {
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const [db, grants, port = '4919'] = process.argv.slice(2);
   if (!db || !grants) throw Error('Provide private database and grant file paths.');
-  publicationServer(openPublicationHost(db), async () =>
-    JSON.parse(await readFile(grants, 'utf8')),
+  const entry = process.env.QK_COMPANION_ENTRY;
+  const loader = (file) => async () => JSON.parse(await readFile(file, 'utf8'));
+  publicationServer(
+    openPublicationHost(db),
+    loader(grants),
+    entry ? loader(entry) : undefined,
   ).listen(Number(port), '127.0.0.1');
 }

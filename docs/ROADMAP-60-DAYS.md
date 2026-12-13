@@ -221,15 +221,15 @@ linked evidence, and #154 tracks the remaining Quest Log release check.
 
 ## Week 6 — The Game Master's creative studio
 
-| Day         | Commit 1                                                        | Commit 2                                                                |
-| ----------- | --------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| 36 · 13 Dec | [ ] `feat: rebuild onboarding as campaign creation journey`     | [ ] `feat: provide original campaign starters and guided examples`      |
-| 37 · 14 Dec | [ ] `feat: add campaign health dashboard and repair actions`    | [ ] `feat: explain missing translations images links and required data` |
-| 38 · 15 Dec | [ ] `feat: add live preview to character and NPC editors`       | [ ] `feat: add duplicate rename archive and bulk-update workflows`      |
-| 39 · 16 Dec | [ ] `feat: create visual session and story-arc editor`          | [ ] `feat: add reusable mystery journey social and battle structures`   |
-| 40 · 17 Dec | [ ] `feat: build media library for portraits maps and handouts` | [ ] `feat: add crop focal-point replacement and usage tracking`         |
-| 41 · 18 Dec | [ ] `feat: add visual theme studio with instant preview`        | [ ] `feat: guard readability with automatic contrast suggestions`       |
-| 42 · 19 Dec | [ ] `feat: add complete campaign import export and cloning`     | [ ] `feat: add preview-before-import and conflict resolution`           |
+| Day         | Commit 1                                                        | Commit 2                                                                  |
+| ----------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 36 · 13 Dec | [x] [Campaign creation journey](reviews/2026-12-13-day-36.md)   | [x] [Original starters and guided examples](reviews/2026-12-13-day-36.md) |
+| 37 · 14 Dec | [ ] `feat: add campaign health dashboard and repair actions`    | [ ] `feat: explain missing translations images links and required data`   |
+| 38 · 15 Dec | [ ] `feat: add live preview to character and NPC editors`       | [ ] `feat: add duplicate rename archive and bulk-update workflows`        |
+| 39 · 16 Dec | [ ] `feat: create visual session and story-arc editor`          | [ ] `feat: add reusable mystery journey social and battle structures`     |
+| 40 · 17 Dec | [ ] `feat: build media library for portraits maps and handouts` | [ ] `feat: add crop focal-point replacement and usage tracking`           |
+| 41 · 18 Dec | [ ] `feat: add visual theme studio with instant preview`        | [ ] `feat: guard readability with automatic contrast suggestions`         |
+| 42 · 19 Dec | [ ] `feat: add complete campaign import export and cloning`     | [ ] `feat: add preview-before-import and conflict resolution`             |
 
 ## Week 7 — Session Scribe and local creative AI
 

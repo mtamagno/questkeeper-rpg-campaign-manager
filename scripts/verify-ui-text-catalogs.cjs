@@ -69,6 +69,7 @@ for (const [locale, catalog] of localeEntries) {
   if (extra.length > 0) fail(`${locale} has unknown keys: ${extra.join(', ')}`);
   for (const [key, referenceValue] of defaultTexts) {
     const value = entries.get(key);
+    if(!value?.trim())fail(locale+'.'+key+' must contain readable text');
     if (
       value !== undefined &&
       placeholders(value).join('|') !== placeholders(referenceValue).join('|')
@@ -267,7 +268,23 @@ const repositoryTypescript = execFileSync(
   .trim()
   .split(/\r?\n/)
   .filter(Boolean);
+
+// Static UI calls must reference a text leaf. Dynamic families are exercised by route tests.
+function checkUiCalls(relative,source){
+ for(const match of source.matchAll(/\b(?:ui|uiText|texts|copy)\.text\(\s*(['"])([\w.-]+)\1\s*([,)])/g)){
+  const key=match[2];
+  if(!defaultTexts.has(key))fail(relative+' expects a catalog string at '+key);
+  else if(match[3]===')'&&placeholders(defaultTexts.get(key)).length)fail(relative+' omits interpolation values for '+key);
+ }
+}
+const inlineTemplates=[];
 for (const relative of repositoryTypescript) {
+ const code=fs.readFileSync(path.join(root,relative),'utf8');
+ checkUiCalls(relative,code);
+ for(const match of code.matchAll(/\btemplate:\s*(\x60|'|")([\s\S]*?)\1\s*[,}]/g)){
+  if(code.includes('@Component('))inlineTemplates.push([relative,match[2]]);
+ }
+
   const source = fs.readFileSync(path.join(root, relative), 'utf8');
   const branches =
     source.match(
@@ -308,8 +325,8 @@ const reviewedLiteralAttributes = [
     reason: 'URL syntax example rather than translatable interface prose',
   },
 ];
-for (const relative of repositoryTemplates) {
-  const source = fs.readFileSync(path.join(root, relative), 'utf8');
+for (const [relative,source] of [...inlineTemplates,...repositoryTemplates.map(relative=>[relative,fs.readFileSync(path.join(root, relative),'utf8')])]) {
+  checkUiCalls(relative,source);
   for (const match of source.matchAll(
     /(?:^|\s)(?:aria-label|placeholder|title)="(?!\s*\{\{)[^"]*\p{L}[^"]*"/gmu,
   )) {

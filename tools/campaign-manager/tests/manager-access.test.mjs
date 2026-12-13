@@ -54,6 +54,8 @@ test('local, owned, editor and player campaigns coexist and fail closed on revoc
     status: 403,
   });
   await assert.rejects(campaignGate(map, 'owner', 'DELETE', []), { status: 403 });
+  await assert.rejects(campaignGate(map, 'editor', 'POST', ['preparation']), { status: 403 });
+  await campaignGate(map, 'owner', 'POST', ['preparation']);
   const root = await mkdtemp(join(tmpdir(), 'qk-review-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const name of ['characters', 'npcs', 'sessions']) {

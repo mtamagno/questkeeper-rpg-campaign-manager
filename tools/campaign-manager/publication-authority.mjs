@@ -420,5 +420,18 @@ export function openPublicationHost(filename) {
       throw error;
     }
   }
-  return { provision, rollbackClaim, apply, readLive, audit, close: () => db.close() };
+  // Server-side only. Resolve fresh on every entry, including after a transfer.
+  function entryRegistry(id) {
+    const row = lookup(id);
+    return row && !row.deleted && row.live ? JSON.parse(row.registry) : undefined;
+  }
+  return {
+    provision,
+    rollbackClaim,
+    apply,
+    readLive,
+    entryRegistry,
+    audit,
+    close: () => db.close(),
+  };
 }
