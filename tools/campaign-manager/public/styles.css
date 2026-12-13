@@ -3270,6 +3270,7 @@ html[data-manager-theme='contrast'] button:disabled {
       .prep-source,
       .action-row,
       .prep-discarded,
+      .prep-card details,
       .prep-grid:not([data-active]),
       .prep button,
       .prep .field,

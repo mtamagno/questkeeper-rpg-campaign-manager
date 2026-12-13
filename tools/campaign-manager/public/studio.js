@@ -234,14 +234,7 @@ function preparationPanel() {
       status.textContent = studioText('openBrief');
       return;
     }
-    if (action === 'print') {
-      for (const el of root.querySelectorAll('[data-card]')) {
-        const n = notesForPrint(el);
-        el.querySelector('.prep-paper').textContent = n;
-      }
-      window.print();
-      return;
-    }
+    if (action === 'print') return window.print();
     status.textContent = studioText('busy');
     root.querySelectorAll('button,select,input,textarea').forEach((el) => (el.disabled = true));
     try {
@@ -334,6 +327,11 @@ function preparationPanel() {
       root.querySelectorAll('button,select,input,textarea').forEach((el) => (el.disabled = false));
       if (action === 'add' || action === 'draft')
         root.querySelector('[data-active] textarea')?.focus();
+    }
+  });
+  window.addEventListener('beforeprint', () => {
+    for (const el of document.querySelectorAll('[data-prep] [data-card]')) {
+      el.querySelector('.prep-paper').textContent = notesForPrint(el);
     }
   });
   function notesForPrint(el) {

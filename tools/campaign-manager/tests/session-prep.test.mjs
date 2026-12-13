@@ -48,6 +48,13 @@ function fixture() {
 }
 test('evidence stays scoped, points to records and flags contradictory states', () => {
   const campaign = fixture();
+  campaign.quests[0].updates.push({
+    ...campaign.quests[0].updates[0],
+    id: 'blocked',
+    visibility: 'gm',
+    recordedAt: '2026-01-03',
+    nextObjective: 'gm-only',
+  });
   const sources = prepSources(campaign, input);
   assert.equal(sources[0].quote, 'Le quai');
   assert.equal(sources[2].kind, 'promise');

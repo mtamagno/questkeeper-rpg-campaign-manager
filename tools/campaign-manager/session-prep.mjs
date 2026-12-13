@@ -5,12 +5,13 @@ import { requireSessionNotesConsent, structuredTextRequest } from './ai-service.
 import { isRemoteProvider } from './ai-providers.mjs';
 
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-const publicRow = (r) =>
+const visibleRow = (r, audience) =>
   r &&
   !r.private &&
   !r.hidden &&
-  (!r.audience || r.audience === 'party') &&
-  (!r.visibility || ['public', 'party'].includes(r.visibility));
+  (!r.audience || r.audience === 'party' || r.audience === audience) &&
+  (!r.visibility || ['public', 'party', audience].includes(r.visibility));
+const publicRow = (row) => visibleRow(row, 'party');
 export function prepSources(bundle, { number, audience, language }) {
   const entry = bundle.manifestEntry;
   const locales = entry.localeRegistry?.locales?.map((l) => l.tag) ?? entry.languages;
@@ -31,6 +32,7 @@ export function prepSources(bundle, { number, audience, language }) {
           .map((l) => v?.[l])
           .find((x) => typeof x === 'string' && x.trim())
     )?.trim() || '';
+  const permitted = (row) => visibleRow(row, audience);
   const sources = [];
   const people = new Set();
   function add(kind, path, value, title, sessionId) {
@@ -49,11 +51,12 @@ export function prepSources(bundle, { number, audience, language }) {
   }
   for (const q of bundle.quests) {
     if (q.audience !== 'party' && !(audience === 'gm' && q.audience === 'gm')) continue;
-    const updates = orderedQuestUpdates(q),
+    if (!permitted(q)) continue;
+    const updates = orderedQuestUpdates(q).filter(permitted),
       current = updates.at(-1);
-    if (!current || q.private || q.hidden) continue;
+    if (!current) continue;
     for (const ref of [...(q.related ?? []), ...(current.evidence ?? [])])
-      if (ref.kind === 'npc') people.add(ref.id);
+      if (permitted(ref) && ref.kind === 'npc') people.add(ref.id);
     const path = 'quests/' + q.id + '/updates/' + current.id;
     const conflicts = updates.filter(
       (u) => u.recordedAt === current.recordedAt && u.state !== current.state,
