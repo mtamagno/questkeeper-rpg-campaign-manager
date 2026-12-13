@@ -38,5 +38,5 @@ const api = deskServer(desk, {
   accounts,
 });
 const site = createServer(publicReader(shell, liveLookup(desk.db)));
-api.listen(4190, '127.0.0.1');
+api.listen(4192, '127.0.0.1');
 site.listen(4191, '127.0.0.1');

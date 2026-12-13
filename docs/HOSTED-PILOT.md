@@ -41,7 +41,7 @@ Build the redistributable Companion with `npm run build`. Use the Node version r
 
 | Variable                          | Operator value                                                                 |
 | --------------------------------- | ------------------------------------------------------------------------------ |
-| QK_DESK_ORIGIN                    | HTTPS origin without a trailing slash, proxied to loopback port 4190           |
+| QK_DESK_ORIGIN                    | HTTPS origin without a trailing slash, proxied to loopback port 4192           |
 | QK_READER_ORIGIN                  | Different HTTPS origin without a trailing slash, proxied to loopback port 4191 |
 | QK_READER_BUILD                   | Trusted compiled browser directory, e.g. dist/campaign-companion/browser       |
 | QK_DESK_DB                        | Absolute private SQLite path outside both project and build directories        |
