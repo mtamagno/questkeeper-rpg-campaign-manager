@@ -134,5 +134,17 @@
   "withdrawWarning": [
     "Stop public access? Saved copies remain readable.",
     "Ritirare la pubblicazione? Le copie salvate resteranno leggibili."
+  ],
+  "audience": ["Audience", "Destinatari"],
+  "publicAudience": ["Public web", "Web pubblico"],
+  "party": ["Party · private preview", "Gruppo · anteprima privata"],
+  "references": [
+    "Linked records, e.g. maps/river, characters/mara",
+    "Riferimenti, ad es. maps/river, characters/mara"
+  ],
+  "files": ["Included files", "File inclusi"],
+  "badReference": [
+    "A linked record is missing or hidden. Check record IDs and audiences.",
+    "Riferimento assente o nascosto. Controlla gli ID e i destinatari."
   ]
 }

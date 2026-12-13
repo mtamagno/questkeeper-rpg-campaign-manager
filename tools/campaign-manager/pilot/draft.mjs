@@ -60,6 +60,20 @@ export function normalizeDraft(value) {
         summary: localized(item.summary),
         notes: text(item.notes),
         shared: item.shared === true,
+        ...(item.shared !== true && item.party === true ? { party: true } : {}),
+        ...(item.references?.length
+          ? {
+              references: item.references.map((ref) => {
+                check(
+                  typeof ref === 'string' &&
+                    /^(characters|sessions|maps)\/[a-z0-9-]{1,80}$/.test(ref),
+                  'badReference',
+                  400,
+                );
+                return ref;
+              }),
+            }
+          : {}),
       };
       if (kind === 'sessions') {
         check(
@@ -86,8 +100,27 @@ export function normalizeDraft(value) {
   check(Buffer.byteLength(JSON.stringify(result)) <= 1000000, 'quota', 413);
   return result;
 }
-export function projectDraft(slug, value) {
+export function audienceDraft(value, audience = 'public') {
+  check(['public', 'party', 'gm'].includes(audience), 'invalid', 400);
   const draft = normalizeDraft(value);
+  const visible = new Set();
+  for (const kind of collections)
+    for (const item of draft[kind]) {
+      item.shared =
+        item.shared || audience === 'gm' || (audience === 'party' && item.party === true);
+      if (item.shared) visible.add(kind + '/' + item.id);
+    }
+  const hiddenImages = new Set(draft.maps.filter((m) => !m.shared && m.image).map((m) => m.image));
+  for (const kind of collections)
+    for (const item of draft[kind]) {
+      if (!item.shared) continue;
+      check(!hiddenImages.has(item.image), 'mixed', 409);
+      check(!item.references?.some((ref) => !visible.has(ref)), 'badReference', 409);
+    }
+  return draft;
+}
+export function projectDraft(slug, value, audience = 'public') {
+  const draft = audienceDraft(value, audience);
   const localeRegistry = draft.registry,
     settings = { localeRegistry, ...legacyFieldsFromLocaleRegistry(localeRegistry) };
   const { name, description } = draft;

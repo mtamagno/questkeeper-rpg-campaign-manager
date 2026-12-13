@@ -259,10 +259,26 @@ async function edit(slug) {
         }),
       );
     }
+    const refs = field('references', 'text', item.references?.join(', ') ?? '', false);
+    refs.lastChild.oninput = () => {
+      item.references = refs.lastChild.value
+        .split(',')
+        .map((r) => r.trim())
+        .filter(Boolean);
+      mark();
+    };
+    const visibility = choice('audience', ['gm', 'party', 'publicAudience']);
+    visibility.lastChild.value = item.shared ? 'publicAudience' : item.party ? 'party' : 'gm';
+    visibility.lastChild.onchange = () => {
+      item.shared = visibility.lastChild.value === 'publicAudience';
+      item.party = visibility.lastChild.value === 'party';
+      mark();
+    };
     details.append(
+      refs,
       bind(item, 'notes', 'textarea'),
       row(
-        bind(item, 'shared', 'checkbox'),
+        visibility,
         button('drop', () => {
           if (!confirm(t('confirm'))) return;
           draft[kind].splice(draft[kind].indexOf(item), 1);
@@ -373,13 +389,26 @@ features.push({
     if (live) card.append(external('public', '/published/' + slug));
     if (!can('reviewRelease')) return;
     const output = el('div');
+    const audience = choice(
+      'audience',
+      can('publish') ? ['publicAudience', 'party', 'gm'] : ['publicAudience', 'party'],
+    );
+    audience.lastChild.onchange = () => output.replaceChildren();
     const actions = row(
+      audience,
       button('review', async () => {
-        const data = await api('review', { slug, revision });
+        const scope = audience.lastChild.value;
+        const data = await api('review', {
+          slug,
+          revision,
+          audience: scope === 'publicAudience' ? 'public' : scope,
+        });
+        if (scope !== audience.lastChild.value) return;
         const { digest } = data;
         const panel = el(
           'section',
           el('h3', t('review')),
+          el('p', t(scope)),
           el('p', t('expiry')),
           el('code', digest),
           el(
@@ -391,8 +420,11 @@ features.push({
           el('p', t('assets') + ' · ' + data.images),
         );
         const preview = external('playerPreview', '/review/' + slug + '/' + digest + '/' + slug);
-        panel.append(preview);
-        if (can('publish')) {
+        panel.append(
+          preview,
+          el('details', el('summary', t('files')), el('pre', data.paths.join('\n'))),
+        );
+        if (can('publish') && data.audience === 'public') {
           const agreed = field('reviewed', 'checkbox'),
             publish = command('publish', digest);
           publish.disabled = true;

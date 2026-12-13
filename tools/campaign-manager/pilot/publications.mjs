@@ -1,4 +1,5 @@
 import { check, hash } from './accounts.mjs';
+import { audienceDraft } from './draft.mjs';
 import { snapshot, deliver, schema } from './reader.mjs';
 
 export function publications({ db, run, one, all, now }) {
@@ -8,6 +9,8 @@ export function publications({ db, run, one, all, now }) {
  CREATE TABLE IF NOT EXISTS reviews(slug TEXT REFERENCES workspaces(slug) ON DELETE CASCADE, actor TEXT REFERENCES accounts(id) ON DELETE CASCADE, revision INTEGER,digest TEXT,expires INTEGER,PRIMARY KEY(slug,actor));
  CREATE TABLE IF NOT EXISTS retired(slug TEXT PRIMARY KEY);
  CREATE TRIGGER IF NOT EXISTS reserveSlug AFTER DELETE ON workspaces BEGIN INSERT INTO retired VALUES(old.slug); END;`);
+  if (!all('PRAGMA table_info(reviews)').some((c) => c.name === 'audience'))
+    db.exec("ALTER TABLE reviews ADD COLUMN audience TEXT NOT NULL DEFAULT 'public'");
   const resolve = liveLookup(db);
   function verify(slug, content) {
     check(content.schema === schema && content.slug === slug, 'schema', 422);
@@ -40,7 +43,7 @@ export function publications({ db, run, one, all, now }) {
     if (event === 'publish') {
       check(
         one(
-          'SELECT 1 FROM reviews WHERE slug=? AND actor=? AND revision=? AND digest=? AND expires>?',
+          "SELECT 1 FROM reviews WHERE slug=? AND actor=? AND revision=? AND digest=? AND expires>? AND audience='public'",
           slug,
           person,
           row.revision,
@@ -82,41 +85,43 @@ export function publications({ db, run, one, all, now }) {
       check(!one('SELECT 1 FROM retired WHERE slug=?', slug), 'taken', 409);
     },
     actions: {
-      review({ allow, slug, person, row, fresh }) {
+      review({ allow, slug, person, row, fresh, input }) {
         allow('reviewRelease');
         fresh();
-        const draft = JSON.parse(row.draft),
-          content = snapshot(slug, draft);
+        const audience = input.audience ?? 'public';
+        if (audience === 'gm') allow('publish');
+        const draft = audienceDraft(JSON.parse(row.draft), audience);
+        const content = snapshot(slug, JSON.parse(row.draft), audience);
         const paths = content.paths;
         verify(slug, content);
-        check(!draft.maps.some((m) => !m.shared && content.media.includes(m.image)), 'mixed', 409);
         const digest = hash(JSON.stringify(content));
         run(
-          'INSERT OR REPLACE INTO reviews VALUES(?,?,?,?,?)',
+          'INSERT OR REPLACE INTO reviews VALUES(?,?,?,?,?,?)',
           slug,
           person,
           row.revision,
           digest,
           now() + 900000,
+          audience,
         );
         const items = ['characters', 'sessions', 'maps'].flatMap((kind) =>
           draft[kind].map((r) => ({ kind, id: r.id, shared: r.shared })),
         );
-        return { digest, items, paths: Object.keys(paths), images: content.media.length };
+        return { digest, audience, items, paths: Object.keys(paths), images: content.media.length };
       },
       inspect({ slug, row, person, input, allow }) {
         allow('reviewRelease');
-        check(
-          one(
-            'SELECT 1 FROM reviews WHERE slug=? AND actor=? AND revision=? AND digest=? AND expires>?',
-            slug,
-            person,
-            row.revision,
-            input.digest,
-            now(),
-          ),
+        const record = one(
+          'SELECT audience FROM reviews WHERE slug=? AND actor=? AND revision=? AND digest=? AND expires>?',
+          slug,
+          person,
+          row.revision,
+          input.digest,
+          now(),
         );
-        const content = snapshot(slug, JSON.parse(row.draft));
+        check(record);
+        if (record.audience === 'gm') allow('publish');
+        const content = snapshot(slug, JSON.parse(row.draft), record.audience);
         check(hash(JSON.stringify(content)) === input.digest);
         return content;
       },
