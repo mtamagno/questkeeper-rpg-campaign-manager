@@ -25,7 +25,7 @@ node tools/campaign-manager/pilot/exchange.mjs import-reviewed fresh-id /private
 
 Export prepares the supported subset of a local campaign for **Restore private copy**. All imported records start unshared. Only the first compatible map image is carried over. The reverse command imports the reviewed subset of a downloaded workspace via the local Manager store. It excludes private notes and unshared records. The workspace copy preserves the complete pilot draft. These conversions cannot migrate full local campaigns losslessly.
 
-Keep advanced sheets, lore, quest and bond editing, notebooks, custom themes, PDFs, external AI, transcription, compendia and external publishing in the local Manager. These need explicit parity and consent reviews before expanding the pilot.
+Keep advanced sheets, lore, quest and bond editing, notebooks, custom themes, PDFs, external AI, transcription, compendia and general-purpose external publishing in the local Manager. The [delivery guide](HOSTED-DELIVERY.md) covers the limited, operator-provisioned destinations and live handouts. These need explicit parity and consent reviews before expanding the pilot.
 
 ## Runtime publication schema 1
 
