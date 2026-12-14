@@ -15,6 +15,8 @@ export async function toDesk(root, slug) {
     description: localized(source.manifestEntry.description),
     characters: [],
     maps: [],
+    npcs: [],
+    quests: [],
     sessions: [],
   };
   const images = {};
@@ -23,7 +25,52 @@ export async function toDesk(root, slug) {
       id: c.id,
       title: localized(c.name),
       summary: localized(c.publicProfile?.traits ?? c.publicProfile?.backstory),
+      ...Object.fromEntries(
+        ['backstory', 'ideals', 'bonds', 'flaws']
+          .filter((k) => c.publicProfile?.[k])
+          .map((k) => [k, localized(c.publicProfile[k])]),
+      ),
     });
+  for (const n of source.npcs ?? []) {
+    const profile = n.profile ?? {};
+    draft.npcs.push({
+      id: n.id,
+      title: localized(n.name),
+      summary: localized(profile.description),
+      allegiance:
+        { hostile: 'enemy', 'temporary ally': 'ally' }[n.allegiance] ??
+        (['ally', 'enemy'].includes(n.allegiance) ? n.allegiance : 'neutral'),
+      sex: localized(n.sex),
+      isAlive: n.isAlive,
+      isNamed: n.isNamed,
+      ...Object.fromEntries(
+        ['location', 'role', 'personality', 'knownHistory', 'perceivedMotive'].map((k) => [
+          k,
+          localized(profile[k]),
+        ]),
+      ),
+    });
+  }
+  const refTypes = { session: 'sessions', character: 'characters', npc: 'npcs', location: 'maps' };
+  for (const q of source.quests ?? []) {
+    if (q.audience !== 'party') continue;
+    draft.quests.push({
+      id: q.id,
+      title: localized(q.title),
+      summary: localized(q.summary),
+      importance: q.importance,
+      ownerCharacterIds: q.ownerCharacterIds,
+      references: (q.related ?? []).map((r) => refTypes[r.kind] + '/' + r.id),
+      updates: q.updates.map((u) => ({
+        id: u.id,
+        sessionId: u.sessionId,
+        state: u.state,
+        recordedAt: u.recordedAt.slice(0, 10),
+        progress: localized(u.progress),
+        nextObjective: localized(u.nextObjective),
+      })),
+    });
+  }
   for (const s of source.sessions)
     draft.sessions.push({
       id: s.id,
@@ -37,16 +84,26 @@ export async function toDesk(root, slug) {
       sessionNumber: s.sessionNumber,
     });
   const folder = await realpath(join(campaignsRoot(root), validateId(slug)));
-  for (const m of source.maps) {
-    const item = { id: m.id, title: localized(m.name), summary: localized(m.description) };
-    const url = m.images?.[0]?.url;
+  async function attach(item, media) {
+    const url = media?.url;
     if (url && /^images\/[a-zA-Z0-9_/-]+\.(?:png|jpe?g|webp)$/i.test(url)) {
       const file = await realpath(join(folder, url));
       check(file.startsWith(folder + sep));
       const bytes = await picture((await readFile(file)).toString('base64'));
       item.image = hash(bytes);
       images[item.image] = bytes.toString('base64');
+      if (item.sessionNumber !== undefined && media.alt) item.alt = localized(media.alt);
     }
+  }
+  for (const [index, s] of source.sessions.entries()) {
+    if (/^images\/maps\/[a-f0-9]{64}\.png$/.test(s.images?.[0]?.url))
+      await attach(draft.sessions[index], s.images[0]);
+  }
+  for (const m of source.maps) {
+    const item = { id: m.id, title: localized(m.name), summary: localized(m.description) };
+    if (['unexplored', 'in-progress', 'completed'].includes(m.explorationStatus))
+      item.explorationStatus = m.explorationStatus;
+    await attach(item, m.images?.[0]);
     draft.maps.push(item);
   }
   return { slug, draft: normalizeDraft(draft), images };
@@ -56,7 +113,7 @@ export async function toLocal(root, slug, bundle) {
   const ready = await prepareDraft('create', { slug, bundle });
   const projected = projectDraft(slug, ready.draft);
   const paths = new Map();
-  for (const map of projected.maps)
+  for (const map of [...projected.maps, ...projected.sessions])
     for (const { url } of map.images) {
       const bytes = ready.images.get(url.split('/').at(-1).split('.')[0]);
       check(bytes, 'media', 400);

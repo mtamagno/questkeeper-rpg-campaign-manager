@@ -1,5 +1,5 @@
 import { CreateMLCEngine, prebuiltAppConfig } from './web-llm.js';
-import { schema, chunks, parseProposal, combine } from './scribe.mjs';
+import { schema, chunks, parseProposal, combine, directions } from './scribe.mjs';
 self.onmessage = async ({ data: { text, locale, instructions } }) => {
   try {
     const gpu = await navigator.gpu?.requestAdapter();
@@ -22,8 +22,11 @@ self.onmessage = async ({ data: { text, locale, instructions } }) => {
       self.postMessage({ step: 'writing', part: index + 1, total: pieces.length });
       const result = await engine.chat.completions.create({
         messages: [
-          { role: 'system', content: instructions + '\nBCP 47 = ' + locale },
-          { role: 'user', content: JSON.stringify({ notes }) },
+          { role: 'system', content: directions(locale, instructions) },
+          {
+            role: 'user',
+            content: JSON.stringify({ part: index + 1, parts: pieces.length, notes }),
+          },
         ],
         temperature: 0.25,
         max_tokens: 1750,

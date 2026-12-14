@@ -16,7 +16,9 @@ export function handouts({ db, run, one, all, now }) {
     check(
       title &&
         description &&
-        !draft.maps.some((m) => rec.image && m.image === rec.image && (m.shared || m.party)),
+        ![...draft.maps, ...draft.sessions].some(
+          (m) => rec.image && m.image === rec.image && (m.shared || m.party),
+        ),
       'accessible',
       400,
     );
@@ -44,13 +46,18 @@ export function handouts({ db, run, one, all, now }) {
     );
   return {
     actions: {
-      handoutList({ allow, slug, row, registry }) {
+      handoutList({ allow, slug, row, registry, label }) {
         allow('publish');
         const draft = JSON.parse(row.draft);
         const maps = draft.maps.filter((m) => !m.shared && !m.party);
         return {
           items: maps.map((m) => m.id),
           titles: maps.map((m) => m.title[draft.registry.defaultLocale]),
+          names: Object.fromEntries(
+            registry.memberships
+              .filter((m) => m.status === 'active' && m.role === 'player')
+              .map((m) => [m.subjectId, label(m.subjectId)]),
+          ),
           players: registry.memberships
             .filter((m) => m.status === 'active' && m.role === 'player')
             .map((m) => m.subjectId),

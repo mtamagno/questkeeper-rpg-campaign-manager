@@ -1,13 +1,17 @@
+import { validateQuest } from '../quest-contract.mjs';
+import { isDeepStrictEqual } from 'node:util';
 import sharp from 'sharp';
 import { check, hash } from './accounts.mjs';
-import { assertCampaignEntityIds } from '../entity-identity.mjs';
+import { assertCampaignEntityIds, ENTITY_TYPES } from '../entity-identity.mjs';
 import {
   localeRegistryFromLanguages,
   legacyFieldsFromLocaleRegistry,
   normalizeLocaleRegistry,
 } from '../campaign-locales.mjs';
 import { normalizeGameSystem } from '../ruleset-profiles.mjs';
-export const collections = ['characters', 'sessions', 'maps'];
+export const collections = ENTITY_TYPES;
+export const mediaItems = (draft) => [...draft.maps, ...draft.sessions];
+const imageUrl = (hash) => 'images/maps/' + hash + '.png';
 const text = (s = '', max = 40000) => {
   check(typeof s === 'string' && s.length <= max, 'invalid', 400);
   return s.trim();
@@ -21,6 +25,8 @@ export function newDraft({ languages, name }) {
     characters: [],
     sessions: [],
     maps: [],
+    npcs: [],
+    quests: [],
   };
 }
 export function normalizeDraft(value) {
@@ -43,8 +49,10 @@ export function normalizeDraft(value) {
   };
   const numbers = new Set();
   for (const kind of collections) {
-    check(Array.isArray(value[kind]), 'invalid', 400);
-    result[kind] = value[kind].map((item) => {
+    const entries =
+      value[kind] === undefined && ['npcs', 'quests'].includes(kind) ? [] : value[kind];
+    check(Array.isArray(entries), 'invalid', 400);
+    result[kind] = entries.map((item) => {
       const { id, sessionNumber, date, image } = item;
       check(
         typeof id === 'string' &&
@@ -60,13 +68,14 @@ export function normalizeDraft(value) {
         summary: localized(item.summary),
         notes: text(item.notes),
         shared: item.shared === true,
+        ...(item.locked === true ? { locked: true } : {}),
         ...(item.shared !== true && item.party === true ? { party: true } : {}),
         ...(item.references?.length
           ? {
               references: item.references.map((ref) => {
                 check(
                   typeof ref === 'string' &&
-                    /^(characters|sessions|maps)\/[a-z0-9-]{1,80}$/.test(ref),
+                    /^(characters|sessions|maps|npcs|quests)\/[a-z0-9-]{1,80}$/.test(ref),
                   'badReference',
                   400,
                 );
@@ -100,16 +109,120 @@ export function normalizeDraft(value) {
           });
         }
       }
-      if (kind === 'maps' && image) {
+      if (kind === 'characters') {
+        for (const k of ['backstory', 'ideals', 'bonds', 'flaws'])
+          if (item[k] !== undefined) record[k] = localized(item[k]);
+      }
+      if (kind === 'maps' && item.explorationStatus !== undefined) {
+        check(
+          ['unexplored', 'in-progress', 'completed'].includes(item.explorationStatus),
+          'invalid',
+          400,
+        );
+        record.explorationStatus = item.explorationStatus;
+      }
+      if (kind === 'npcs') {
+        for (const k of [
+          'location',
+          'role',
+          'personality',
+          'knownHistory',
+          'perceivedMotive',
+          'sex',
+        ])
+          record[k] = localized(item[k]);
+        record.isAlive = item.isAlive !== false;
+        record.isNamed = item.isNamed !== false;
+        record.allegiance = item.allegiance ?? 'neutral';
+        check(['ally', 'enemy', 'neutral'].includes(record.allegiance), 'invalid', 400);
+      }
+      if (kind === 'quests') {
+        record.importance = item.importance ?? 'standard';
+        check(
+          ['minor', 'standard', 'major', 'critical'].includes(record.importance),
+          'invalid',
+          400,
+        );
+        check(
+          Array.isArray(item.updates) && item.updates.length > 0 && item.updates.length <= 100,
+          'questInvalid',
+          400,
+        );
+        record.ownerCharacterIds = item.ownerCharacterIds ?? [];
+        check(
+          Array.isArray(record.ownerCharacterIds) &&
+            new Set(record.ownerCharacterIds).size === record.ownerCharacterIds.length,
+          'questInvalid',
+          400,
+        );
+        record.updates = item.updates.map((u) => {
+          const progress = localized(u.progress);
+          check(
+            progress[defaultLanguage] &&
+              typeof u.id === 'string' &&
+              u.id.length <= 80 &&
+              typeof u.recordedAt === 'string' &&
+              /^\d{4}-\d\d-\d\d$/.test(u.recordedAt) &&
+              Number.isFinite(Date.parse(u.recordedAt)) &&
+              new Date(u.recordedAt).toISOString().startsWith(u.recordedAt),
+            'questInvalid',
+            400,
+          );
+          return {
+            id: u.id,
+            recordedAt: u.recordedAt,
+            state: u.state,
+            progress,
+            nextObjective: localized(u.nextObjective),
+            ...(u.sessionId ? { sessionId: u.sessionId } : {}),
+          };
+        });
+      }
+      if (['maps', 'sessions'].includes(kind) && image) {
         check(typeof image === 'string' && /^[a-f0-9]{64}$/.test(image), 'invalid', 400);
         record.image = image;
+        if (kind === 'sessions' && item.alt !== undefined) record.alt = localized(item.alt);
       }
       return record;
     });
   }
   assertCampaignEntityIds(result);
+  for (const quest of result.quests) {
+    try {
+      validateQuest(questView(quest), { ...result, manifestEntry: { defaultLanguage } });
+    } catch {
+      check(false, 'questInvalid', 400);
+    }
+  }
   check(Buffer.byteLength(JSON.stringify(result)) <= 1000000, 'quota', 413);
   return result;
+}
+function questView({
+  id,
+  title,
+  summary,
+  importance,
+  ownerCharacterIds,
+  updates,
+  references = [],
+}) {
+  const refKinds = { characters: 'character', maps: 'location', sessions: 'session', npcs: 'npc' };
+  const related = references
+    .map((ref) => ref.split('/'))
+    .filter(([k]) => refKinds[k])
+    .map(([k, id]) => ({ kind: refKinds[k], id }));
+  return {
+    schemaVersion: 1,
+    id,
+    title,
+    summary,
+    importance,
+    ownerCharacterIds,
+    updates,
+    related,
+    scope: ownerCharacterIds.length ? 'character' : 'party',
+    audience: 'party',
+  };
 }
 export function audienceDraft(value, audience = 'public') {
   check(['public', 'party', 'gm'].includes(audience), 'invalid', 400);
@@ -121,10 +234,22 @@ export function audienceDraft(value, audience = 'public') {
         item.shared || audience === 'gm' || (audience === 'party' && item.party === true);
       if (item.shared) visible.add(kind + '/' + item.id);
     }
-  const hiddenImages = new Set(draft.maps.filter((m) => !m.shared && m.image).map((m) => m.image));
+  const hiddenImages = new Set(
+    mediaItems(draft)
+      .filter((m) => !m.shared && m.image)
+      .map((m) => m.image),
+  );
   for (const kind of collections)
     for (const item of draft[kind]) {
       if (!item.shared) continue;
+      if (kind === 'quests') {
+        check(
+          item.ownerCharacterIds.every((id) => visible.has('characters/' + id)) &&
+            item.updates.every((u) => !u.sessionId || visible.has('sessions/' + u.sessionId)),
+          'badReference',
+          409,
+        );
+      }
       check(!hiddenImages.has(item.image), 'mixed', 409);
       check(!item.references?.some((ref) => !visible.has(ref)), 'badReference', 409);
     }
@@ -186,27 +311,39 @@ export function projectDraft(slug, value, audience = 'public') {
     Object.fromEntries(settings.languages.map((tag) => [tag, values?.[tag] || summary[tag]]));
   const sessions = visible('sessions')
     .sort((a, b) => a.sessionNumber - b.sessionNumber)
-    .map(({ id, sessionNumber, date, title, summary, prose, location, keyEvents, storySoFar }) => ({
-      id,
-      sessionNumber,
-      date,
-      title,
-      summary,
-      prose: withFallback(prose, summary),
-      location: location ?? {},
-      keyEvents: keyEvents ?? [],
-      images: [],
-      storySoFar: withFallback(storySoFar, summary),
-    }));
-  const maps = visible('maps').map(({ id, title, summary, image }) => ({
+    .map(
+      ({
+        id,
+        sessionNumber,
+        date,
+        title,
+        summary,
+        prose,
+        location,
+        keyEvents,
+        storySoFar,
+        image,
+        alt,
+      }) => ({
+        id,
+        sessionNumber,
+        date,
+        title,
+        summary,
+        prose: withFallback(prose, summary),
+        location: location ?? {},
+        keyEvents: keyEvents ?? [],
+        images: image ? [{ url: imageUrl(image), alt: withFallback(alt ?? {}, title) }] : [],
+        storySoFar: withFallback(storySoFar, summary),
+      }),
+    );
+  const maps = visible('maps').map(({ id, title, summary, image, explorationStatus }) => ({
     id,
     name: title,
     description: summary,
-    images: image
-      ? [{ url: 'images/maps/' + image + '.png', alt: title[settings.defaultLanguage] }]
-      : [],
+    images: image ? [{ url: imageUrl(image), alt: title[settings.defaultLanguage] }] : [],
     discoveries: [],
-    explorationStatus: 'visited',
+    explorationStatus: explorationStatus ?? 'in-progress',
   }));
   return {
     format: 'campaign-companion-bundle',
@@ -236,8 +373,40 @@ export function projectDraft(slug, value, audience = 'public') {
     characters,
     sessions,
     maps,
-    npcs: [],
-    quests: [],
+    npcs: visible('npcs').map(
+      ({
+        id,
+        title,
+        summary,
+        sex,
+        isAlive,
+        isNamed,
+        allegiance,
+        location,
+        role,
+        personality,
+        knownHistory,
+        perceivedMotive,
+      }) => ({
+        id,
+        name: title,
+        sex,
+        isAlive,
+        isNamed,
+        allegiance,
+        avatar: { url: '', alt: title[settings.defaultLanguage] },
+        gallery: [],
+        profile: {
+          description: summary,
+          role,
+          personality,
+          location,
+          knownHistory,
+          perceivedMotive,
+        },
+      }),
+    ),
+    quests: visible('quests').map(questView),
     partyRelationships: [],
     npcRelationships: [],
   };
@@ -260,7 +429,7 @@ export async function prepareDraft(action, input, desk, key) {
   );
   const files = new Map();
   let total = 0;
-  for (const item of draft.maps) {
+  for (const item of mediaItems(draft)) {
     const encoded = input.bundle?.images?.[item.image];
     if (item.image && encoded && !files.has(item.image)) {
       const bytes = await picture(encoded);
@@ -284,7 +453,7 @@ export function workspaces({ db, run, one }) {
   );
   function persist(slug, input) {
     const draft = normalizeDraft(input.draft);
-    for (const { image } of draft.maps) {
+    for (const { image } of mediaItems(draft)) {
       if (!image) continue;
       const bytes = input.images?.get(image);
       if (bytes && hash(bytes) === image)
@@ -293,16 +462,16 @@ export function workspaces({ db, run, one }) {
     }
     run('UPDATE workspaces SET draft=? WHERE slug=?', JSON.stringify(draft), slug);
   }
-  function open({ allow, row, slug }) {
+  function open({ allow, row, slug, capabilities }) {
     allow('editContent');
-    const draft = JSON.parse(row.draft);
+    const draft = normalizeDraft(JSON.parse(row.draft));
     const images = {};
-    for (const { image } of draft.maps)
+    for (const { image } of mediaItems(draft))
       if (image && !images[image])
         images[image] = Buffer.from(
           one('SELECT bytes FROM media WHERE slug=? AND id=?', slug, image).bytes,
         ).toString('base64');
-    return { draft, images, revision: row.revision };
+    return { draft, images, revision: row.revision, manage: capabilities.includes('publish') };
   }
   return {
     init: persist,
@@ -326,6 +495,27 @@ export function workspaces({ db, run, one }) {
       save(ctx) {
         ctx.allow('editContent');
         ctx.fresh();
+        if (!ctx.capabilities.includes('publish')) {
+          const before = normalizeDraft(JSON.parse(ctx.row.draft)),
+            after = normalizeDraft(ctx.input.draft);
+          check(isDeepStrictEqual(before.registry, after.registry), 'restricted');
+          for (const kind of collections) {
+            const originals = new Map(before[kind].map((item) => [item.id, item]));
+            for (const item of after[kind]) {
+              const old = originals.get(item.id);
+              check(
+                item.shared === !!old?.shared &&
+                  !!item.party === !!old?.party &&
+                  !!item.locked === !!old?.locked,
+                'restricted',
+              );
+              if (old?.locked) check(isDeepStrictEqual(old, item), 'restricted');
+              originals.delete(item.id);
+            }
+            for (const old of originals.values())
+              check(!old.locked && !old.shared && !old.party, 'restricted');
+          }
+        }
         persist(ctx.slug, ctx.input);
         run('UPDATE workspaces SET revision=revision+1 WHERE slug=?', ctx.slug);
         return { revision: ctx.row.revision + 1 };

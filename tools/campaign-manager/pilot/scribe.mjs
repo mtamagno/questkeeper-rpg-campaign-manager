@@ -11,10 +11,18 @@ export const schema = {
   ]),
   required: [...sessionFields, ...listFields],
 };
-export function promptFor(text, locale, instructions) {
+export function directions(locale, instructions) {
   return [
     instructions,
     'BCP 47 = ' + locale,
+    JSON.stringify(
+      Object.fromEntries(schema.required.map((k) => [k, listFields.includes(k) ? [] : ''])),
+    ),
+  ].join('\n');
+}
+export function promptFor(text, locale, instructions) {
+  return [
+    directions(locale, instructions),
     JSON.stringify(schema),
     JSON.stringify({ notes: text }),
   ].join('\n\n');
@@ -53,7 +61,13 @@ export function parseProposal(raw) {
       fail();
     output[k] = items.map((s) => s.trim()).filter(Boolean);
   }
-  if (!output.title || !output.summary || !output.prose) fail();
+  if (
+    !output.title ||
+    !output.summary ||
+    !output.prose ||
+    output.followUp.join('\n').length > 40000
+  )
+    fail();
   return output;
 }
 export function outline(text) {
@@ -103,7 +117,7 @@ export function makeSession(data, existing, locale, date, number) {
   )
     throw Error('invalid');
   const valid = parseProposal(JSON.stringify(data));
-  if (valid.followUp.join('\n').length > 40000) throw Error('invalidProposal');
+
   return {
     id,
     date,

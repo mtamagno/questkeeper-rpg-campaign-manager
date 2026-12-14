@@ -1,6 +1,6 @@
 import { check, hash } from './accounts.mjs';
 import { DatabaseSync } from 'node:sqlite';
-import { normalizeDraft } from './draft.mjs';
+import { normalizeDraft, mediaItems } from './draft.mjs';
 import { validateCampaignAuthority } from '../campaign-authority.mjs';
 import {
   readFileSync,
@@ -64,7 +64,7 @@ export function limits({ campaign = 12 * MiB, global = 48 * MiB, count = 10 } = 
           slug,
         );
         const keep = new Set(
-          JSON.parse(one('SELECT draft FROM workspaces WHERE slug=?', slug).draft).maps.map(
+          mediaItems(JSON.parse(one('SELECT draft FROM workspaces WHERE slug=?', slug).draft)).map(
             (m) => m.image,
           ),
         );
@@ -100,7 +100,7 @@ function inspect(db) {
       images.add(id);
     }
     check(
-      draft.maps.every((m) => !m.image || images.has(m.image)),
+      mediaItems(draft).every((m) => !m.image || images.has(m.image)),
       'media',
       400,
     );

@@ -1,3 +1,4 @@
+import { illustrations } from './illustrations.mjs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { openDesk, check } from './accounts.mjs';
@@ -41,16 +42,29 @@ check(!googleClientId || /^[a-zA-Z0-9-]+\.apps\.googleusercontent\.com$/.test(go
 const aliases = domains(JSON.parse(env.QK_DOMAINS || '[]'), readerOrigin);
 check(!env.QK_DOMAINS || env.QK_SERVICE !== 'desk');
 const delivery = destinations(shell, JSON.parse(env.QK_TARGETS || '[]'));
+const art = illustrations({ account: env.QK_ART_ACCOUNT, token: env.QK_ART_TOKEN });
 const desk = openDesk(file, {
   googleClientId,
   googleUsers,
   accounts,
-  extensions: [workspaces, publications, handouts, delivery.install, aliases.install, limits()],
+  extensions: [
+    workspaces,
+    art.install,
+    publications,
+    handouts,
+    delivery.install,
+    aliases.install,
+    limits(),
+  ],
 });
 const api = deskServer(desk, {
   googleClientId,
   origin,
-  dispatch: { deliver: delivery.deliver, activateDomain: aliases.activate },
+  dispatch: {
+    illustrate: art.illustrate,
+    deliver: delivery.deliver,
+    activateDomain: aliases.activate,
+  },
   readerOrigin,
   reader: previewReader(shell),
   admit: limiter(),

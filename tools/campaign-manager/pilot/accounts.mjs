@@ -1,3 +1,4 @@
+import { profiles } from './profiles.mjs';
 import { availableId, slugifyIdentity } from '../entity-identity.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
@@ -68,6 +69,7 @@ export function openDesk(
     }
   };
   const env = { db, run, one, all, now };
+  const directory = profiles(env, check);
   const features = extensions.map((install) => install(env));
   // The host reloads its provider allowlist at startup. Drop sessions on every device
   // for removed identities, while retaining ownership for operator-assisted recovery.
@@ -181,6 +183,7 @@ export function openDesk(
       actor = { actorSubjectId: person, now: time };
     const expiry = new Date(now() + 24 * hour).toISOString();
     const rows = () => all('SELECT slug,authority,revision,live FROM workspaces');
+    if (Object.hasOwn(directory.actions, action)) return directory.actions[action](person, input);
     if (action === 'home') {
       const tables = [];
       for (const row of rows()) {
@@ -197,13 +200,13 @@ export function openDesk(
         if (capabilities.includes('manageMembers')) {
           info.members = registry.memberships
             .filter((m) => m.status === 'active')
-            .map(({ subjectId, role }) => ({ subjectId, role }));
+            .map(({ subjectId, role }) => ({ subjectId, role, name: directory.label(subjectId) }));
           info.pending = Boolean(registry.pendingTransfer);
           info.invites = all(
             'SELECT recipient,role,expires FROM invites WHERE slug=? AND expires>?',
             row.slug,
             now(),
-          );
+          ).map((i) => ({ ...i, name: directory.label(i.recipient) }));
         }
         tables.push(info);
       }
@@ -212,6 +215,7 @@ export function openDesk(
       return {
         person,
         tables,
+        ...directory.home(person),
         ...(googleClientId || linked
           ? { google: viaGoogle ? 'signedIn' : linked ? 'linked' : 'available' }
           : {}),
@@ -260,6 +264,17 @@ export function openDesk(
       return {};
     }
     const { recipient } = input;
+    if (action === 'join') {
+      check(typeof input.code === 'string' && input.code.length === 43);
+      const ticket = one(
+        'SELECT slug FROM invites WHERE code=? AND recipient=? AND expires>?',
+        hash(input.code),
+        person,
+        now(),
+      );
+      check(ticket && (input.slug === undefined || input.slug === ticket.slug));
+      input = { ...input, slug: ticket.slug };
+    }
     const slug =
       action === 'create' && input.slug === undefined
         ? campaignSlug(
@@ -331,7 +346,18 @@ export function openDesk(
     }
     for (const feature of features) {
       const handler = Object.hasOwn(feature.actions, action) && feature.actions[action];
-      if (handler) return handler({ person, row, registry, allow, fresh, input, slug });
+      if (handler)
+        return handler({
+          person,
+          row,
+          registry,
+          allow,
+          fresh,
+          input,
+          slug,
+          capabilities,
+          label: directory.label,
+        });
     }
     allow('manageMembers');
     fresh();
@@ -339,6 +365,22 @@ export function openDesk(
       check(input.confirm === slug);
       run('DELETE FROM workspaces WHERE slug=?', slug);
       return {};
+    }
+    if (action === 'changeRole') {
+      const member = registry.memberships.find(
+        (m) => m.subjectId === recipient && m.status === 'active',
+      );
+      check(
+        !registry.pendingTransfer &&
+          member &&
+          member.role !== 'owner' &&
+          member.role !== input.role &&
+          ['player', 'viewer', 'editor', 'gm'].includes(input.role),
+      );
+      const revoked = revokeCampaignMembership(registry, { ...actor, subjectId: recipient });
+      return update(
+        grantCampaignMembership(revoked, { ...actor, subjectId: recipient, role: input.role }),
+      );
     }
     if (action === 'invite') {
       check(

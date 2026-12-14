@@ -1,4 +1,4 @@
-import { generateEntityId } from './entity-identity.mjs';
+import { generateEntityId, ENTITY_TYPES } from './entity-identity.mjs';
 import {
   makeSession,
   outline,
@@ -137,7 +137,8 @@ async function act(action, input = {}, ask = false) {
   if (result.code) announce(t('code') + ' · ' + result.code);
   else if (!['erase', 'logout'].includes(action)) announce(t('ready'));
 }
-function table(info) {
+const memberRoles = ['player', 'viewer', 'editor', 'gm'];
+function table(info, friends) {
   const { slug, revision, role, members, invites } = info;
   const overview = info.overview;
   const card = styled(
@@ -165,50 +166,246 @@ function table(info) {
         ),
       ),
     );
-  if (overview && overview.name !== slug) card.append(styled('muted', 'code', slug));
+
   const shortcuts = styled('shortcuts', 'div');
   card.append(shortcuts);
-  const action = (k, recipient) => button(k, () => act(k, { slug, revision, recipient }, true));
+  const action = (k, recipient) =>
+    button(k, () => {
+      const target = [...(members ?? []), ...(invites ?? [])].find(
+        (m) => recipient && (m.subjectId ?? m.recipient) === recipient,
+      );
+      if (
+        confirm(
+          [t(k), overview?.name ?? slug, target?.name, t('confirm')].filter(Boolean).join('\n'),
+        )
+      )
+        return act(k, { slug, revision, recipient });
+    });
   if (info.transfer) card.append(action('accept'));
   for (const feature of features) feature.table?.(card, info, shortcuts);
   if (members) {
-    const panel = el('details', el('summary', t('members')));
+    const panel = el(
+      'details',
+      el('summary', t('members')),
+      el('details', el('summary', t('rights')), el('p', t('roleHelp'))),
+    );
     if (info.pending) panel.append(action('cancel'));
     for (const m of members) {
-      const line = row(el('code', m.subjectId), t(m.role));
-      if (m.role !== 'owner' && !info.pending)
-        line.append(action('remove', m.subjectId), action('transfer', m.subjectId));
+      const line = row(el('strong', m.name), t(m.role));
+      if (m.role !== 'owner' && !info.pending) {
+        const role = choice('role', memberRoles);
+        role.lastChild.value = m.role;
+        line.append(
+          form('changeRole', [role], (v) => {
+            if (v.role === m.role) return;
+            if (
+              confirm(
+                [
+                  m.name,
+                  t(m.role) + ' → ' + t(v.role),
+                  t('confirmRole'),
+                  ...(['gm', 'editor'].includes(v.role) ? [t('unsafeRole')] : []),
+                ].join('\n'),
+              )
+            )
+              return act('changeRole', { slug, revision, recipient: m.subjectId, ...v });
+          }),
+          action('remove', m.subjectId),
+          action('transfer', m.subjectId),
+        );
+      }
       panel.append(line);
     }
     for (const i of invites)
       panel.append(
         row(
-          i.recipient,
+          i.name,
           t(i.role),
           t('expires') + ' ' + new Date(i.expires).toLocaleString(),
           action('cancelInvite', i.recipient),
         ),
       );
+    const available = friends.filter(
+      (c) =>
+        !members.some((m) => m.subjectId === c.id) && !invites.some((i) => i.recipient === c.id),
+    );
+    if (available.length) {
+      const select = el('select');
+      select.name = 'recipient';
+      select.required = true;
+      select.add(new Option(t('recipient'), ''));
+      for (const c of available) select.add(new Option(c.name, c.id));
+      panel.append(
+        form('invite', [el('label', t('invitee'), select), choice('role', memberRoles)], (v) => {
+          if (
+            ['gm', 'editor'].includes(v.role) &&
+            !confirm(select.selectedOptions[0].text + ' · ' + t(v.role) + '\n' + t('unsafeRole'))
+          )
+            return;
+          return act('invite', { slug, revision, ...v });
+        }),
+      );
+    } else if (!friends.length) panel.append(el('p', t('noFriends')));
     panel.append(
-      form(
-        'invite',
-        [field('recipient'), choice('role', ['player', 'viewer', 'editor', 'gm'])],
-        (values) => act('invite', { slug, revision, ...values }),
-      ),
       button('delete', async () => {
-        if (prompt(t('sure')) === slug) await act('delete', { slug, revision, confirm: slug });
+        const title = overview?.name;
+        if (title && prompt(t('sure') + '\n' + title) === title)
+          await act('delete', { slug, revision, confirm: slug });
       }),
     );
     card.append(panel);
   }
   return card;
 }
+function profilePage(home) {
+  const { profile, contacts } = home;
+  const back = button('campaigns', () => goProfile(false));
+  const name = field('displayName', 'text', profile.name);
+  name.lastChild.maxLength = 48;
+  const bio = field('bio', 'textarea', profile.bio, false);
+  bio.lastChild.maxLength = 400;
+  bio.lastChild.rows = 5;
+  const save = form('saveProfile', [name, bio], async (values) => {
+    await api('saveProfile', {
+      name: values.displayName,
+      bio: values.bio,
+      revision: profile.revision,
+    });
+    dirty = false;
+    await refresh();
+    announce(t('ready'));
+  });
+  save.oninput = () => {
+    dirty = true;
+  };
+  const security = styled('tools', 'section', el('h2', t('accessSettings')));
+  if (home.google === 'available')
+    security.append(
+      button('linkGoogle', async () => {
+        if (!leaveProfile() || !confirm(t('linkGoogleHelp'))) return;
+        const result = await api('linkGoogle', { confirm: true });
+        dirty = false;
+        location.assign(result.url);
+      }),
+    );
+  if (home.google === 'linked')
+    security.append(
+      button('unlinkGoogle', async () => {
+        if (leaveProfile() && confirm(t('unlinkGoogleHelp')))
+          await act('unlinkGoogle', { confirm: true });
+      }),
+    );
+  if (home.google === 'signedIn') security.append(el('p', t('viaGoogle')));
+  security.append(
+    row(button('logout', () => leaveProfile() && act('logout'))),
+    el(
+      'details',
+      el('summary', t('erase')),
+      el('p', t('deleteWarning')),
+      button('erase', () => leaveProfile() && confirm(t('deleteWarning')) && act('erase')),
+    ),
+  );
+  const social = styled(
+    'tools social',
+    'section',
+    el('h2', t('contacts')),
+    el('p', t('contactHelp')),
+  );
+  const token = field('contactToken');
+  token.lastChild.autocomplete = 'off';
+  const codeBox = el('output');
+  const revoke = button('revokeCode', async () => {
+    await api('revokeCode');
+    codeBox.replaceChildren();
+    revoke.hidden = true;
+  });
+  revoke.hidden = !home.codeExpires;
+  social.append(
+    row(
+      button('contactCode', async () => {
+        const { code } = await api('contactCode');
+        codeBox.replaceChildren(el('code', code));
+        revoke.hidden = false;
+      }),
+      revoke,
+    ),
+    codeBox,
+    form(
+      'follow',
+      [token],
+      (v) => leaveProfile() && act('follow', { code: v.contactToken.trim() }),
+    ),
+  );
+  for (const group of ['friend', 'following', 'follower']) {
+    const entries = contacts.filter(
+      (c) =>
+        (c.following && c.follower ? 'friend' : c.following ? 'following' : 'follower') === group,
+    );
+    const groupBox = el('details', el('summary', t(group) + ' · ' + entries.length));
+    for (const c of entries) {
+      const op = (k) =>
+        button(k, () => leaveProfile() && act(k, { target: c.id }, k !== 'followBack'));
+      groupBox.append(
+        el(
+          'section',
+          el('strong', c.name),
+          ...(c.bio ? [el('p', c.bio)] : []),
+          row(
+            op(c.following ? 'unfollow' : 'followBack'),
+            ...(c.follower ? [op('removeFollower')] : []),
+          ),
+        ),
+      );
+    }
+    if (entries.length) groupBox.open = true;
+    social.append(groupBox);
+  }
+  const title = el('h1', t('account'));
+  title.tabIndex = -1;
+  library.replaceChildren(
+    styled('mast', 'header', brand(), back),
+    styled(
+      'profile-grid',
+      'div',
+      styled(
+        'tools identity',
+        'section',
+        styled('overline', 'span', t('persona')),
+        title,
+        el('p', t('profileHelp')),
+        save,
+      ),
+      social,
+      security,
+    ),
+  );
+  title.focus();
+}
+const leaveProfile = () => !dirty || confirm(t('discard'));
+function goProfile(open) {
+  if (!leaveProfile()) return;
+  dirty = false;
+  location.hash = open ? 'profile' : '';
+}
+window.addEventListener('hashchange', () => {
+  if (!workspace.hidden) return;
+  if (dirty && location.hash !== '#profile' && !confirm(t('discard'))) {
+    history.replaceState(null, '', '#profile');
+    return;
+  }
+  dirty = false;
+  refresh().catch(() => announce(t('offline')));
+});
+
 async function refresh() {
+  message.textContent = '';
   let home;
   try {
     home = await api('home');
   } catch (e) {
     if (e.message !== 'signin') throw e;
+    dirty = false;
+    if (location.hash === '#profile') history.replaceState(null, '', location.pathname);
     library.hidden = false;
     const providers = await fetch('/providers')
       .then((r) => r.json())
@@ -221,32 +418,10 @@ async function refresh() {
   workspace.hidden = true;
   workspace.replaceChildren();
   library.hidden = false;
-  const profile = styled(
-    'profile',
-    'details',
-    el('summary', t('account')),
-    el('p', t('you')),
-    el('code', home.person),
-    row(
-      button('logout', () => act('logout')),
-      button('erase', () => act('erase', {}, true)),
-    ),
-  );
-  if (home.google === 'available') {
-    profile.append(
-      button('linkGoogle', async () => {
-        if (!confirm(t('linkGoogleHelp'))) return;
-        const result = await api('linkGoogle', { confirm: true });
-        location.assign(result.url);
-      }),
-    );
-  } else if (home.google === 'linked') {
-    profile.append(
-      button('unlinkGoogle', async () => {
-        if (confirm(t('unlinkGoogleHelp'))) await act('unlinkGoogle', { confirm: true });
-      }),
-    );
-  } else if (home.google === 'signedIn') profile.append(el('p', t('viaGoogle')));
+  dirty = false;
+  if (location.hash === '#profile') return profilePage(home);
+  const profile = button('account', () => goProfile(true));
+  if (home.profile.name) profile.prepend(home.profile.name + ' · ');
   const top = styled('mast', 'header', brand(), profile);
   const tools = styled(
     'tools',
@@ -256,10 +431,11 @@ async function refresh() {
     el(
       'details',
       el('summary', t('join')),
-      form('join', [field('slug'), field('code')], (v) => act('join', v)),
+      form('join', [field('code')], (v) => act('join', { code: v.code.trim() })),
     ),
   );
-  const cards = styled('cards', 'div', ...home.tables.map(table));
+  const friends = home.contacts.filter((c) => c.following && c.follower);
+  const cards = styled('cards', 'div', ...home.tables.map((i) => table(i, friends)));
   if (!home.tables.length) {
     cards.append(el('p', t('empty')));
     tools.querySelector('details').open = true;
@@ -401,7 +577,12 @@ function studio(draft, mark, add) {
       el('p', t('reviewHelp')),
       row(number, date),
       row(...fields.slice(0, 2)),
-      ...fields.slice(2),
+      styled(
+        'review-fields',
+        'div',
+        el('div', fields[2], fields[4], fields[5]),
+        el('div', fields[3], fields[6]),
+      ),
       row(apply, back),
     );
     result.hidden = false;
@@ -519,10 +700,12 @@ function studio(draft, mark, add) {
         ' · ' +
         new Intl.DisplayNames(document.documentElement.lang, { type: 'language' }).of(locale),
     ),
-    notes,
-    row(upload, methods),
-    options,
-    status,
+    styled(
+      'composition',
+      'div',
+      el('div', notes, upload),
+      styled('method', 'div', methods, options, status),
+    ),
   );
   section.append(compose, result);
   section.className = 'studio';
@@ -532,12 +715,18 @@ function studio(draft, mark, add) {
     pending: () => !!(source.value || proposal.lastChild.value || result.childNodes.length || task),
   };
 }
-async function edit(slug, initial = 'campaign', initialLocale) {
-  const { draft, images, revision, usage } = await api('open', { slug });
+async function edit(slug, initial = 'campaign', initialLocale, selectedId) {
+  const { draft, images, revision, usage, manage, illustration } = await api('open', { slug });
   const root = el('form');
   root.className = 'editor';
   const { defaultLocale, locales } = draft.registry;
   let activeLocale = initialLocale ?? defaultLocale;
+  // Forms instantiate optional empty fields. Preserve the exact data of read-only records.
+  const protectedItems = new Map();
+  if (!manage)
+    for (const kind of ENTITY_TYPES)
+      for (const item of draft[kind])
+        if (item.locked) protectedItems.set(item, structuredClone(item));
   const language = choice(
     'editLocale',
     locales.map((l) => l.tag),
@@ -548,16 +737,27 @@ async function edit(slug, initial = 'campaign', initialLocale) {
     language.lastChild.value = tag;
     for (const node of root.querySelectorAll('label[data-locale]'))
       node.hidden = node.dataset.locale !== tag;
-    for (const [item, { details, kind }] of links)
-      details.firstChild.textContent = recordLabel(item, kind);
+    for (const [item, { details, kind }] of links) updateName(item, kind);
     updateLinks();
   }
   language.lastChild.onchange = () => setLocale(language.lastChild.value);
-  if (locales.length > 1) root.append(language);
+  language.className = 'locale-pick';
   const bundle = () => ({
-    draft,
+    draft: protectedItems.size
+      ? {
+          ...draft,
+          ...Object.fromEntries(
+            kinds.map((kind) => [
+              kind,
+              draft[kind].map((item) => protectedItems.get(item) ?? item),
+            ]),
+          ),
+        }
+      : draft,
     images: Object.fromEntries(
-      draft.maps.filter((m) => m.image).map((m) => [m.image, images[m.image]]),
+      [...draft.maps, ...draft.sessions]
+        .filter((m) => m.image)
+        .map((m) => [m.image, images[m.image]]),
     ),
   });
   const state = el('span');
@@ -584,7 +784,7 @@ async function edit(slug, initial = 'campaign', initialLocale) {
       const node = bind(
         obj[key],
         tag,
-        required || key === 'location' ? 'text' : 'textarea',
+        ['title', 'name', 'location', 'role', 'sex'].includes(key) ? 'text' : 'textarea',
         required && tag === defaultLocale,
         t(key === 'title' ? 'heading' : key) + ' · ' + tag,
       );
@@ -594,7 +794,7 @@ async function edit(slug, initial = 'campaign', initialLocale) {
       return node;
     });
   }
-  const kinds = ['sessions', 'characters', 'maps'];
+  const kinds = ENTITY_TYPES;
   const links = new Map();
   function recordLabel(item, kind) {
     return item.title?.[activeLocale]?.trim() || item.title?.[defaultLocale]?.trim() || t(kind);
@@ -607,6 +807,7 @@ async function edit(slug, initial = 'campaign', initialLocale) {
       const input = el('input');
       input.type = 'checkbox';
       input.checked = selected.has(key);
+      input.disabled = !!item.locked && !manage;
       input.onchange = () => {
         if (input.checked) selected.add(key);
         else selected.delete(key);
@@ -634,22 +835,241 @@ async function edit(slug, initial = 'campaign', initialLocale) {
     );
   }
   function updateLinks() {
+    for (const refresh of questLinks.values()) refresh();
     for (const [item, { extra }] of links) if (extra.open) drawLinks(item);
   }
-  function record(kind, item, added = false) {
-    const details = el('details', el('summary', item.title?.[defaultLocale] || t(kind)));
-    details.open = added;
+  function updateName(item, kind) {
+    const { selector, heading } = links.get(item);
+    const name = recordLabel(item, kind);
+    selector.textContent =
+      (item.locked ? '🔒 ' : '') + (kind === 'sessions' ? item.sessionNumber + ' · ' : '') + name;
+    heading.textContent = name;
+  }
+  function selectRecord(item) {
+    const { kind } = links.get(item);
+    for (const [other, entry] of links)
+      if (entry.kind === kind) {
+        entry.details.hidden = other !== item;
+        entry.selector.setAttribute('aria-pressed', String(other === item));
+      }
+  }
+  function sceneTools(item, media, update) {
+    const prompt = field('scenePrompt', 'textarea', '', false);
+    const area = prompt.lastChild;
+    area.maxLength = 2048;
+    const draftPrompt = button('composeScene', () => {
+      const value = (k) => item[k]?.[activeLocale] || item[k]?.[defaultLocale] || '';
+      const event = item.keyEvents?.find((e) => e.description?.[activeLocale])?.description?.[
+        activeLocale
+      ];
+      const scene = [value('location'), event || value('summary') || value('prose')]
+        .filter(Boolean)
+        .join('. ');
+      if (!scene.trim()) throw Error('sceneMissing');
+      if (area.value && !confirm(t('discard'))) return;
+      area.value = [t('artStyle'), scene].join('\n').slice(0, 2048);
+      area.focus();
+    });
+    const copy = button('copyScene', async () => {
+      if (!area.value.trim()) throw Error('sceneMissing');
+      try {
+        await navigator.clipboard.writeText(area.value);
+        announce(t('copied'));
+      } catch {
+        area.select();
+      }
+    });
+    const actions = row(draftPrompt, copy);
+    const preview = el('div');
+    area.oninput = () => preview.replaceChildren();
+    if (illustration) {
+      const generate = button('createArt', async () => {
+        if (!area.value.trim()) throw Error('sceneMissing');
+        if (!confirm(t('artConsent'))) return;
+        generate.dataset.generating = 'true';
+        area.disabled = true;
+        draftPrompt.disabled = true;
+        preview.replaceChildren(el('p', t('drawing')));
+        try {
+          const { image } = await api('illustrate', {
+            slug,
+            revision,
+            prompt: area.value,
+            confirm: true,
+          });
+          const img = el('img');
+          img.src = 'data:image/png;base64,' + image;
+          img.alt = t('artPreview');
+          const use = button('useArt', async () => {
+            const bytes = Uint8Array.from(atob(image), (c) => c.charCodeAt(0));
+            const [key, data] = await encode(new Blob([bytes], { type: 'image/png' }));
+            images[key] = data;
+            item.image = key;
+            mark();
+            update();
+            preview.replaceChildren();
+          });
+          preview.replaceChildren(
+            img,
+            row(
+              use,
+              button('dropPreview', () => preview.replaceChildren()),
+            ),
+          );
+        } catch (error) {
+          preview.replaceChildren();
+          throw error;
+        } finally {
+          delete generate.dataset.generating;
+          area.disabled = false;
+          draftPrompt.disabled = false;
+        }
+      });
+      actions.append(generate);
+    }
+    media.append(el('p', t(illustration ? 'artReview' : 'manualArt')), prompt, actions, preview);
+  }
+
+  function enumField(item, key, values, fallback) {
+    const select = choice(key, values);
+    select.lastChild.value = item[key] ?? fallback;
+    select.lastChild.onchange = () => {
+      item[key] = select.lastChild.value;
+      mark();
+    };
+    return select;
+  }
+  function newStep() {
+    const now = new Date();
+    return {
+      id: 'step-' + crypto.randomUUID(),
+      recordedAt: new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+      state: 'active',
+    };
+  }
+  const questLinks = new Map();
+  function questFields(item, details, locked) {
+    const owners = styled('record-links', 'fieldset'),
+      steps = el('div');
+    const sessions = new Map();
+    const refresh = () => {
+      owners.replaceChildren(el('legend', t('questOwners')), el('p', t('ownersHint')));
+      for (const c of draft.characters) {
+        const toggle = el('input');
+        toggle.type = 'checkbox';
+        toggle.disabled = locked;
+        toggle.checked = item.ownerCharacterIds.includes(c.id);
+        toggle.onchange = () => {
+          item.ownerCharacterIds = toggle.checked
+            ? [...item.ownerCharacterIds, c.id]
+            : item.ownerCharacterIds.filter((id) => id !== c.id);
+          mark();
+        };
+        owners.append(el('label', toggle, recordLabel(c, 'characters')));
+      }
+      for (const [u, select] of sessions) {
+        select.replaceChildren(new Option(t('noSession'), ''));
+        for (const s of draft.sessions)
+          select.add(new Option(s.sessionNumber + ' · ' + recordLabel(s, 'sessions'), s.id));
+        select.value = u.sessionId ?? '';
+      }
+    };
+    const draw = () => {
+      sessions.clear();
+      steps.replaceChildren(
+        ...item.updates.map((u, i) => {
+          const select = el('select');
+          sessions.set(u, select);
+          select.onchange = () => {
+            u.sessionId = select.value;
+            mark();
+          };
+          const date = bind(u, 'recordedAt', 'date', true);
+          date.lastChild.addEventListener('change', () => {
+            const next = steps.children[i + 1]?.querySelector('input[type=date]');
+            if (next) next.min = u.recordedAt;
+          });
+          if (i) date.lastChild.min = item.updates[i - 1].recordedAt;
+          const progress = localized(u, 'progress', true);
+          return styled(
+            'step',
+            'section',
+            el('h3', t('step') + ' ' + (i + 1)),
+            row(
+              date,
+              enumField(
+                u,
+                'questState',
+                ['rumour', 'active', 'paused', 'completed', 'failed', 'abandoned'],
+                'active',
+              ),
+            ),
+            el('label', t('stepSession'), select),
+            ...progress,
+            ...localized(u, 'nextObjective'),
+            ...(item.updates.length > 1
+              ? [
+                  button('drop', () => {
+                    if (confirm(t('confirm'))) {
+                      item.updates.splice(i, 1);
+                      draw();
+                      mark();
+                    }
+                  }),
+                ]
+              : []),
+          );
+        }),
+      );
+      refresh();
+    };
+    questLinks.set(item, refresh);
+    draw();
+    details.append(
+      enumField(item, 'importance', ['minor', 'standard', 'major', 'critical'], 'standard'),
+      owners,
+      steps,
+      button('addStep', () => {
+        const step = newStep();
+        step.recordedAt = [item.updates.at(-1).recordedAt, step.recordedAt].sort().at(-1);
+        item.updates.push(step);
+        draw();
+        mark();
+        steps.lastChild.querySelector('input').focus();
+      }),
+    );
+  }
+
+  function record(kind, item) {
+    const heading = el('h3');
+    const details = styled('record', 'section', heading);
+    details.hidden = true;
+    const selector = button(kind, () => {
+      selectRecord(item);
+      heading.focus();
+    });
+    heading.tabIndex = -1;
+    const locked = !manage && item.locked;
+    const lock = bind(item, 'locked', 'checkbox');
+    const protection = el('details', el('summary', t('rights')), el('p', t('lockHelp')));
+    if (manage) protection.append(lock);
+    if (locked) details.append(styled('overline', 'p', t('readOnly')));
     const titles = localized(item, 'title', true);
     for (const title of titles)
       title.lastChild.addEventListener('change', () => {
-        details.firstChild.textContent = recordLabel(item, kind);
+        updateName(item, kind);
         updateLinks();
       });
-    if (kind === 'sessions')
-      details.append(
-        row(bind(item, 'sessionNumber', 'number', true), bind(item, 'date', 'date', true)),
-      );
-    details.append(...titles, ...localized(item, 'summary', false));
+    if (kind === 'sessions') {
+      const num = bind(item, 'sessionNumber', 'number', true);
+      num.lastChild.addEventListener('change', () => updateName(item, kind));
+      details.append(row(num, bind(item, 'date', 'date', true)));
+    }
+    const summaries = localized(item, 'summary', kind === 'quests');
+    if (kind === 'characters')
+      for (const node of summaries)
+        node.firstChild.textContent = t('traits') + ' · ' + node.dataset.locale;
+    details.append(...titles, ...summaries);
     if (kind === 'sessions') {
       details.append(
         ...localized(item, 'location'),
@@ -690,26 +1110,74 @@ async function edit(slug, initial = 'campaign', initialLocale) {
       displayEvents();
       details.append(el('details', el('summary', t('eventsHeading')), events));
     }
-    if (kind === 'maps') {
+    if (kind === 'characters') {
+      details.append(
+        el(
+          'details',
+          el('summary', t('characterStory')),
+          ...['backstory', 'ideals', 'bonds', 'flaws'].flatMap((k) => localized(item, k)),
+        ),
+      );
+    }
+    if (kind === 'maps')
+      details.append(
+        enumField(
+          item,
+          'explorationStatus',
+          ['unexplored', 'in-progress', 'completed'],
+          'in-progress',
+        ),
+      );
+    if (kind === 'npcs') {
+      details.append(
+        ...localized(item, 'role'),
+        ...localized(item, 'location'),
+        enumField(item, 'allegiance', ['neutral', 'ally', 'enemy'], 'neutral'),
+        row(bind(item, 'isNamed', 'checkbox'), bind(item, 'isAlive', 'checkbox')),
+        el(
+          'details',
+          el('summary', t('characterStory')),
+          ...['sex', 'personality', 'knownHistory', 'perceivedMotive'].flatMap((k) =>
+            localized(item, k),
+          ),
+        ),
+      );
+    }
+    if (kind === 'quests') questFields(item, details, locked);
+    if (kind === 'maps' || kind === 'sessions') {
       const input = field('image', 'file', '', false),
         img = el('img');
       const update = () => {
         img.hidden = !item.image;
+        if (!item.image) img.removeAttribute('src');
         if (item.image) img.src = 'data:image/png;base64,' + images[item.image];
-        img.alt = item.title[defaultLocale] || item.id;
+        img.alt = item.alt?.[activeLocale] || recordLabel(item, kind);
       };
       update();
       input.lastChild.accept = 'image/jpeg,image/png,image/webp';
       input.lastChild.onchange = handle(input.lastChild, async () => {
         const file = input.lastChild.files[0];
         if (!file) return;
-        const [key, data] = await encode(file);
+        input.lastChild.dataset.busy = '1';
+        let key, data;
+        try {
+          [key, data] = await encode(file);
+        } finally {
+          delete input.lastChild.dataset.busy;
+        }
         images[key] = data;
         item.image = key;
         mark();
         update();
       });
-      details.append(
+      const media = el('details', el('summary', t(kind === 'maps' ? 'mapMedia' : 'sessionMedia')));
+      if (kind === 'sessions') {
+        input.firstChild.textContent = t('sessionMedia');
+        if (!locked) sceneTools(item, media, update);
+        media.append(...localized(item, 'alt'));
+      }
+      details.append(media);
+      media.append(
         input,
         img,
         button('clear', () => {
@@ -723,7 +1191,9 @@ async function edit(slug, initial = 'campaign', initialLocale) {
     const refs = styled('record-links', 'fieldset');
 
     const extra = el('details', el('summary', t('more')), refs, bind(item, 'notes', 'textarea'));
-    links.set(item, { details, kind, extra, refs });
+    links.set(item, { details, kind, extra, refs, selector, heading });
+    updateName(item, kind);
+    lock.lastChild.addEventListener('change', () => updateName(item, kind));
     extra.ontoggle = () => {
       if (extra.open && links.has(item)) drawLinks(item);
     };
@@ -736,24 +1206,47 @@ async function edit(slug, initial = 'campaign', initialLocale) {
     };
     details.append(
       extra,
+      protection,
       row(
         visibility,
         button('drop', () => {
+          if (
+            draft.quests.some(
+              (q) =>
+                q.ownerCharacterIds.includes(item.id) ||
+                q.updates.some((u) => u.sessionId === item.id),
+            )
+          )
+            throw Error('questInUse');
           const ref = kind + '/' + item.id;
           const linked = [...links.keys()].filter(
             (other) => other !== item && other.references?.includes(ref),
           );
+          if (!manage && linked.some((i) => i.locked)) throw Error('restricted');
           if (!confirm(t(linked.length ? 'removeLinks' : 'confirm'))) return;
           for (const other of linked) other.references = other.references.filter((r) => r !== ref);
           links.delete(item);
+          questLinks.delete(item);
           draft[kind].splice(draft[kind].indexOf(item), 1);
           details.remove();
+          selector.remove();
+          const next = draft[kind].at(-1);
+          if (next) selectRecord(next);
+          groups[kind].empty.hidden = !!next;
           updateLinks();
           updateCount(kind);
           mark();
         }),
       ),
     );
+    visibility.lastChild.disabled = !manage;
+    const drop = details.lastChild.querySelector('button');
+    if (!manage && (item.shared || item.party)) drop.disabled = true;
+    if (locked)
+      for (const e of details.querySelectorAll('input,select,textarea,button')) e.disabled = true;
+    groups[kind].list.prepend(selector);
+    groups[kind].body.append(details);
+    groups[kind].empty.hidden = true;
     return details;
   }
   const save = el('button', t('save'));
@@ -773,6 +1266,8 @@ async function edit(slug, initial = 'campaign', initialLocale) {
       buttons.get(k).setAttribute('aria-pressed', String(key === k));
     }
     root.hidden = key === 'chapter';
+    language.hidden = root.hidden;
+    buttons.get(key).scrollIntoView({ block: 'nearest', inline: 'nearest' });
     initial = key;
   }
   function updateCount(k) {
@@ -797,8 +1292,10 @@ async function edit(slug, initial = 'campaign', initialLocale) {
     item.id = generateEntityId(draft, kind, label);
     draft[kind].push(item);
     mark();
-    const node = record(kind, item, true);
-    groups[kind].prepend(node);
+    const node = record(kind, item);
+    groups[kind].search.value = '';
+    groups[kind].search.oninput();
+    selectRecord(item);
     activate(kind);
     updateCount(kind);
     setLocale(defaultLocale);
@@ -808,38 +1305,45 @@ async function edit(slug, initial = 'campaign', initialLocale) {
   tab('chapter', scribe.section);
   tab(
     'campaign',
-    el(
+    styled(
+      'campaign-fields',
       'div',
       el('p', t('private')),
-      ...localized(draft, 'name', true),
-      ...localized(draft, 'description', false),
+      el('div', ...localized(draft, 'name', true), ...localized(draft, 'description', false)),
       bind(draft, 'notes', 'textarea'),
     ),
   );
   for (const kind of kinds) {
-    const group = el(
-      'div',
-      ...draft[kind]
-        .slice()
-        .reverse()
-        .map((item) => record(kind, item)),
-    );
-    groups[kind] = group;
+    const list = styled('record-list', 'div'),
+      empty = el('p', t('addHint')),
+      body = styled('record-body', 'div', empty);
+    groups[kind] = { list, empty, body };
+    for (const item of draft[kind]) record(kind, item);
+    if (draft[kind].length)
+      selectRecord(draft[kind].find((i) => i.id === selectedId) ?? draft[kind].at(-1));
+    const search = field('filterRecords', 'search', '', false);
+    search.lastChild.oninput = () => {
+      const q = search.lastChild.value.toLocaleLowerCase().trim();
+      for (const b of list.children) b.hidden = !b.textContent.toLocaleLowerCase().includes(q);
+    };
+    groups[kind].search = search.lastChild;
     const add = button('add', () =>
       insert(kind, {
         shared: false,
         ...(kind === 'sessions' ? { sessionNumber: nextSession(draft.sessions) } : {}),
+        ...(kind === 'npcs' ? { isNamed: true, isAlive: true } : {}),
+        ...(kind === 'quests' ? { ownerCharacterIds: [], updates: [newStep()] } : {}),
       }),
     );
     add.dataset.add = kind;
     add.setAttribute('aria-label', t('add') + ' · ' + t(kind));
     tab(
       kind,
-      el(
+      styled(
+        'records',
         'div',
-        row(el('h3', t(kind)), add),
-        ...(kind === 'characters' ? [el('p', t('pilot'))] : []),
-        group,
+        styled('record-sidebar', 'aside', row(el('h3', t(kind)), add), search, list),
+        body,
       ),
     );
   }
@@ -851,6 +1355,13 @@ async function edit(slug, initial = 'campaign', initialLocale) {
         return;
       const tag = event.target.closest('[data-locale]')?.dataset.locale;
       if (tag) setLocale(tag);
+      for (const [item, entry] of links)
+        if (entry.details.contains(event.target)) {
+          selectRecord(item);
+          const search = groups[entry.kind].search;
+          search.value = '';
+          search.oninput();
+        }
       const panel = event.target.closest('.tab-panel');
       if (panel) activate(panel.id.slice(6));
       for (let node = event.target; node; node = node.parentElement)
@@ -860,7 +1371,8 @@ async function edit(slug, initial = 'campaign', initialLocale) {
   );
   activate(initial);
   root.onsubmit = handle(save, async () => {
-    if (root.querySelector('input[type=file]:disabled')) throw Error('busy');
+    if (root.querySelector('input[type=file][data-busy],button[data-generating]'))
+      throw Error('busy');
     if (scribe.pending() && !confirm(t('pendingNotes'))) return;
     root.inert = true;
     tabs.inert = true;
@@ -868,7 +1380,12 @@ async function edit(slug, initial = 'campaign', initialLocale) {
       await api('save', { slug, revision, bundle: bundle() });
       dirty = false;
       scribe.cancel();
-      await edit(slug, initial, activeLocale);
+      await edit(
+        slug,
+        initial,
+        activeLocale,
+        [...links].find(([, e]) => e.kind === initial && !e.details.hidden)?.[0].id,
+      );
       announce(t('ready'));
     } finally {
       root.inert = false;
@@ -889,6 +1406,7 @@ async function edit(slug, initial = 'campaign', initialLocale) {
       'heading',
       'div',
       el('h1', draft.name[defaultLocale] || slug),
+      ...(locales.length > 1 ? [language] : []),
       styled(
         'muted',
         'span',
@@ -906,6 +1424,7 @@ async function edit(slug, initial = 'campaign', initialLocale) {
   workspace.hidden = false;
   buttons.get(initial).focus();
   window.scrollTo(0, 0);
+  buttons.get(initial).scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 features.push({
   table(card, { slug, capabilities }, shortcuts) {
@@ -1150,16 +1669,14 @@ features.push({
         const preview = el('div');
         preview.tabIndex = -1;
         const picker = choice('item', data.items);
+        const audience = choice('handoutAudience', ['party', ...data.players]);
+        data.players.forEach((id, i) => (audience.lastChild.options[i + 1].text = data.names[id]));
         data.titles.forEach((title, i) => {
           picker.lastChild.options[i].text = i + 1 + ' · ' + title;
         });
         const f = form(
           'rehearse',
-          [
-            picker,
-            choice('handoutAudience', ['party', ...data.players]),
-            choice('minutes', ['5', '30', '120']),
-          ],
+          [picker, audience, choice('minutes', ['5', '30', '120'])],
           async (values) => {
             const r = await api('rehearse', {
               slug,
@@ -1171,7 +1688,12 @@ features.push({
             preview.replaceChildren(
               el(
                 'h3',
-                t('rehearse') + ' · ' + audienceName(r.audience) + ' · ' + r.minutes + ' min',
+                t('rehearse') +
+                  ' · ' +
+                  (data.names[r.audience] ?? audienceName(r.audience)) +
+                  ' · ' +
+                  r.minutes +
+                  ' min',
               ),
               showCard(r.card),
               button('reveal', async () => {
@@ -1197,7 +1719,8 @@ features.push({
               'li',
               h.item +
                 ' · ' +
-                audienceName(h.audience) +
+                (data.names[h.audience] ??
+                  (h.audience === 'party' ? t('allPlayers') : t('removedMember'))) +
                 ' · ' +
                 new Date(h.available).toLocaleString() +
                 ' — ' +

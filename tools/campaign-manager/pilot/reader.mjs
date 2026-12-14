@@ -5,7 +5,7 @@ import { projectDraft } from './draft.mjs';
 
 export const schema = 1;
 export function snapshot(slug, draft, audience = 'public') {
-  const { manifestEntry, campaign, characters, sessions, maps } = projectDraft(
+  const { manifestEntry, campaign, characters, sessions, maps, npcs, quests } = projectDraft(
     slug,
     draft,
     audience,
@@ -13,14 +13,18 @@ export function snapshot(slug, draft, audience = 'public') {
   const paths = { 'campaigns/campaigns.json': [manifestEntry] };
   const data = 'campaigns/' + slug + '/data/';
   paths[data + 'campaign.json'] = campaign;
-  for (const [kind, items] of Object.entries({ characters, sessions, npcs: [], quests: [] })) {
+  for (const [kind, items] of Object.entries({ characters, sessions, npcs, quests })) {
     paths[data + kind + '/manifest.json'] = items.map((item) => item.id + '.json');
     for (const item of items) paths[data + kind + '/' + item.id + '.json'] = item;
   }
   paths[data + 'maps.json'] = maps;
   for (const group of ['party', 'npc']) paths[data + group + '-relationships.json'] = [];
   const media = [
-    ...new Set(maps.flatMap((m) => m.images.map((i) => i.url.split('/').pop().split('.')[0]))),
+    ...new Set(
+      [...maps, ...sessions].flatMap((m) =>
+        m.images.map((i) => i.url.split('/').pop().split('.')[0]),
+      ),
+    ),
   ].sort();
   return { schema, slug, paths, media, ...(audience === 'public' ? {} : { audience }) };
 }

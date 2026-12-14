@@ -20,6 +20,7 @@ if (kind === 'desk') {
   for (const name of [
     'campaign-authority',
     'entity-identity',
+    'quest-contract',
     'campaign-locales',
     'language-catalog',
     'ruleset-profiles',
@@ -36,6 +37,8 @@ if (kind === 'desk') {
     'scribe-worker.mjs',
     'coast.svg',
     'accounts.mjs',
+    'profiles.mjs',
+    'illustrations.mjs',
     'draft.mjs',
     'server.mjs',
     'limits.mjs',

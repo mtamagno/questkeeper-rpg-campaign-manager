@@ -360,15 +360,7 @@ main:has(.welcome) {
   border-bottom: 1px solid var(--line);
   margin-bottom: 2.15rem;
 }
-.mast .profile {
-  margin: 0;
-  max-width: 100%;
-}
-.profile[open] {
-  background: var(--panel);
-  padding: 1rem;
-  border-radius: var(--radius);
-}
+
 .heading {
   margin-bottom: 1.5rem;
 }
@@ -501,16 +493,7 @@ details form {
 .tab-panel label {
   margin-block: 0.85rem;
 }
-.editor .tab-panel > div > details {
-  background: #121d32;
-  padding: 0.45rem 1.1rem;
-  margin-block: 0.6rem;
-  border: 1px solid #394d69;
-  border-radius: 0.7rem;
-}
-.editor .tab-panel > div > details[open] {
-  padding-bottom: 1rem;
-}
+
 .editor-actions {
   position: sticky;
   bottom: 0.6rem;
@@ -534,7 +517,7 @@ details form {
   margin-left: 0.4rem;
 }
 #workspace {
-  width: min(100%, 74rem);
+  width: 100%;
   margin: auto;
 }
 @media (min-width: 1450px) {
@@ -542,13 +525,42 @@ details form {
     font-size: clamp(16px, 1vw, 22px);
   }
 }
+
+.record .step,
+.record .record-links {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--panel);
+}
+.record .step h3 {
+  font-size: 1.2rem;
+}
+.record .step .row {
+  margin: 0;
+}
+.record button:disabled,
+.record :disabled {
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+@media (min-width: 1050px) {
+  .record
+    details[open]:has(> label[data-locale] + label[data-locale]):not(:has(input[type='file'])) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+  .record details > summary {
+    grid-column: 1/-1;
+  }
+}
 @media (max-width: 900px) {
   .dashboard {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 1fr);
   }
-  .tools {
-    grid-row: 1;
-  }
+
   .tools h2 {
     margin-bottom: 0.55rem;
   }
@@ -622,9 +634,7 @@ details form {
   .row button {
     flex-grow: 1;
   }
-  .profile[open] {
-    width: 100%;
-  }
+
   .campaign,
   .tab-panel {
     padding: 0.95rem;
@@ -646,9 +656,35 @@ details form {
 .vista .overline {
   text-shadow: 0 1px 5px #090f1a;
 }
-.editor > label {
-  max-width: 18rem;
-  margin: 1rem 0;
+.locale-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-inline-start: auto;
+}
+.locale-pick select {
+  width: auto;
+}
+#workspace .mast {
+  margin-bottom: 1rem;
+}
+#workspace .heading h1 {
+  font-size: clamp(1.7rem, 2.4vw, 2.55rem);
+}
+#workspace .heading {
+  margin-bottom: 0.75rem;
+}
+#workspace .tabs {
+  margin-block: 0.75rem 1rem;
+}
+.record-sidebar:not(:has(.record-list > button:nth-child(2))) > label {
+  display: none;
+}
+.record-sidebar:has(.record-list > button:only-child) .record-list {
+  display: none;
+}
+#workspace :is(input, textarea, select, button) {
+  scroll-margin-block: 4rem 7rem;
 }
 
 .record-links {
@@ -697,4 +733,246 @@ details form {
 .entry .signin.google {
   padding-block: 0.42rem;
   text-decoration: none;
+}
+
+.profile-grid,
+.records,
+.composition,
+.campaign-fields,
+.review-fields {
+  display: grid;
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.profile-grid {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+}
+.profile-grid .social {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.identity h1 {
+  margin: 0.3rem 0 1rem;
+  font-size: clamp(2rem, 3vw, 2.8rem);
+}
+.profile-grid form,
+.record-list {
+  display: grid;
+  gap: 0.8rem;
+}
+.social output code {
+  background: var(--panel);
+  padding: 0.7rem;
+  border-radius: 0.6rem;
+}
+.social form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin: 1rem 0;
+}
+.profile-grid .tools {
+  padding: clamp(1rem, 2vw, 2rem);
+}
+button[data-action='delete'],
+button[data-action='erase'],
+button[data-action='remove'] {
+  color: #ffb6b1;
+}
+.cards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  align-items: start;
+}
+.campaign {
+  padding: clamp(1rem, 1.6vw, 1.65rem);
+}
+.campaign:has(> details[open]) {
+  grid-column: 1/-1;
+}
+.campaign h2 {
+  font-size: clamp(1.6rem, 2.2vw, 2.2rem);
+}
+.campaign .row form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: end;
+}
+.campaign .row > strong {
+  margin-right: auto;
+}
+.campaign .row {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.75rem;
+}
+.records {
+  grid-template-columns: minmax(14rem, 28%) minmax(0, 1fr);
+}
+.record-sidebar {
+  position: sticky;
+  top: 0.8rem;
+  max-height: calc(100dvh - 8rem);
+  overflow: auto;
+  padding: 0.45rem;
+}
+.record-sidebar .row {
+  justify-content: space-between;
+  margin: 0 0 0.4rem;
+}
+.record-list {
+  gap: 0.4rem;
+  padding: 0.3rem;
+}
+.record-list button {
+  justify-content: start;
+  text-align: start;
+  overflow-wrap: anywhere;
+  background: var(--inset);
+  border-color: transparent;
+  font-weight: 500;
+}
+.record-list [aria-pressed='true'] {
+  color: var(--gold);
+  border-color: #b6955a;
+  background: #342e30;
+}
+.record {
+  background: var(--inset);
+  padding: clamp(0.85rem, 2vw, 1.6rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.record h3 {
+  margin-bottom: 1rem;
+}
+.record > details {
+  padding-inline: 0.25rem;
+}
+.record textarea,
+.campaign-fields textarea,
+.review-fields textarea {
+  min-height: 8rem;
+  line-height: 1.55;
+}
+.record textarea[rows='10'] {
+  min-height: 18rem;
+}
+.campaign-fields > p {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.campaign-fields > label textarea {
+  min-height: 14rem;
+}
+.composition {
+  grid-template-columns: minmax(0, 1.4fr) minmax(18rem, 1fr);
+  margin-top: 1rem;
+}
+.method {
+  background: var(--inset);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+}
+.method button {
+  margin-top: 0.55rem;
+}
+.studio textarea[name='source'] {
+  min-height: clamp(14rem, 38vh, 32rem);
+}
+.editor-actions {
+  z-index: 1;
+}
+@media (min-width: 721px) {
+  .dashboard > .tools {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+  }
+}
+@media (max-width: 720px) {
+  .dashboard,
+  .profile-grid,
+  .records,
+  .composition,
+  .campaign-fields,
+  .review-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .profile-grid .social {
+    grid-area: auto;
+  }
+  .record-sidebar {
+    position: static;
+    max-height: none;
+    padding: 0;
+  }
+  .record-list {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
+  .record-list button {
+    flex: 0 0 auto;
+    max-width: 85%;
+    scroll-snap-align: start;
+  }
+  #workspace .tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0.3rem;
+    scroll-snap-type: x proximity;
+  }
+  #workspace .tabs button {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  #workspace .heading {
+    gap: 0.4rem;
+  }
+  #workspace .heading h1 {
+    flex-basis: 100%;
+  }
+  #workspace .locale-pick {
+    margin: 0;
+    font-size: 0.84rem;
+    gap: 0.35rem;
+  }
+  #workspace .heading .muted {
+    font-size: 0.77rem;
+  }
+  .record-sidebar .row button {
+    flex-grow: 0;
+  }
+  .record-sidebar .row {
+    margin-bottom: 0;
+  }
+  .record-sidebar .record-list:empty {
+    display: none;
+  }
+  #workspace .mast {
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.65rem;
+  }
+  #workspace .tabs {
+    margin: 0.3rem 0 0.6rem;
+  }
+
+  .social form {
+    grid-template-columns: 1fr;
+  }
+  .campaign .row form {
+    width: 100%;
+  }
+  .record .row {
+    gap: 0.5rem;
+  }
+  .record .row > label {
+    flex-basis: 45%;
+    min-width: min(100%, 8.6rem);
+  }
+  .record-sidebar h3 {
+    font-size: 1.3rem;
+  }
 }

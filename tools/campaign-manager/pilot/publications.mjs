@@ -1,5 +1,5 @@
 import { check, hash } from './accounts.mjs';
-import { audienceDraft } from './draft.mjs';
+import { audienceDraft, collections } from './draft.mjs';
 import { snapshot, deliver, schema } from './reader.mjs';
 
 export function publications({ db, run, one, all, now }) {
@@ -106,7 +106,7 @@ export function publications({ db, run, one, all, now }) {
           now() + 900000,
           audience,
         );
-        const items = ['characters', 'sessions', 'maps'].flatMap((kind) =>
+        const items = collections.flatMap((kind) =>
           draft[kind].map((r) => ({
             kind,
             id: r.id,
