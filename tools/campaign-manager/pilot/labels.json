@@ -46,10 +46,10 @@
     "Usa da 2 a 40 lettere minuscole, numeri o trattini singoli, iniziando con una lettera."
   ],
   "busy": ["Please wait and retry.", "Attendi e riprova."],
-  "delete": ["Delete workspace and all publications", "Elimina spazio e pubblicazioni"],
+  "delete": ["Delete workspace and managed publications", "Elimina spazio e pubblicazioni gestite"],
   "sure": [
-    "Enter the campaign ID to delete it permanently",
-    "Digita l’ID per eliminare definitivamente la campagna"
+    "Enter the campaign ID to delete it permanently. External copies remain available.",
+    "Digita l’ID per eliminare definitivamente la campagna. Le copie esterne restano disponibili."
   ],
   "ready": ["Updated", "Aggiornamento completato"],
   "expires": ["Expires", "Scadenza"],
@@ -215,5 +215,7 @@
     "Check the DNS records, valid certificate and proxy route.",
     "Verifica i record DNS, la validità del certificato e il percorso del proxy."
   ],
-  "detach": ["Remove custom address", "Rimuovi indirizzo personalizzato"]
+  "detach": ["Remove custom address", "Rimuovi indirizzo personalizzato"],
+  "handoutAudience": ["Who can see it", "Chi può vederla"],
+  "allPlayers": ["All current players", "Tutti i giocatori attuali"]
 }

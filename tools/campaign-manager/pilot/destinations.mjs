@@ -81,7 +81,14 @@ export function destinations(shell, config, adapters = { pages, ftps }) {
           return {};
         },
       },
-      after(action, { slug }) {
+      after(action, { slug }, result) {
+        if (action === 'home')
+          for (const table of result.tables)
+            if (
+              table.capabilities.includes('publish') &&
+              [...targets.values()].some((t) => t.slug === table.slug)
+            )
+              table.hasDestinations = true;
         if (action === 'accept') run('DELETE FROM destinations WHERE slug=?', slug);
       },
     };

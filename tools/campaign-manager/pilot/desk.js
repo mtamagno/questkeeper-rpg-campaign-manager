@@ -61,7 +61,13 @@ function field(name, type = 'text', value = '', required = true) {
 function choice(name, options) {
   const select = el('select');
   select.name = name;
-  for (const value of options) select.add(new Option(t(value), value));
+  for (const value of options)
+    select.add(
+      new Option(
+        name === 'item' ? value : name === 'handoutAudience' ? audienceName(value) : t(value),
+        value,
+      ),
+    );
   return el('label', t(name), select);
 }
 function form(label, inputs, fn) {
@@ -468,6 +474,7 @@ features.push({
     card.append(actions, output);
   },
 });
+const audienceName = (value) => (value === 'party' ? t('allPlayers') : t(value));
 function showCard({ title, description, image, lang }) {
   const frame = el('section', el('h3', title), el('pre', description));
   frame.lang = lang;
@@ -500,7 +507,7 @@ features.push({
       view.replaceChildren();
     }
     async function poll() {
-      if (!display.open || !display.isConnected || document.hidden) {
+      if (library.hidden || !display.open || !display.isConnected || document.hidden) {
         clear();
         return;
       }
@@ -560,6 +567,7 @@ features.push({
     window.addEventListener('offline', offline);
     window.addEventListener('online', disconnect);
     const watch = new MutationObserver(() => {
+      if (library.hidden) clear();
       if (!display.isConnected) {
         clear();
         watch.disconnect();
@@ -568,8 +576,11 @@ features.push({
         window.removeEventListener('online', disconnect);
       }
     });
-    watch.observe(library, { childList: true });
-    if (location.hash === '#' + display.id) display.open = true;
+    watch.observe(library, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+    if (location.hash === '#' + display.id) {
+      display.open = true;
+      requestAnimationFrame(() => display.querySelector('summary').focus());
+    }
     if (!capabilities.includes('publish')) return;
     const load = async () => {
       const data = await api('handoutList', { slug });
@@ -580,22 +591,27 @@ features.push({
       );
       if (data.items.length) {
         const preview = el('div');
+        preview.tabIndex = -1;
         const f = form(
           'rehearse',
           [
             choice('item', data.items),
-            choice('audience', ['party', ...data.players]),
+            choice('handoutAudience', ['party', ...data.players]),
             choice('minutes', ['5', '30', '120']),
           ],
           async (values) => {
             const r = await api('rehearse', {
               slug,
               revision,
-              ...values,
+              audience: values.handoutAudience,
+              item: values.item,
               minutes: Number(values.minutes),
             });
             preview.replaceChildren(
-              el('h3', t('rehearse') + ' · ' + t(r.audience) + ' · ' + r.minutes + ' min'),
+              el(
+                'h3',
+                t('rehearse') + ' · ' + audienceName(r.audience) + ' · ' + r.minutes + ' min',
+              ),
               showCard(r.card),
               button('reveal', async () => {
                 if (!confirm(t('disclosure'))) return;
@@ -605,6 +621,7 @@ features.push({
                 await load();
               }),
             );
+            preview.focus();
           },
         );
         f.onchange = () => preview.replaceChildren();
@@ -619,7 +636,7 @@ features.push({
               'li',
               h.item +
                 ' · ' +
-                t(h.audience) +
+                audienceName(h.audience) +
                 ' · ' +
                 new Date(h.available).toLocaleString() +
                 ' — ' +
@@ -633,8 +650,8 @@ features.push({
   },
 });
 features.push({
-  table(card, { slug, revision, capabilities, live }) {
-    if (!capabilities.includes('publish')) return;
+  table(card, { slug, revision, capabilities, live, hasDestinations }) {
+    if (!hasDestinations || !capabilities.includes('publish')) return;
     const output = el('div');
     output.setAttribute('aria-live', 'polite');
     const load = async () => {
@@ -695,8 +712,8 @@ features.push({
   },
 });
 features.push({
-  table(card, { slug, revision, members }) {
-    if (!members) return;
+  table(card, { slug, revision, members, hasDomains }) {
+    if (!members || !hasDomains) return;
     const box = el('div');
     box.setAttribute('aria-live', 'polite');
     const load = async () => {

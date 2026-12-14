@@ -77,7 +77,11 @@ export function domains(config, readerOrigin, verify = proof, clock = Date.now) 
           return {};
         },
       },
-      after(action, { slug }) {
+      after(action, { slug }, result) {
+        if (action === 'home')
+          for (const table of result.tables)
+            if (table.members && [...hosts.values()].some((t) => t.slug === table.slug))
+              table.hasDomains = true;
         if (action === 'accept') run('DELETE FROM domainClaims WHERE slug=?', slug);
       },
     };
