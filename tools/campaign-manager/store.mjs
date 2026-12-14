@@ -7,6 +7,8 @@ import {
   assertEntityIdAvailable,
   ENTITY_TYPES,
   generateEntityId,
+  slugifyIdentity,
+  availableId,
 } from './entity-identity.mjs';
 import { normalizeLanguageTag } from './language-catalog.mjs';
 import {
@@ -114,16 +116,6 @@ function normalizeCampaignPalette(value, fallback = 'heroic') {
   return palette;
 }
 
-function slugifyCampaignName(value) {
-  return String(value ?? '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-    .slice(0, 52);
-}
-
 function stableNameHash(value) {
   let hash = 2166136261;
   for (const character of String(value ?? '')) {
@@ -141,14 +133,9 @@ export function generateCampaignId(manifest, name, defaultLanguage, requestedId)
     return requested;
   }
   const label = String(name?.[defaultLanguage] ?? '').trim();
-  const readable = slugifyCampaignName(label);
+  const readable = slugifyIdentity(label);
   const base = readable || `campaign-${stableNameHash(label)}`;
-  if (!used.has(base)) return base;
-  for (let suffix = 2; suffix < 10_000; suffix += 1) {
-    const candidate = `${base}-${suffix}`;
-    if (!used.has(candidate)) return candidate;
-  }
-  throw new Error('Could not generate a unique campaign ID.');
+  return availableId(base, (id) => used.has(id), 80);
 }
 
 function assertDefaultLocalizedValue(value, defaultLanguage, label) {

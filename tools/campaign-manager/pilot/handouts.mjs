@@ -46,10 +46,11 @@ export function handouts({ db, run, one, all, now }) {
     actions: {
       handoutList({ allow, slug, row, registry }) {
         allow('publish');
+        const draft = JSON.parse(row.draft);
+        const maps = draft.maps.filter((m) => !m.shared && !m.party);
         return {
-          items: JSON.parse(row.draft)
-            .maps.filter((m) => !m.shared && !m.party)
-            .map((m) => m.id),
+          items: maps.map((m) => m.id),
+          titles: maps.map((m) => m.title[draft.registry.defaultLocale]),
           players: registry.memberships
             .filter((m) => m.status === 'active' && m.role === 'player')
             .map((m) => m.subjectId),

@@ -4,11 +4,12 @@ import test from 'node:test';
 
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 
-test('normal campaign authoring hides technical identity inputs', () => {
-  assert.match(app, /state\.advancedMode\s*\? field\('id', 'Campaign ID override'/);
-  assert.match(app, /Leave blank to generate it from the campaign name/);
-  assert.match(app, /Stable after creation/);
-  assert.match(app, /id: creating \? form\.get\('id'\)/);
+test('campaign and entity creation always delegate IDs to the store', () => {
+  assert.doesNotMatch(app, /Campaign ID override|form\.get\('id'\)/);
+  assert.match(app, /id: creating \? undefined : state\.selectedId/);
+  assert.match(app, /const id = original\.id \|\| ''/);
+  assert.match(app, /state\.advancedMode && item\.id/);
+  assert.match(app, /idInput\.readOnly = true/);
 });
 
 test('custom edition is shown only for generic rulesets', () => {

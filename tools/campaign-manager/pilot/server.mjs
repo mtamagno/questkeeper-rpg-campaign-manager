@@ -15,6 +15,7 @@ const ui = new Map(
     'scribe-worker.mjs',
   ].map((name) => [name, readFileSync(new URL(name, import.meta.url))]),
 );
+ui.set('entity-identity.mjs', readFileSync(new URL('../entity-identity.mjs', import.meta.url)));
 const mime = {
   html: 'text/html',
   js: 'text/javascript',

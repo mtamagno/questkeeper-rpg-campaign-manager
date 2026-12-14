@@ -138,18 +138,15 @@
   "audience": ["Audience", "Destinatari"],
   "publicAudience": ["Public web", "Web pubblico"],
   "party": ["Party · private preview", "Gruppo · anteprima privata"],
-  "references": [
-    "Linked records, e.g. maps/river, characters/mara",
-    "Riferimenti, ad es. maps/river, characters/mara"
-  ],
+  "references": ["Linked records", "Schede collegate"],
   "files": ["Included files", "File inclusi"],
   "badReference": [
-    "A linked record is missing or hidden. Check record IDs and audiences.",
-    "Riferimento assente o nascosto. Controlla gli ID e i destinatari."
+    "A linked record is missing or hidden. Check the linked records and their audiences.",
+    "Una scheda collegata manca o è nascosta. Verifica i collegamenti e la visibilità delle schede."
   ],
   "handouts": ["Live handout", "Rivelazione al tavolo"],
   "handoutList": ["Prepare or see history", "Prepara o consulta lo storico"],
-  "item": ["Private map or letter ID", "ID della mappa o lettera privata"],
+  "item": ["Private map or letter", "Mappa o lettera privata"],
   "minutes": ["Minutes", "Minuti"],
   "handoutHelp": [
     "Save a GM-only map with a title and description. Omit the image for a letter. Share this link with signed-in players or show the preview locally.",
@@ -324,5 +321,14 @@
   "notesTooLong": [
     "Split notes into sections of up to 38,000 characters.",
     "Dividi gli appunti in parti da massimo 38.000 caratteri."
+  ],
+  "noLinks": ["Create another record to link it here.", "Crea un’altra scheda per collegarla qui."],
+  "missingLink": [
+    "Missing record · uncheck to unlink",
+    "Scheda mancante · deseleziona per rimuovere il collegamento"
+  ],
+  "removeLinks": [
+    "Delete this record and remove its links from other records?",
+    "Eliminare questa scheda e rimuovere i collegamenti dalle altre schede?"
   ]
 }
