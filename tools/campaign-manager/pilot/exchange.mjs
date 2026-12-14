@@ -29,6 +29,10 @@ export async function toDesk(root, slug) {
       id: s.id,
       title: localized(s.title),
       summary: localized(s.summary),
+      prose: localized(s.prose),
+      location: localized(s.location),
+      storySoFar: localized(s.storySoFar),
+      keyEvents: (s.keyEvents ?? []).map((e) => ({ description: localized(e.description) })),
       date: s.date,
       sessionNumber: s.sessionNumber,
     });

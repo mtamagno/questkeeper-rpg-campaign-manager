@@ -30,6 +30,9 @@ if (kind === 'desk') {
     'desk.js',
     'labels.json',
     'desk.css',
+    'scribe.mjs',
+    'scribe-worker.mjs',
+    'coast.svg',
     'accounts.mjs',
     'draft.mjs',
     'server.mjs',
@@ -51,7 +54,10 @@ if (kind === 'desk') {
   await writeFile(join(folder, 'browser/index.html'), shell.html);
   const lock = JSON.parse(await readFile('package-lock.json', 'utf8'));
   const dependencies = Object.fromEntries(
-    ['sharp', 'basic-ftp'].map((name) => [name, lock.packages['node_modules/' + name].version]),
+    ['sharp', 'basic-ftp', '@mlc-ai/web-llm'].map((name) => [
+      name,
+      lock.packages['node_modules/' + name].version,
+    ]),
   );
   await writeFile(
     join(folder, 'package.json'),

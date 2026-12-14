@@ -1,8 +1,16 @@
+import {
+  makeSession,
+  outline,
+  parseProposal,
+  promptFor,
+  nextSession,
+  sessionFields,
+} from './scribe.mjs';
 const labels = await (await fetch('/labels.json')).json();
 const lang = navigator.language.startsWith('it') ? 1 : 0;
 const t = (k) => labels[k]?.[lang] ?? k;
 document.documentElement.lang = lang ? 'it' : 'en';
-document.title = document.querySelector('h1').textContent = t('title');
+document.title = t('title');
 const library = document.querySelector('#library'),
   workspace = document.querySelector('#workspace'),
   message = document.querySelector('[role=status]');
@@ -16,6 +24,37 @@ const row = (...items) => {
   e.className = 'row';
   return e;
 };
+function styled(name, tag, ...children) {
+  const node = el(tag, ...children);
+  node.className = name;
+  return node;
+}
+function brand() {
+  const mark = styled('mark', 'span', '✧');
+  mark.setAttribute('aria-hidden', 'true');
+  return styled('brand', 'div', mark, t('brand'));
+}
+function welcome() {
+  const intro = styled(
+    'vista',
+    'div',
+    styled('overline', 'span', t('online')),
+    el('h2', t('intro')),
+  );
+  const sign = link('signin', '/login');
+  sign.className = 'signin';
+  const panel = styled(
+    'entry',
+    'section',
+    brand(),
+    el('h1', t('welcome')),
+    el('p', t('pitch')),
+    sign,
+    styled('muted', 'p', t('inviteOnly')),
+    styled('trust', 'p', t('privacy')),
+  );
+  return styled('welcome', 'div', intro, panel);
+}
 function announce(s) {
   message.textContent = s;
   message.focus();
@@ -46,6 +85,7 @@ function handle(control, fn) {
 }
 function button(k, fn) {
   const b = el('button', t(k));
+  b.dataset.action = k;
   b.type = 'button';
   b.onclick = handle(b, fn);
   return b;
@@ -64,7 +104,11 @@ function choice(name, options) {
   for (const value of options)
     select.add(
       new Option(
-        name === 'item' ? value : name === 'handoutAudience' ? audienceName(value) : t(value),
+        name === 'item' || name === 'editLocale'
+          ? value
+          : name === 'handoutAudience'
+            ? audienceName(value)
+            : t(value),
         value,
       ),
     );
@@ -91,10 +135,38 @@ async function act(action, input = {}, ask = false) {
 }
 function table(info) {
   const { slug, revision, role, members, invites } = info;
-  const card = el('article', el('h2', slug + ' · ' + t(role)));
+  const overview = info.overview;
+  const card = styled(
+    'campaign',
+    'article',
+    styled(
+      'badges',
+      'div',
+      el('span', t(role)),
+      styled(info.live ? 'live' : '', 'span', t(info.live ? 'published' : 'draft')),
+    ),
+    el('h2', overview?.name || slug),
+  );
+  if (overview)
+    card.append(
+      styled(
+        'counts',
+        'p',
+        ...['sessions', 'characters', 'maps'].map((k) =>
+          el(
+            'span',
+            el('strong', String(overview[k])),
+            ' ' + t(overview[k] === 1 ? k + 'Single' : k),
+          ),
+        ),
+      ),
+    );
+  if (overview && overview.name !== slug) card.append(styled('muted', 'code', slug));
+  const shortcuts = styled('shortcuts', 'div');
+  card.append(shortcuts);
   const action = (k, recipient) => button(k, () => act(k, { slug, revision, recipient }, true));
   if (info.transfer) card.append(action('accept'));
-  for (const feature of features) feature.table?.(card, info);
+  for (const feature of features) feature.table?.(card, info, shortcuts);
   if (members) {
     const panel = el('details', el('summary', t('members')));
     if (info.pending) panel.append(action('cancel'));
@@ -134,7 +206,7 @@ async function refresh() {
   } catch (e) {
     if (e.message !== 'signin') throw e;
     library.hidden = false;
-    library.replaceChildren(link('signin', '/login'));
+    library.replaceChildren(welcome());
     workspace.hidden = true;
     workspace.replaceChildren();
     return;
@@ -142,21 +214,47 @@ async function refresh() {
   workspace.hidden = true;
   workspace.replaceChildren();
   library.hidden = false;
-  library.replaceChildren(
+  const profile = styled(
+    'profile',
+    'details',
+    el('summary', t('account')),
+    el('p', t('you')),
+    el('code', home.person),
     row(
-      t('you'),
-      el('code', home.person),
-      button('refresh', refresh),
       button('logout', () => act('logout')),
+      button('erase', () => act('erase', {}, true)),
     ),
-    ...home.tables.map(table),
+  );
+  const top = styled('mast', 'header', brand(), profile);
+  const tools = styled(
+    'tools',
+    'aside',
+    el('h2', t('organize')),
     ...features.flatMap((f) => f.home?.() ?? []),
     el(
       'details',
       el('summary', t('join')),
       form('join', [field('slug'), field('code')], (v) => act('join', v)),
     ),
-    button('erase', () => act('erase', {}, true)),
+  );
+  const cards = styled('cards', 'div', ...home.tables.map(table));
+  if (!home.tables.length) {
+    cards.append(el('p', t('empty')));
+    tools.querySelector('details').open = true;
+  }
+  library.replaceChildren(
+    top,
+    styled(
+      'dashboard',
+      'div',
+      styled(
+        'collection',
+        'div',
+        styled('heading', 'div', el('h1', t('campaigns')), button('refresh', refresh)),
+        cards,
+      ),
+      tools,
+    ),
   );
 }
 let dirty = false;
@@ -186,19 +284,261 @@ async function encode(file) {
     btoa(raw),
   ];
 }
-async function edit(slug) {
+function studio(draft, mark, add) {
+  const locale = draft.registry.defaultLocale;
+  const section = el('div'),
+    compose = el('div'),
+    result = el('div'),
+    upload = field('loadNotes', 'file', '', false),
+    notes = field('source', 'textarea', '', false);
+  const methods = choice('method', ['localModel', 'quick', 'portable']);
+  const file = upload.lastChild,
+    source = notes.lastChild,
+    mode = methods.lastChild;
+  const status = el('p'),
+    options = el('div'),
+    proposal = field('paste', 'textarea', '', false);
+  const prompt = () => promptFor(source.value, locale, t('modelPrompt'));
+  const report = (s) => {
+    status.textContent = s;
+  };
+  const lock = (b) => {
+    for (const control of [file, source, mode]) control.disabled = b;
+  };
+  const limit = 38000;
+  const count = styled('muted', 'small', '0 / ' + limit);
+  notes.append(count);
+  const checkSource = () => {
+    if (!source.value.trim()) throw Error('emptyNotes');
+    if (source.value.length > limit) throw Error('notesTooLong');
+  };
+  let task, timer;
+  function cancel() {
+    clearTimeout(timer);
+    task?.terminate();
+    task = null;
+    lock(false);
+    report('');
+    update();
+  }
+  function review(data) {
+    const inputs = {};
+    const fields = [...sessionFields, 'keyEvents', 'followUp'].map((k) => {
+      const f = field(
+        k,
+        k === 'title' || k === 'location' ? 'text' : 'textarea',
+        Array.isArray(data[k]) ? data[k].join('\n') : data[k],
+        false,
+      );
+      inputs[k] = f.lastChild;
+      inputs[k].oninput = mark;
+      return f;
+    });
+    const now = new Date(),
+      date = field(
+        'date',
+        'date',
+        new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10),
+        false,
+      );
+    const number = field('sessionNumber', 'number', nextSession(draft.sessions), false);
+    number.lastChild.min = 1;
+    const apply = button('apply', () => {
+      const values = Object.fromEntries(
+        Object.entries(inputs).map(([k, input]) => [
+          k,
+          ['keyEvents', 'followUp'].includes(k) ? input.value.split(/\r?\n/) : input.value,
+        ]),
+      );
+      const item = makeSession(
+        values,
+        draft.sessions,
+        locale,
+        date.lastChild.value,
+        number.lastChild.valueAsNumber,
+      );
+      add(item);
+      source.value = '';
+      updateLength();
+      proposal.lastChild.value = '';
+      file.value = '';
+      result.replaceChildren();
+      compose.hidden = false;
+      result.hidden = true;
+      report('');
+    });
+    const back = button('change', () => {
+      result.hidden = true;
+      compose.hidden = false;
+      source.focus();
+    });
+    const heading = el('h3', t('reviewChapter'));
+    heading.tabIndex = -1;
+    result.replaceChildren(
+      heading,
+      el('p', t('reviewHelp')),
+      row(number, date),
+      row(...fields.slice(0, 2)),
+      ...fields.slice(2),
+      row(apply, back),
+    );
+    result.hidden = false;
+    compose.hidden = true;
+    heading.focus();
+  }
+  function update() {
+    options.replaceChildren();
+    report('');
+    if (mode.value === 'quick') {
+      options.append(
+        el('p', t('quickInfo')),
+        button('outlineAction', () => {
+          checkSource();
+          review(outline(source.value));
+        }),
+      );
+    } else if (mode.value === 'portable') {
+      const copy = button('copyPrompt', async () => {
+        checkSource();
+        try {
+          await navigator.clipboard.writeText(prompt());
+          report(t('copied'));
+        } catch {
+          const box = el('textarea');
+          box.value = prompt();
+          box.readOnly = true;
+          box.setAttribute('aria-label', t('copyPrompt'));
+          options.append(box);
+          box.select();
+        }
+      });
+      options.append(
+        el('p', t('externalInfo')),
+        copy,
+        proposal,
+        button('parse', () => review(parseProposal(proposal.lastChild.value))),
+      );
+    } else {
+      const run = button('generate', () => {
+        checkSource();
+        const worker = new Worker('/scribe-worker.mjs', { type: 'module' });
+        task = worker;
+        lock(true);
+        options.replaceChildren(button('cancelGeneration', cancel));
+        report(t('loadingModel'));
+        const fail = () => {
+          cancel();
+          report(t('aiFailed'));
+        };
+        const heartbeat = () => {
+          clearTimeout(timer);
+          timer = setTimeout(fail, 180000);
+        };
+        heartbeat();
+        let progress = 0;
+        worker.onerror = fail;
+        worker.onmessage = ({ data }) => {
+          if (worker !== task) return;
+          heartbeat();
+          if (data.error) return fail();
+          if (data.proposal) {
+            cancel();
+            review(data.proposal);
+            return;
+          }
+          progress = Math.max(progress, data.progress ?? 0);
+          report(
+            t(data.step) + ' ' + (data.total ? data.part + ' / ' + data.total : progress + '%'),
+          );
+        };
+        worker.postMessage({ text: source.value, locale, instructions: t('modelPrompt') });
+      });
+      run.disabled = !navigator.gpu;
+      options.append(el('p', t(navigator.gpu ? 'modelInfo' : 'unsupported')), run);
+    }
+  }
+  source.rows = 9;
+  function updateLength() {
+    count.textContent =
+      source.value.length +
+      ' / ' +
+      limit +
+      (source.value.length > limit ? ' · ' + t('notesTooLong') : '');
+  }
+  source.oninput = () => {
+    mark();
+    updateLength();
+  };
+  proposal.lastChild.oninput = mark;
+  file.accept = '.txt,.md,text/plain,text/markdown';
+  file.onchange = handle(file, async () => {
+    const selected = file.files[0];
+    if (!selected) return;
+    if (selected.size > 155000) throw Error('quota');
+    const value = await selected.text();
+    if (value.length > limit) throw Error('notesTooLong');
+    if (!source.value || confirm(t('discard'))) {
+      source.value = value;
+      updateLength();
+      mark();
+    }
+  });
+  if (!navigator.gpu) mode.value = 'quick';
+  mode.onchange = update;
+  update();
+  status.setAttribute('role', 'status');
+  compose.append(
+    el('h3', t('aiHeading')),
+    el('p', t('aiLead')),
+    styled(
+      'muted',
+      'small',
+      t('editLocale') +
+        ' · ' +
+        new Intl.DisplayNames(document.documentElement.lang, { type: 'language' }).of(locale),
+    ),
+    notes,
+    row(upload, methods),
+    options,
+    status,
+  );
+  section.append(compose, result);
+  section.className = 'studio';
+  return {
+    section,
+    cancel,
+    pending: () => !!(source.value || proposal.lastChild.value || result.childNodes.length || task),
+  };
+}
+async function edit(slug, initial = 'campaign', initialLocale) {
   const { draft, images, revision, usage } = await api('open', { slug });
   const root = el('form');
   root.className = 'editor';
   const { defaultLocale, locales } = draft.registry;
+  let activeLocale = initialLocale ?? defaultLocale;
+  const language = choice(
+    'editLocale',
+    locales.map((l) => l.tag),
+  );
+  language.lastChild.value = activeLocale;
+  function setLocale(tag) {
+    activeLocale = tag;
+    language.lastChild.value = tag;
+    for (const node of root.querySelectorAll('label[data-locale]'))
+      node.hidden = node.dataset.locale !== tag;
+  }
+  language.lastChild.onchange = () => setLocale(language.lastChild.value);
+  if (locales.length > 1) root.append(language);
   const bundle = () => ({
     draft,
     images: Object.fromEntries(
       draft.maps.filter((m) => m.image).map((m) => [m.image, images[m.image]]),
     ),
   });
+  const state = el('span');
   const mark = () => {
     dirty = true;
+    state.textContent = t('unsaved');
   };
   function bind(obj, key, type = 'text', required = false, label = t(key)) {
     const node = field(key, type, obj[key] ?? '', required);
@@ -215,26 +555,72 @@ async function edit(slug) {
   }
   function localized(obj, key, required) {
     obj[key] ??= {};
-    return locales.map(({ tag }) =>
-      bind(
+    return locales.map(({ tag }) => {
+      const node = bind(
         obj[key],
         tag,
-        required ? 'text' : 'textarea',
+        required || key === 'location' ? 'text' : 'textarea',
         required && tag === defaultLocale,
         t(key === 'title' ? 'heading' : key) + ' · ' + tag,
-      ),
-    );
+      );
+      node.dataset.locale = tag;
+      node.hidden = tag !== activeLocale;
+      if (key === 'prose') node.lastChild.rows = 10;
+      return node;
+    });
   }
   function record(kind, item, added = false) {
     const details = el('details', el('summary', item.title?.[defaultLocale] || t(kind)));
     details.open = added;
     const id = bind(item, 'id', 'text', true);
     id.lastChild.readOnly = !added;
-    details.append(id, ...localized(item, 'title', true), ...localized(item, 'summary', false));
-    if (kind === 'sessions')
+    details.append(
+      kind === 'sessions'
+        ? row(id, bind(item, 'sessionNumber', 'number', true), bind(item, 'date', 'date', true))
+        : id,
+      ...localized(item, 'title', true),
+      ...localized(item, 'summary', false),
+    );
+    if (kind === 'sessions') {
       details.append(
-        row(bind(item, 'sessionNumber', 'number', true), bind(item, 'date', 'date', true)),
+        ...localized(item, 'location'),
+        el(
+          'details',
+          el('summary', t('prose')),
+          ...localized(item, 'prose'),
+          ...localized(item, 'storySoFar'),
+        ),
       );
+      const events = el('div');
+      item.keyEvents ??= [];
+      const displayEvents = () => {
+        events.replaceChildren(
+          ...item.keyEvents.map((e, i) =>
+            el(
+              'section',
+              ...localized(e, 'description', true).map((node) => {
+                node.firstChild.textContent =
+                  t('event') + ' ' + (i + 1) + ' · ' + node.lastChild.name;
+                return node;
+              }),
+              button('drop', () => {
+                item.keyEvents.splice(i, 1);
+                mark();
+                displayEvents();
+              }),
+            ),
+          ),
+          button('addEvent', () => {
+            item.keyEvents.push({ description: {} });
+            mark();
+            displayEvents();
+            events.querySelector('section:last-of-type label:not([hidden]) input')?.focus();
+          }),
+        );
+      };
+      displayEvents();
+      details.append(el('details', el('summary', t('eventsHeading')), events));
+    }
     if (kind === 'maps') {
       const input = field('image', 'file', '', false),
         img = el('img');
@@ -281,14 +667,14 @@ async function edit(slug) {
       mark();
     };
     details.append(
-      refs,
-      bind(item, 'notes', 'textarea'),
+      el('details', el('summary', t('more')), refs, bind(item, 'notes', 'textarea')),
       row(
         visibility,
         button('drop', () => {
           if (!confirm(t('confirm'))) return;
           draft[kind].splice(draft[kind].indexOf(item), 1);
           details.remove();
+          updateCount(kind);
           mark();
         }),
       ),
@@ -296,65 +682,154 @@ async function edit(slug) {
     return details;
   }
   const save = el('button', t('save'));
-  root.append(
-    ...localized(draft, 'name', true),
-    ...localized(draft, 'description', false),
-    bind(draft, 'notes', 'textarea'),
+  const panels = new Map(),
+    buttons = new Map();
+  const tabs = styled('tabs', 'nav');
+  tabs.setAttribute('aria-label', t('organize'));
+  const actions = row(
+    save,
+    button('download', () => download({ slug, ...bundle() }, slug + '-private')),
+    state,
   );
-  for (const kind of ['characters', 'sessions', 'maps']) {
-    const group = el('div', ...draft[kind].map((item) => record(kind, item)));
-    const add = button('add', () => {
-      const item = { id: '', shared: false };
-      draft[kind].push(item);
-      mark();
-      const node = record(kind, item, true);
-      group.append(node);
-      node.querySelector('input').focus();
-    });
-    add.dataset.add = kind;
-    add.setAttribute('aria-label', t('add') + ' · ' + t(kind));
-    root.append(row(el('h3', t(kind)), add), group);
+  actions.classList.add('editor-actions');
+  function activate(key) {
+    for (const [k, panel] of panels) {
+      panel.hidden = key !== k;
+      buttons.get(k).setAttribute('aria-pressed', String(key === k));
+    }
+    root.hidden = key === 'chapter';
+    initial = key;
   }
-  root.append(
-    row(
-      save,
-      button('download', () => download({ slug, ...bundle() }, slug + '-private')),
+  function updateCount(k) {
+    buttons.get(k).textContent = t(k) + ' · ' + draft[k].length;
+  }
+  function tab(k, panel) {
+    panel.id = 'panel-' + k;
+    panel.classList.add('tab-panel');
+    panels.set(k, panel);
+    const b = button(k, () => activate(k));
+    b.setAttribute('aria-controls', panel.id);
+    buttons.set(k, b);
+    tabs.append(b);
+    if (Array.isArray(draft[k])) updateCount(k);
+  }
+  const groups = {};
+  function insert(kind, item) {
+    draft[kind].push(item);
+    mark();
+    const node = record(kind, item, true);
+    groups[kind].prepend(node);
+    activate(kind);
+    updateCount(kind);
+    setLocale(defaultLocale);
+    if (item.id) node.querySelector('[name=id]').readOnly = true;
+    node.querySelector('label:not([hidden]) input:not([readonly])').focus();
+  }
+  const scribe = studio(draft, mark, (item) => insert('sessions', item));
+  tab('chapter', scribe.section);
+  tab(
+    'campaign',
+    el(
+      'div',
+      el('p', t('private')),
+      ...localized(draft, 'name', true),
+      ...localized(draft, 'description', false),
+      bind(draft, 'notes', 'textarea'),
     ),
   );
+  for (const kind of ['sessions', 'characters', 'maps']) {
+    const group = el(
+      'div',
+      ...draft[kind]
+        .slice()
+        .reverse()
+        .map((item) => record(kind, item)),
+    );
+    groups[kind] = group;
+    const add = button('add', () => insert(kind, { id: '', shared: false }));
+    add.dataset.add = kind;
+    add.setAttribute('aria-label', t('add') + ' · ' + t(kind));
+    tab(
+      kind,
+      el(
+        'div',
+        row(el('h3', t(kind)), add),
+        ...(kind === 'characters' ? [el('p', t('pilot'))] : []),
+        group,
+      ),
+    );
+  }
+  root.append(...[...panels.values()].filter((p) => p !== scribe.section), actions);
+  root.addEventListener(
+    'invalid',
+    (event) => {
+      if (event.target !== root.querySelector('input:invalid,textarea:invalid,select:invalid'))
+        return;
+      const tag = event.target.closest('[data-locale]')?.dataset.locale;
+      if (tag) setLocale(tag);
+      const panel = event.target.closest('.tab-panel');
+      if (panel) activate(panel.id.slice(6));
+      for (let node = event.target; node; node = node.parentElement)
+        if (node.tagName === 'DETAILS') node.open = true;
+    },
+    true,
+  );
+  activate(initial);
   root.onsubmit = handle(save, async () => {
     if (root.querySelector('input[type=file]:disabled')) throw Error('busy');
+    if (scribe.pending() && !confirm(t('pendingNotes'))) return;
     root.inert = true;
+    tabs.inert = true;
     try {
       await api('save', { slug, revision, bundle: bundle() });
       dirty = false;
-      await edit(slug);
+      scribe.cancel();
+      await edit(slug, initial, activeLocale);
       announce(t('ready'));
     } finally {
       root.inert = false;
+      tabs.inert = false;
+    }
+  });
+  const back = button('back', async () => {
+    if (!dirty || confirm(t('discard'))) {
+      await refresh();
+      scribe.cancel();
+      dirty = false;
+      library.querySelector('h1')?.scrollIntoView();
     }
   });
   workspace.replaceChildren(
-    row(
-      el('h2', slug + ' · ' + t('revision') + ' ' + revision),
-      button('back', async () => {
-        if (!dirty || confirm(t('discard'))) {
-          dirty = false;
-          await refresh();
-        }
-      }),
+    styled('mast', 'header', brand(), back),
+    styled(
+      'heading',
+      'div',
+      el('h1', draft.name[defaultLocale] || slug),
+      styled(
+        'muted',
+        'span',
+        t('revision') +
+          ' ' +
+          revision +
+          (usage ? ' · ' + usage.used + ' / ' + usage.limit + ' MiB' : ''),
+      ),
     ),
-    el('p', t('private')),
-    el('p', t('pilot')),
+    tabs,
+    scribe.section,
     root,
   );
-  if (usage) workspace.prepend(el('output', usage.used + ' / ' + usage.limit + ' MiB'));
   library.hidden = true;
   workspace.hidden = false;
-  workspace.querySelector('button').focus();
+  buttons.get(initial).focus();
+  window.scrollTo(0, 0);
 }
 features.push({
-  table(card, { slug, capabilities }) {
-    if (capabilities.includes('editContent')) card.append(button('open', () => edit(slug)));
+  table(card, { slug, capabilities }, shortcuts) {
+    if (capabilities.includes('editContent'))
+      shortcuts.append(
+        button('chapter', () => edit(slug, 'chapter')),
+        button('open', () => edit(slug)),
+      );
   },
   home() {
     return [
@@ -385,14 +860,14 @@ function external(label, url) {
   return a;
 }
 features.push({
-  table(card, { slug, revision, capabilities, live }) {
+  table(card, { slug, revision, capabilities, live }, shortcuts) {
     const can = (cap) => capabilities.includes(cap);
     const command = (action, digest) =>
       button(action, async () => {
         if (!confirm(t(action === 'withdraw' ? 'withdrawWarning' : 'warning'))) return;
         await act(action, { slug, revision, digest, confirm: true });
       });
-    if (live) card.append(external('public', '/published/' + slug));
+    if (live) shortcuts.append(external('public', '/published/' + slug));
     if (!can('reviewRelease')) return;
     const output = el('div');
     const audience = choice(
@@ -471,7 +946,7 @@ features.push({
       }),
     );
     if (live && can('unpublish')) actions.append(command('withdraw', live));
-    card.append(actions, output);
+    card.append(el('details', el('summary', t('publishing')), actions, output));
   },
 });
 const audienceName = (value) => (value === 'party' ? t('allPlayers') : t(value));

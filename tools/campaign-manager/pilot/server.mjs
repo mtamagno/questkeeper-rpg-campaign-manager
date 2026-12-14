@@ -3,15 +3,23 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { check, Fault, secret, hash } from './accounts.mjs';
 
+const runtime = new URL(import.meta.resolve('@mlc-ai/web-llm'));
 const ui = new Map(
-  ['index.html', 'desk.js', 'desk.css', 'labels.json'].map((name) => [
-    name,
-    readFileSync(new URL(name, import.meta.url)),
-  ]),
+  [
+    'index.html',
+    'desk.js',
+    'desk.css',
+    'labels.json',
+    'coast.svg',
+    'scribe.mjs',
+    'scribe-worker.mjs',
+  ].map((name) => [name, readFileSync(new URL(name, import.meta.url))]),
 );
 const mime = {
   html: 'text/html',
   js: 'text/javascript',
+  mjs: 'text/javascript',
+  svg: 'image/svg+xml',
   css: 'text/css',
   json: 'application/json',
 };
@@ -138,6 +146,18 @@ export function deskServer(
           return redirect(res, readerOrigin + '/' + path.split('/')[2]);
         if (await reader({ path, res, key, desk, req })) return;
         const name = path === '/' ? 'index.html' : path.slice(1);
+        if (name === 'web-llm.js') {
+          desk.command(key, 'home');
+          res.setHeader('Content-Type', 'text/javascript');
+          res.end(readFileSync(runtime));
+          return;
+        }
+        if (name === 'scribe-worker.mjs') {
+          res.setHeader(
+            'Content-Security-Policy',
+            "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com",
+          );
+        }
         check(ui.has(name), 'missing', 404);
         res.setHeader('Content-Type', mime[name.split('.').at(-1)] + '; charset=utf-8');
         res.end(ui.get(name));
