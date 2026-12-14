@@ -40,11 +40,16 @@ function campaignSlug(draft, exists) {
   return availableId(base, (id) => reserved.has(id) || exists(id), 40);
 }
 const hour = 3600000;
-export function openDesk(path, { now = Date.now, extensions = [], accounts } = {}) {
+export function openDesk(
+  path,
+  { now = Date.now, extensions = [], accounts, googleClientId, googleUsers = new Set() } = {},
+) {
   const db = new DatabaseSync(path);
   db.exec(`PRAGMA foreign_keys=ON; PRAGMA busy_timeout=3000; PRAGMA secure_delete=ON;
  CREATE TABLE IF NOT EXISTS accounts (identity TEXT PRIMARY KEY, id TEXT UNIQUE NOT NULL);
  CREATE TABLE IF NOT EXISTS sessions (key TEXT PRIMARY KEY, person TEXT REFERENCES accounts(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS google_links (subject TEXT PRIMARY KEY, person TEXT UNIQUE NOT NULL REFERENCES accounts(id) ON DELETE CASCADE);
+ CREATE TABLE IF NOT EXISTS google_sessions (key TEXT PRIMARY KEY REFERENCES sessions(key) ON DELETE CASCADE, client TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS workspaces (slug TEXT PRIMARY KEY, authority TEXT NOT NULL, revision INTEGER DEFAULT 1, draft TEXT, live TEXT);
  CREATE TABLE IF NOT EXISTS invites (code TEXT PRIMARY KEY, slug TEXT REFERENCES workspaces(slug) ON DELETE CASCADE, recipient TEXT REFERENCES accounts(id) ON DELETE CASCADE, role TEXT, expires INTEGER);
  `);
@@ -66,9 +71,17 @@ export function openDesk(path, { now = Date.now, extensions = [], accounts } = {
   const features = extensions.map((install) => install(env));
   // The host reloads its provider allowlist at startup. Drop sessions on every device
   // for removed identities, while retaining ownership for operator-assisted recovery.
+  const githubAllowed = accounts && new Set([...accounts].map((id) => hash('github:' + id)));
+  const googleAllowed = new Set(
+    googleClientId ? [...googleUsers].map((id) => hash('google:' + id)) : [],
+  );
   if (accounts) {
-    const permitted = new Set([...accounts].map((id) => hash('github:' + id)));
+    const permitted = new Set([...githubAllowed, ...googleAllowed]);
     tx(() => {
+      run(
+        'DELETE FROM sessions WHERE key IN (SELECT key FROM google_sessions WHERE client<>?)',
+        googleClientId || '',
+      );
       for (const { id, identity } of all('SELECT id, identity FROM accounts')) {
         if (!permitted.has(identity)) run('DELETE FROM sessions WHERE person=?', id);
       }
@@ -78,16 +91,62 @@ export function openDesk(path, { now = Date.now, extensions = [], accounts } = {
     if (accounts) check(typeof identity === 'string' && accounts.has(identity.slice(7)));
     check(typeof identity === 'string' && /^github:[1-9]\d*$/.test(identity));
     return tx(() => {
-      const key = secret();
-      run('DELETE FROM sessions WHERE expires<=?', now());
       run('INSERT OR IGNORE INTO accounts VALUES (?,?)', hash(identity), createPersonId());
-      const { id } = one('SELECT id FROM accounts WHERE identity=?', hash(identity));
-      run(
-        'DELETE FROM sessions WHERE person=? AND key NOT IN (SELECT key FROM sessions WHERE person=? ORDER BY expires DESC LIMIT 7)',
-        id,
-        id,
+      return issueSession(one('SELECT id FROM accounts WHERE identity=?', hash(identity)).id);
+    });
+  }
+  function issueSession(id) {
+    const key = secret();
+    run('DELETE FROM sessions WHERE expires<=?', now());
+    run(
+      'DELETE FROM sessions WHERE person=? AND key NOT IN (SELECT key FROM sessions WHERE person=? ORDER BY expires DESC LIMIT 7)',
+      id,
+      id,
+    );
+    run('INSERT INTO sessions VALUES (?,?,?)', hash(key), id, now() + 8 * hour);
+    return key;
+  }
+  function githubOwner(key) {
+    const current = one(
+      'SELECT a.id,a.identity FROM accounts a JOIN sessions s ON a.id=s.person LEFT JOIN google_sessions g ON s.key=g.key WHERE s.key=? AND s.expires>? AND g.key IS NULL',
+      hash(key || ''),
+      now(),
+    );
+    check(current && githubAllowed?.has(current.identity));
+    return current.id;
+  }
+  // Only the verified OpenID callback may supply a Google subject.
+  function acceptGoogle(sub, linkKey) {
+    check(googleClientId && typeof sub === 'string' && /^[!-~]{1,255}$/.test(sub));
+    return tx(() => {
+      const subject = hash('google:' + sub);
+      const linked = one(
+        'SELECT a.id,a.identity FROM accounts a JOIN google_links g ON a.id=g.person WHERE g.subject=?',
+        subject,
       );
-      run('INSERT INTO sessions VALUES (?,?,?)', hash(key), id, now() + 8 * hour);
+      if (linkKey) {
+        const person = githubOwner(linkKey);
+        check(
+          !linked &&
+            !one('SELECT 1 FROM accounts WHERE identity=?', subject) &&
+            !one('SELECT 1 FROM google_links WHERE person=?', person),
+          'googleConflict',
+          409,
+        );
+        run('INSERT INTO google_links VALUES (?,?)', subject, person);
+        return;
+      }
+      let id;
+      if (linked) {
+        check(githubAllowed?.has(linked.identity));
+        id = linked.id;
+      } else {
+        check(googleAllowed.has(subject), 'googleDenied', 403);
+        run('INSERT OR IGNORE INTO accounts VALUES (?,?)', subject, createPersonId());
+        id = one('SELECT id FROM accounts WHERE identity=?', subject).id;
+      }
+      const key = issueSession(id);
+      run('INSERT INTO google_sessions VALUES (?,?)', hash(key), googleClientId);
       return key;
     });
   }
@@ -148,7 +207,25 @@ export function openDesk(path, { now = Date.now, extensions = [], accounts } = {
         }
         tables.push(info);
       }
-      return { person, tables };
+      const viaGoogle = !!one('SELECT 1 FROM google_sessions WHERE key=?', hash(key));
+      const linked = !!one('SELECT 1 FROM google_links WHERE person=?', person);
+      return {
+        person,
+        tables,
+        ...(googleClientId || linked
+          ? { google: viaGoogle ? 'signedIn' : linked ? 'linked' : 'available' }
+          : {}),
+      };
+    }
+    if (action === 'unlinkGoogle') {
+      githubOwner(key);
+      check(input.confirm === true);
+      run('DELETE FROM google_links WHERE person=?', person);
+      run(
+        'DELETE FROM sessions WHERE person=? AND key IN (SELECT key FROM google_sessions)',
+        person,
+      );
+      return {};
     }
     if (action === 'logout') {
       run('DELETE FROM sessions WHERE key=?', hash(key));
@@ -302,5 +379,5 @@ export function openDesk(path, { now = Date.now, extensions = [], accounts } = {
     if (action === 'cancel') return update(cancelOwnershipTransfer(registry, actor));
     throw new Fault('invalid', 400);
   }
-  return { db, login, command, close: () => db.close() };
+  return { db, login, command, acceptGoogle, close: () => db.close() };
 }

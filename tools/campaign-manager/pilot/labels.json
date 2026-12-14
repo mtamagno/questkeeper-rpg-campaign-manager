@@ -330,5 +330,38 @@
   "removeLinks": [
     "Delete this record and remove its links from other records?",
     "Eliminare questa scheda e rimuovere i collegamenti dalle altre schede?"
-  ]
+  ],
+  "signinGoogle": ["Sign in with Google", "Accedi con Google"],
+  "googleInvite": [
+    "By invitation only. Already using GitHub? Link Google under Account and invitations first.",
+    "Accesso su invito. Usi già GitHub? Collega prima Google da Account e inviti."
+  ],
+  "linkGoogle": ["Link Google", "Collega Google"],
+  "linkGoogleHelp": [
+    "The Google account you choose will be able to sign into this profile and access your campaigns. Continue?",
+    "L’account Google che sceglierai potrà accedere a questo profilo e alle tue campagne. Continuare?"
+  ],
+  "unlinkGoogle": ["Unlink Google", "Scollega Google"],
+  "unlinkGoogleHelp": [
+    "Remove the link and sign out all Google sessions for this profile?",
+    "Rimuovere il collegamento e disconnettere tutte le sessioni Google di questo profilo?"
+  ],
+  "viaGoogle": ["Signed in with Google", "Accesso effettuato con Google"],
+  "googleLinked": [
+    "Google linked. You can now sign in with either method.",
+    "Google collegato. Ora puoi accedere con entrambi i metodi."
+  ],
+  "googleFailed": [
+    "Sign-in failed or expired. Please start again.",
+    "Accesso non riuscito o scaduto. Riprova dalla pagina di accesso."
+  ],
+  "googleConflict": [
+    "This identity already belongs to a profile. No changes were made.",
+    "Questo account è già associato a un profilo. Nessuna modifica effettuata."
+  ],
+  "googleDenied": [
+    "Google account not invited. If you have a GitHub profile, sign in with GitHub and link Google in your account settings.",
+    "Account Google non invitato. Se hai già un profilo GitHub, accedi con GitHub e collega Google dal tuo account."
+  ],
+  "googleCancelled": ["Google sign-in cancelled.", "Accesso con Google annullato."]
 }

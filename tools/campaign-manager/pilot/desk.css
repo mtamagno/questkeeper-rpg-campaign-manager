@@ -671,3 +671,30 @@ details form {
 .record-links input {
   flex-shrink: 0;
 }
+
+.entry .signin.google {
+  background: #fff;
+  border: 1px solid #747775;
+  color: #1f1f1f;
+  margin-top: 0.75rem;
+  font:
+    500 1rem/1.35 system-ui,
+    sans-serif;
+}
+.entry .signin.google:hover {
+  background: #e8f0fe;
+}
+.entry .signin.google::after {
+  content: none;
+}
+.entry .signin.google::before {
+  content: '';
+  flex: 0 0 36px;
+  height: 36px;
+  margin-right: 0.55rem;
+  background: url('/google-signin.png') center/contain no-repeat;
+}
+.entry .signin.google {
+  padding-block: 0.42rem;
+  text-decoration: none;
+}

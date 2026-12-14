@@ -6,6 +6,16 @@ Check the [capacity decision and recovery procedure](HOSTED-CAPACITY.md) first. 
 
 Register a dedicated [GitHub OAuth app](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) with the desk origin and exactly `/callback` as callback path. Configure a small allowlist of numeric GitHub IDs. The server verifies the browser challenge, exchanges a one-use code with PKCE and retrieves the provider identity. It requests no additional scopes. The OAuth token is discarded. Cookies are secure, HttpOnly and host-only. Each browser signs in separately for eight hours.
 
+### Optional Google sign-in
+
+Create a dedicated Web application client in [Google Auth Platform](https://console.cloud.google.com/auth/clients). Set the authorized redirect URI to the exact desk origin plus `/callback/google`. Configure the consent screen and test users for your pilot. Set only the public client ID in `QK_GOOGLE_CLIENT_ID`. Leave it unset to keep the GitHub-only UI. Never send a client secret to the desk.
+
+Existing players first sign in with GitHub, open **Account & invites**, choose **Link Google** and select their own Google account. This grants access to the existing profile and its campaign roles. A GitHub session can unlink the account and revoke its Google sessions. Revoking the GitHub allowlist entry also blocks linked access. To provision a separate Google-only profile, the operator can optionally allow a known Google subject in `QK_GOOGLE_USERS` before first sign-in. Do not separately provision an identity intended for linking.
+
+The dedicated callback clears the fragment before submitting the ID token to the same origin. The desk verifies Google's signature, issuer, audience, freshness, browser proof and single-use nonce, then identifies the account by the hashed provider and subject. Sign-in requests only `openid`. No email matching, provider token storage or access to Google files. Exclude callback bodies from request tracing. The Google sign-in icon comes from the [official button assets](https://developers.google.com/identity/branding-guidelines) and is used only for that action.
+
+### Invitations and recovery
+
 A participant first signs in and copies their opaque ID to the owner. The owner selects the role under Access and sends the single-use 24-hour code privately with the campaign ID. A player sees membership and published content only. Editor access includes the entire draft, including private notes. Grant it only to trusted co-authors. The GM can also promote and withdraw content. Only the owner manages membership and offers ownership. The recipient must accept within 24 hours. An owner can cancel a pending or expired transfer.
 
 Restarting the service after removing an ID invalidates all its browser sessions. Ownership remains recorded for recovery. Recover a lost login through GitHub account recovery. A renamed account keeps the same numeric ID. Never reassign membership based on email or display name. For suspected compromise, stop the desk, remove the ID from the allowlist, clear the sessions table and revoke the OAuth grant at GitHub. Restart after rotating suspected exposed secrets. Ownership cannot be recovered automatically from a different identity. Keep controlled offline backups. Transfer or delete owned workspaces before erasing an account. Erasure removes the provider mapping, sessions and invitations and disables remaining memberships. Pseudonymous IDs persist in audit records. Never log codes, cookies, request bodies or callback queries.
@@ -56,6 +66,8 @@ Build the redistributable Companion with `npm run build`. Use the Node version r
 | QK_READER_BUILD                   | Trusted compiled browser directory, e.g. dist/campaign-companion/browser       |
 | QK_DESK_DB                        | Absolute private SQLite path outside both project and build directories        |
 | QK_GITHUB_ID and QK_GITHUB_SECRET | OAuth application client ID and server secret                                  |
+| QK_GOOGLE_CLIENT_ID               | Optional public Google Web client ID                                           |
+| QK_GOOGLE_USERS                   | Optional comma-separated standalone Google subject identifiers                 |
 | QK_GITHUB_USERS                   | Comma-separated numeric provider IDs                                           |
 
 Keep private URLs and response data out of proxy logs and intermediate caches. Never point a wildcard static file handler at the distribution. Serve only the designated listener for each origin. Keep the local Manager on loopback.

@@ -29,14 +29,26 @@ const accounts = new Set(
     .filter((id) => /^[1-9]\d*$/.test(id)),
 );
 check(accounts.size);
+const googleClientId = env.QK_GOOGLE_CLIENT_ID?.trim();
+const googleUsers = new Set(
+  (env.QK_GOOGLE_USERS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+);
+check(!googleUsers.size || googleClientId);
+check(!googleClientId || /^[a-zA-Z0-9-]+\.apps\.googleusercontent\.com$/.test(googleClientId));
 const aliases = domains(JSON.parse(env.QK_DOMAINS || '[]'), readerOrigin);
 check(!env.QK_DOMAINS || env.QK_SERVICE !== 'desk');
 const delivery = destinations(shell, JSON.parse(env.QK_TARGETS || '[]'));
 const desk = openDesk(file, {
+  googleClientId,
+  googleUsers,
   accounts,
   extensions: [workspaces, publications, handouts, delivery.install, aliases.install, limits()],
 });
 const api = deskServer(desk, {
+  googleClientId,
   origin,
   dispatch: { deliver: delivery.deliver, activateDomain: aliases.activate },
   readerOrigin,
