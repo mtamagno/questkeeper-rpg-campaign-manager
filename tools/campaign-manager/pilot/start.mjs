@@ -4,6 +4,7 @@ import { openDesk, check } from './accounts.mjs';
 import { workspaces, prepareDraft } from './draft.mjs';
 import { publications, previewReader, liveLookup } from './publications.mjs';
 import { publicReader, loadShell } from './reader.mjs';
+import { handouts } from './handouts.mjs';
 import { deskServer } from './server.mjs';
 
 import { limits, limiter, privateDatabase } from './limits.mjs';
@@ -26,7 +27,10 @@ const accounts = new Set(
     .filter((id) => /^[1-9]\d*$/.test(id)),
 );
 check(accounts.size);
-const desk = openDesk(file, { accounts, extensions: [workspaces, publications, limits()] });
+const desk = openDesk(file, {
+  accounts,
+  extensions: [workspaces, publications, handouts, limits()],
+});
 const api = deskServer(desk, {
   origin,
   readerOrigin,

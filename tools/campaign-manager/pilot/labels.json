@@ -146,5 +146,30 @@
   "badReference": [
     "A linked record is missing or hidden. Check record IDs and audiences.",
     "Riferimento assente o nascosto. Controlla gli ID e i destinatari."
+  ],
+  "handouts": ["Live handout", "Rivelazione al tavolo"],
+  "handoutList": ["Prepare or see history", "Prepara o consulta lo storico"],
+  "item": ["Private map or letter ID", "ID della mappa o lettera privata"],
+  "minutes": ["Minutes", "Minuti"],
+  "handoutHelp": [
+    "Save a GM-only map with a title and description. Omit the image for a letter. Share this link with signed-in players or show the preview locally.",
+    "Salva una mappa riservata al GM con titolo e descrizione. Per una lettera ometti l’immagine. Condividi il link con i giocatori autenticati o mostra l’anteprima su schermo."
+  ],
+  "disclosure": [
+    "Replacing or hiding stops future access. Anyone who saw it may keep a copy.",
+    "Sostituire o nascondere interrompe gli accessi futuri. Chi ha già visto il contenuto può conservarne una copia."
+  ],
+  "rehearse": ["Preview for players", "Anteprima per i giocatori"],
+  "reveal": ["Reveal now", "Rivela ora"],
+  "conceal": ["Stop sharing", "Interrompi condivisione"],
+  "historyAvailable": [
+    "Availability intervals · views unknown",
+    "Periodi di disponibilità · visualizzazioni sconosciute"
+  ],
+  "waiting": ["Waiting for a reveal…", "In attesa di una rivelazione…"],
+  "retryHandout": ["Connection interrupted. Retry", "Connessione interrotta. Riprova"],
+  "accessible": [
+    "Add a title and description in the main language. Use a private image.",
+    "Aggiungi titolo e descrizione nella lingua principale. Usa un’immagine privata."
   ]
 }

@@ -468,6 +468,170 @@ features.push({
     card.append(actions, output);
   },
 });
+function showCard({ title, description, image, lang }) {
+  const frame = el('section', el('h3', title), el('pre', description));
+  frame.lang = lang;
+  if (image) {
+    const img = el('img');
+    img.alt = title;
+    img.src = 'data:image/png;base64,' + image;
+    frame.append(img);
+  }
+  return frame;
+}
+features.push({
+  table(card, { slug, revision, capabilities }) {
+    if (!capabilities.includes('readPrivate')) return;
+    const view = el('div'),
+      prepare = el('div'),
+      display = el('details', el('summary', t('handouts')), view, prepare);
+    display.id = 'screen-' + slug;
+    card.append(display);
+    view.setAttribute('aria-live', 'polite');
+    let current,
+      timer,
+      expire,
+      generation = 0;
+    function clear() {
+      clearTimeout(timer);
+      clearTimeout(expire);
+      generation++;
+      current = null;
+      view.replaceChildren();
+    }
+    async function poll() {
+      if (!display.open || !display.isConnected || document.hidden) {
+        clear();
+        return;
+      }
+      const turn = ++generation,
+        start = Date.now();
+      try {
+        const result = await api('screen', { slug, current });
+        if (turn !== generation) return;
+        clearTimeout(expire);
+        if (!result.id || result.remaining <= Date.now() - start) {
+          if (current !== null || !view.childNodes.length) view.replaceChildren(t('waiting'));
+          current = null;
+        } else {
+          if (result.card) {
+            current = result.id;
+            view.replaceChildren(showCard(result.card));
+            if (capabilities.includes('publish'))
+              view.append(
+                button('conceal', async () => {
+                  if (confirm(t('disclosure'))) {
+                    await api('conceal', { slug, id: result.id, confirm: true });
+                    clear();
+                    await poll();
+                  }
+                }),
+              );
+          }
+          expire = setTimeout(
+            () => {
+              clear();
+              void poll();
+            },
+            Math.max(0, result.remaining - Date.now() + start),
+          );
+        }
+        timer = setTimeout(poll, 6000);
+      } catch {
+        if (turn === generation) {
+          clear();
+          view.append(button('retryHandout', poll));
+        }
+      }
+    }
+    display.ontoggle = () => {
+      clear();
+      if (display.open) void poll();
+    };
+    const disconnect = () => {
+      clear();
+      if (display.open && display.isConnected && !document.hidden && navigator.onLine) void poll();
+    };
+    const offline = () => {
+      clear();
+      if (display.open) view.append(t('offline'));
+    };
+    document.addEventListener('visibilitychange', disconnect);
+    window.addEventListener('offline', offline);
+    window.addEventListener('online', disconnect);
+    const watch = new MutationObserver(() => {
+      if (!display.isConnected) {
+        clear();
+        watch.disconnect();
+        document.removeEventListener('visibilitychange', disconnect);
+        window.removeEventListener('offline', offline);
+        window.removeEventListener('online', disconnect);
+      }
+    });
+    watch.observe(library, { childList: true });
+    if (location.hash === '#' + display.id) display.open = true;
+    if (!capabilities.includes('publish')) return;
+    const load = async () => {
+      const data = await api('handoutList', { slug });
+      prepare.replaceChildren(
+        el('p', t('handoutHelp')),
+        el('code', location.origin + '/#' + display.id),
+        el('p', t('disclosure')),
+      );
+      if (data.items.length) {
+        const preview = el('div');
+        const f = form(
+          'rehearse',
+          [
+            choice('item', data.items),
+            choice('audience', ['party', ...data.players]),
+            choice('minutes', ['5', '30', '120']),
+          ],
+          async (values) => {
+            const r = await api('rehearse', {
+              slug,
+              revision,
+              ...values,
+              minutes: Number(values.minutes),
+            });
+            preview.replaceChildren(
+              el('h3', t('rehearse') + ' · ' + t(r.audience) + ' · ' + r.minutes + ' min'),
+              showCard(r.card),
+              button('reveal', async () => {
+                if (!confirm(t('disclosure'))) return;
+                await api('reveal', { slug, revision, id: r.id, confirm: true });
+                clear();
+                await poll();
+                await load();
+              }),
+            );
+          },
+        );
+        f.onchange = () => preview.replaceChildren();
+        prepare.append(f, preview);
+      }
+      prepare.append(
+        el('h3', t('historyAvailable')),
+        el(
+          'ul',
+          ...data.history.map((h) =>
+            el(
+              'li',
+              h.item +
+                ' · ' +
+                t(h.audience) +
+                ' · ' +
+                new Date(h.available).toLocaleString() +
+                ' — ' +
+                new Date(h.removed ?? h.expires).toLocaleString(),
+            ),
+          ),
+        ),
+      );
+    };
+    display.append(button('handoutList', load));
+  },
+});
 try {
   await refresh();
 } catch {
