@@ -197,5 +197,23 @@
     "Delivery unconfirmed. Verify ownership, permissions and remote status before retrying.",
     "Invio non confermato. Controlla proprietà, permessi e stato remoto prima di riprovare."
   ],
-  "externalSite": ["Open destination", "Apri destinazione"]
+  "externalSite": ["Open destination", "Apri destinazione"],
+  "domainOptions": ["Custom addresses", "Indirizzi personalizzati"],
+  "checkDomains": ["Check hosts", "Controlla indirizzi"],
+  "noDomains": [
+    "This host only offers the default reader address.",
+    "Su questo server è disponibile solo l’indirizzo standard del lettore."
+  ],
+  "claim": ["Request DNS proof", "Richiedi verifica DNS"],
+  "activateDomain": ["Verify DNS and TLS", "Verifica DNS e TLS"],
+  "pendingDomain": [
+    "Pending. Set both records and check HTTPS.",
+    "In attesa. Configura entrambi i record e verifica HTTPS."
+  ],
+  "activeDomain": ["Active until the next renewal deadline", "Attivo fino al termine di rinnovo"],
+  "domainError": [
+    "Check the DNS records, valid certificate and proxy route.",
+    "Verifica i record DNS, la validità del certificato e il percorso del proxy."
+  ],
+  "detach": ["Remove custom address", "Rimuovi indirizzo personalizzato"]
 }

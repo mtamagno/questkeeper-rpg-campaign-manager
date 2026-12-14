@@ -694,6 +694,46 @@ features.push({
     );
   },
 });
+features.push({
+  table(card, { slug, revision, members }) {
+    if (!members) return;
+    const box = el('div');
+    box.setAttribute('aria-live', 'polite');
+    const load = async () => {
+      const options = await api('domainOptions', { slug });
+      box.replaceChildren(...(options.length ? [] : [t('noDomains')]));
+      for (const { host, ip, nonce, active, valid } of options) {
+        const run = (op) =>
+          button(op, async () => {
+            if (op === 'detach' && !confirm(t('confirm'))) return;
+            try {
+              await api(op, { host, slug, revision });
+            } finally {
+              await load();
+            }
+          });
+        const section = el('section', el('h3', host));
+        if (nonce) {
+          section.append(
+            el('pre', host + ' A ' + ip + '\n_questkeeper.' + host + ' TXT ' + nonce),
+            el('p', t(active ? 'activeDomain' : 'pendingDomain')),
+            run('activateDomain'),
+            run('detach'),
+          );
+          if (active)
+            section.append(
+              new Date(valid).toLocaleString(),
+              external('externalSite', 'https://' + host + '/'),
+            );
+        } else section.append(run('claim'));
+        box.append(section);
+      }
+    };
+    card.append(
+      el('details', el('summary', t('domainOptions')), button('checkDomains', load), box),
+    );
+  },
+});
 try {
   await refresh();
 } catch {

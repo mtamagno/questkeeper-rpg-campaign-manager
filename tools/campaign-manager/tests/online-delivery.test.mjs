@@ -286,3 +286,73 @@ test('FTPS only promotes after complete uploads and a fresh authority check', as
   assert.equal(files.get('/unrelated'), 'stay');
   assert.deepEqual(files.get('/qk-river/index.html'), artifact.files.get(artifact.index));
 });
+
+import { domains } from '../pilot/domains.mjs';
+test('DNS, HTTPS and removal fail closed, transfer requires a new nonce', async (t) => {
+  let time = 1000,
+    ok = false;
+  const host = 'play.example.org',
+    config = [{ host, slug: 'river', ip: '93.184.216.34' }],
+    url = 'https://reader.example.org';
+  assert.throws(() => domains([...config, { ...config[0], slug: 'second' }], url));
+  const aliases = domains(
+    config,
+    url,
+    async (r) => {
+      assert.equal(r.host, host);
+      assert.ok(r.nonce);
+      if (!ok) throw Error('expired');
+    },
+    () => time,
+  );
+  const { call, desk, owner, guest, slug } = await table(t, [aliases.install]);
+  const reader = aliases.wrap(desk, (req, res) => {
+    res.status = 200;
+  });
+  const visit = (path, h = host) => {
+    const res = {
+      setHeader(k, v) {
+        this[k] = v;
+      },
+      writeHead(s, h) {
+        this.status = s;
+        Object.assign(this, h);
+      },
+      end() {},
+    };
+    reader({ method: 'GET', headers: { host: h }, url: path }, res);
+    return res;
+  };
+  call('claim', { host });
+  const proof = call('domainOptions')[0].nonce;
+  assert.equal(visit('/river').status, 404);
+  assert.equal(visit('/.well-known/questkeeper')['X-QuestKeeper'], proof);
+  const activate = () => aliases.activate(desk, owner, { slug, host });
+  await assert.rejects(activate(), /domainError/);
+  ok = true;
+  await activate();
+  assert.equal(visit('/river').status, 200);
+  assert.equal(
+    visit('/river/abc/img.png').Link,
+    '<' + url + '/river/abc/img.png>; rel="canonical"',
+  );
+  assert.equal(visit('/second').status, 404);
+  time += 3600001;
+  assert.equal(visit('/river').status, 404);
+  await activate();
+  assert.equal(visit('/').status, 302);
+  call('detach', { host });
+  assert.equal(visit('/river').status, 404);
+  assert.equal(visit('/river', 'reader.example.org').status, 200);
+  call('claim', { host });
+  const replacement = call('domainOptions')[0].nonce;
+  assert.notEqual(replacement, proof);
+  const recipient = desk.command(guest, 'home').person;
+  const { code } = call('invite', { recipient, role: 'gm' });
+  call('join', { code }, guest);
+  call('transfer', { recipient, revision: 3 });
+  call('accept', { revision: 4 }, guest);
+  assert.equal(call('domainOptions', {}, guest)[0].nonce, undefined);
+  await assert.rejects(activate());
+  assert.equal(visit('/river').status, 404);
+});

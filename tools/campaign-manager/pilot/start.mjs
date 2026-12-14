@@ -4,6 +4,7 @@ import { openDesk, check } from './accounts.mjs';
 import { workspaces, prepareDraft } from './draft.mjs';
 import { publications, previewReader, liveLookup } from './publications.mjs';
 import { publicReader, loadShell } from './reader.mjs';
+import { domains } from './domains.mjs';
 import { destinations } from './destinations.mjs';
 import { handouts } from './handouts.mjs';
 import { deskServer } from './server.mjs';
@@ -28,14 +29,16 @@ const accounts = new Set(
     .filter((id) => /^[1-9]\d*$/.test(id)),
 );
 check(accounts.size);
+const aliases = domains(JSON.parse(env.QK_DOMAINS || '[]'), readerOrigin);
+check(!env.QK_DOMAINS || env.QK_SERVICE !== 'desk');
 const delivery = destinations(shell, JSON.parse(env.QK_TARGETS || '[]'));
 const desk = openDesk(file, {
   accounts,
-  extensions: [workspaces, publications, handouts, delivery.install, limits()],
+  extensions: [workspaces, publications, handouts, delivery.install, aliases.install, limits()],
 });
 const api = deskServer(desk, {
   origin,
-  dispatch: { deliver: delivery.deliver },
+  dispatch: { deliver: delivery.deliver, activateDomain: aliases.activate },
   readerOrigin,
   reader: previewReader(shell),
   admit: limiter(),
@@ -44,7 +47,7 @@ const api = deskServer(desk, {
   clientSecret: env.QK_GITHUB_SECRET,
   accounts,
 });
-const site = createServer(publicReader(shell, liveLookup(desk.db)));
+const site = createServer(aliases.wrap(desk, publicReader(shell, liveLookup(desk.db))));
 const remote = env.QK_SERVICE === 'desk';
 const bind = remote ? '::' : '127.0.0.1';
 api.listen(remote ? Number(env.PORT || 8080) : 4192, bind);
