@@ -28,6 +28,8 @@ if (kind === 'desk') {
   for (const name of [
     'index.html',
     'desk.js',
+    'google-return.js',
+    'google-signin.png',
     'labels.json',
     'desk.css',
     'scribe.mjs',
@@ -54,7 +56,7 @@ if (kind === 'desk') {
   await writeFile(join(folder, 'browser/index.html'), shell.html);
   const lock = JSON.parse(await readFile('package-lock.json', 'utf8'));
   const dependencies = Object.fromEntries(
-    ['sharp', 'basic-ftp', '@mlc-ai/web-llm'].map((name) => [
+    ['sharp', 'basic-ftp', 'jose', '@mlc-ai/web-llm'].map((name) => [
       name,
       lock.packages['node_modules/' + name].version,
     ]),

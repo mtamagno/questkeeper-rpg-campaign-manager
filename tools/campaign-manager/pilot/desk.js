@@ -35,7 +35,7 @@ function brand() {
   mark.setAttribute('aria-hidden', 'true');
   return styled('brand', 'div', mark, t('brand'));
 }
-function welcome() {
+function welcome(google) {
   const intro = styled(
     'vista',
     'div',
@@ -44,6 +44,8 @@ function welcome() {
   );
   const sign = link('signin', '/login');
   sign.className = 'signin';
+  const googleSign = link('signinGoogle', '/login/google');
+  googleSign.className = 'signin google';
   const panel = styled(
     'entry',
     'section',
@@ -51,7 +53,8 @@ function welcome() {
     el('h1', t('welcome')),
     el('p', t('pitch')),
     sign,
-    styled('muted', 'p', t('inviteOnly')),
+    ...(google ? [googleSign] : []),
+    styled('muted', 'p', t(google ? 'googleInvite' : 'inviteOnly')),
     styled('trust', 'p', t('privacy')),
   );
   return styled('welcome', 'div', intro, panel);
@@ -207,7 +210,10 @@ async function refresh() {
   } catch (e) {
     if (e.message !== 'signin') throw e;
     library.hidden = false;
-    library.replaceChildren(welcome());
+    const providers = await fetch('/providers')
+      .then((r) => r.json())
+      .catch(() => ({}));
+    library.replaceChildren(welcome(providers.google));
     workspace.hidden = true;
     workspace.replaceChildren();
     return;
@@ -226,6 +232,21 @@ async function refresh() {
       button('erase', () => act('erase', {}, true)),
     ),
   );
+  if (home.google === 'available') {
+    profile.append(
+      button('linkGoogle', async () => {
+        if (!confirm(t('linkGoogleHelp'))) return;
+        const result = await api('linkGoogle', { confirm: true });
+        location.assign(result.url);
+      }),
+    );
+  } else if (home.google === 'linked') {
+    profile.append(
+      button('unlinkGoogle', async () => {
+        if (confirm(t('unlinkGoogleHelp'))) await act('unlinkGoogle', { confirm: true });
+      }),
+    );
+  } else if (home.google === 'signedIn') profile.append(el('p', t('viaGoogle')));
   const top = styled('mast', 'header', brand(), profile);
   const tools = styled(
     'tools',
@@ -1293,6 +1314,15 @@ features.push({
 });
 try {
   await refresh();
+  const outcome = new URLSearchParams(location.search).get('auth');
+  if (
+    ['googleLinked', 'googleFailed', 'googleConflict', 'googleDenied', 'googleCancelled'].includes(
+      outcome,
+    )
+  ) {
+    history.replaceState(null, '', '/');
+    announce(t(outcome));
+  }
 } catch {
   announce(t('offline'));
 }
