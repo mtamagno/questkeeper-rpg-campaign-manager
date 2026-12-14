@@ -88,6 +88,17 @@ export function normalizeDraft(value) {
         );
         numbers.add(sessionNumber);
         Object.assign(record, { sessionNumber, date });
+        for (const key of ['location', 'prose', 'storySoFar']) {
+          if (item[key] !== undefined) record[key] = localized(item[key]);
+        }
+        if (item.keyEvents !== undefined) {
+          check(Array.isArray(item.keyEvents) && item.keyEvents.length <= 100, 'invalid', 400);
+          record.keyEvents = item.keyEvents.map((e) => {
+            const description = localized(e?.description);
+            check(description[defaultLanguage], 'invalid', 400);
+            return { description };
+          });
+        }
       }
       if (kind === 'maps' && image) {
         check(typeof image === 'string' && /^[a-f0-9]{64}$/.test(image), 'invalid', 400);
@@ -171,19 +182,21 @@ export function projectDraft(slug, value, audience = 'public') {
       currency: {},
     },
   }));
+  const withFallback = (values, summary) =>
+    Object.fromEntries(settings.languages.map((tag) => [tag, values?.[tag] || summary[tag]]));
   const sessions = visible('sessions')
     .sort((a, b) => a.sessionNumber - b.sessionNumber)
-    .map(({ id, sessionNumber, date, title, summary }) => ({
+    .map(({ id, sessionNumber, date, title, summary, prose, location, keyEvents, storySoFar }) => ({
       id,
       sessionNumber,
       date,
       title,
       summary,
-      prose: summary,
-      location: {},
-      keyEvents: [],
+      prose: withFallback(prose, summary),
+      location: location ?? {},
+      keyEvents: keyEvents ?? [],
       images: [],
-      storySoFar: summary,
+      storySoFar: withFallback(storySoFar, summary),
     }));
   const maps = visible('maps').map(({ id, title, summary, image }) => ({
     id,
@@ -213,7 +226,7 @@ export function projectDraft(slug, value, audience = 'public') {
       name,
       description,
       gameSystem,
-      storySoFar: sessions.at(-1)?.summary ?? {},
+      storySoFar: sessions.at(-1)?.storySoFar ?? {},
       heroImages: [],
       partyName: '',
       dungeonMaster: '',
@@ -293,6 +306,21 @@ export function workspaces({ db, run, one }) {
   }
   return {
     init: persist,
+    after(action, _input, result) {
+      if (action !== 'home') return;
+      for (const table of result.tables) {
+        if (!table.capabilities.includes('editContent')) continue;
+        const { name, registry, sessions, characters, maps } = JSON.parse(
+          one('SELECT draft FROM workspaces WHERE slug=?', table.slug).draft,
+        );
+        table.overview = {
+          name: name[registry.defaultLocale],
+          sessions: sessions.length,
+          characters: characters.length,
+          maps: maps.length,
+        };
+      }
+    },
     actions: {
       open,
       save(ctx) {

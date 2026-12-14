@@ -12,7 +12,7 @@ Restarting the service after removing an ID invalidates all its browser sessions
 
 ## Private workspace and exchange
 
-Use a distinct lowercase slug. Enter locales in order, starting with the default. The pilot supports titles, descriptions, character summaries, dated session summaries and a raster image per map. Keep the title and description player-safe. Each record starts private. Editors can read all notes. Only explicitly shared records enter a preview. Uploaded map images are decoded, stripped of metadata and saved as PNG. Check images for visible spoilers. Character sheets have placeholder values only.
+Use a distinct lowercase slug. Enter locales in order, starting with the default. The pilot supports titles, descriptions, character summaries, dated sessions with chapters, locations, key events and recaps and a raster image per map. Keep the title and description player-safe. Each record starts private. Editors can read all notes. Only explicitly shared records enter a preview. Uploaded map images are decoded, stripped of metadata and saved as PNG. Check images for visible spoilers. Character sheets have placeholder values only.
 
 Save compares the revision on the server. If another user has saved, download a private copy before reopening. Restore that copy under a fresh slug to compare. Private downloads include notes and hidden records. Store them outside any website. Membership and sign-in state stay on the host.
 
@@ -25,7 +25,17 @@ node tools/campaign-manager/pilot/exchange.mjs import-reviewed fresh-id /private
 
 Export prepares the supported subset of a local campaign for **Restore private copy**. All imported records start unshared. Only the first compatible map image is carried over. The reverse command imports the reviewed subset of a downloaded workspace via the local Manager store. It excludes private notes and unshared records. The workspace copy preserves the complete pilot draft. These conversions cannot migrate full local campaigns losslessly.
 
-Keep advanced sheets, lore, quest and bond editing, notebooks, custom themes, PDFs, external AI, transcription, compendia and general-purpose external publishing in the local Manager. The [delivery guide](HOSTED-DELIVERY.md) covers the limited, operator-provisioned destinations and live handouts. These need explicit parity and consent reviews before expanding the pilot.
+Keep advanced sheets, lore, quest and bond editing, notebooks, custom themes, PDFs, direct AI provider connections, transcription, compendia and general-purpose external publishing in the local Manager. The [delivery guide](HOSTED-DELIVERY.md) covers the limited, operator-provisioned destinations and live handouts. These need explicit parity and consent reviews before expanding the pilot.
+
+## Session from notes
+
+Open a campaign as an editor and choose **Session from notes**. Paste up to 38,000 characters or load a UTF-8 text or Markdown file. The editor uses the campaign’s default locale for the first draft. Keep a separate copy of the input. Raw input and previews are temporary, and leaving the page discards them.
+
+- **Local AI** runs Qwen3 1.7B in a WebGPU worker via [WebLLM](https://webllm.mlc.ai/). The first run downloads roughly 1 GB of model resources from Hugging Face and GitHub. Browser storage eviction may require another download. Allow about 3 GB of GPU memory. The host supplies the runtime. No provider key is needed. The worker splits long input into consecutive sections and combines the suggestions. Check transitions and names carefully.
+- **Quick outline** extracts sentences directly on the device. It works without a model and preserves the wording of the original notes, including any spoilers.
+- **External AI** prepares a prompt containing your input and the requested output format. Only paste it into a provider you trust after removing sensitive material. Paste its JSON reply back into the editor.
+
+Check the date, number, names, locations, chapter, recap and events. Generated text can be inaccurate or include private information. Leads for NPCs, relationships and quests go into notes visible to co-editors. The tool does not modify other records. Adding a proposal creates a private session in the editor. Save the draft, switch content languages as needed and review the audience separately before publishing. The private download includes these notes. Shared releases omit the notes field.
 
 ## Runtime publication schema 1
 
