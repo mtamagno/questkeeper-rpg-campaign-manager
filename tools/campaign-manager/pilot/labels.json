@@ -171,5 +171,31 @@
   "accessible": [
     "Add a title and description in the main language. Use a private image.",
     "Aggiungi titolo e descrizione nella lingua principale. Usa un’immagine privata."
-  ]
+  ],
+  "destinations": ["External publishing", "Pubblicazione esterna"],
+  "permanent": [
+    "External copies persist after disconnect or withdrawal. To roll back, restore a revision here and send it again.",
+    "Le copie esterne restano disponibili anche dopo la disconnessione o il ritiro. Per tornare indietro ripristina una revisione qui e inviala di nuovo."
+  ],
+  "noTargets": [
+    "No destination configured by the host for this owner and campaign.",
+    "Il gestore del servizio non ha configurato destinazioni per questo proprietario e questa campagna."
+  ],
+  "checkDestinations": ["Refresh destinations", "Aggiorna destinazioni"],
+  "probe": ["Test and connect", "Verifica e collega"],
+  "disconnect": ["Disconnect", "Scollega"],
+  "send": ["Send current public revision", "Invia revisione pubblica corrente"],
+  "appBuild": ["Reader build", "Versione lettore"],
+  "stable": ["Follow stable releases", "Segui le versioni stabili"],
+  "submitted": ["Submitted · check the site", "Inviata · controlla il sito"],
+  "sending": ["Sending", "Invio in corso"],
+  "interrupted": [
+    "Unconfirmed · verify before retrying",
+    "Esito incerto · verifica prima di riprovare"
+  ],
+  "deliveryError": [
+    "Delivery unconfirmed. Verify ownership, permissions and remote status before retrying.",
+    "Invio non confermato. Controlla proprietà, permessi e stato remoto prima di riprovare."
+  ],
+  "externalSite": ["Open destination", "Apri destinazione"]
 }

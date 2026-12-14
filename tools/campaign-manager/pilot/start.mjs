@@ -4,6 +4,7 @@ import { openDesk, check } from './accounts.mjs';
 import { workspaces, prepareDraft } from './draft.mjs';
 import { publications, previewReader, liveLookup } from './publications.mjs';
 import { publicReader, loadShell } from './reader.mjs';
+import { destinations } from './destinations.mjs';
 import { handouts } from './handouts.mjs';
 import { deskServer } from './server.mjs';
 
@@ -27,12 +28,14 @@ const accounts = new Set(
     .filter((id) => /^[1-9]\d*$/.test(id)),
 );
 check(accounts.size);
+const delivery = destinations(shell, JSON.parse(env.QK_TARGETS || '[]'));
 const desk = openDesk(file, {
   accounts,
-  extensions: [workspaces, publications, handouts, limits()],
+  extensions: [workspaces, publications, handouts, delivery.install, limits()],
 });
 const api = deskServer(desk, {
   origin,
+  dispatch: { deliver: delivery.deliver },
   readerOrigin,
   reader: previewReader(shell),
   admit: limiter(),

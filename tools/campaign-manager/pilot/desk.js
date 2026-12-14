@@ -632,6 +632,68 @@ features.push({
     display.append(button('handoutList', load));
   },
 });
+features.push({
+  table(card, { slug, revision, capabilities, live }) {
+    if (!capabilities.includes('publish')) return;
+    const output = el('div');
+    output.setAttribute('aria-live', 'polite');
+    const load = async () => {
+      const list = await api('destinations', { slug });
+      output.replaceChildren(el('p', t(list.length ? 'permanent' : 'noTargets')));
+      for (const dest of list) {
+        const { id, base, history, connected, pin } = dest;
+        const line = el(
+          'section',
+          el('h3', id),
+          el('code', base),
+          el('p', t('appBuild') + ' ' + dest.app + ' · ' + t(pin)),
+        );
+        const action = (operation) =>
+          button(operation, async () => {
+            if (operation !== 'probe' && !confirm(t('permanent'))) return;
+            try {
+              await api(operation === 'disconnect' ? 'disconnect' : 'deliver', {
+                slug,
+                revision,
+                target: id,
+                digest: live,
+                operation,
+                confirm: true,
+              });
+            } finally {
+              await load();
+            }
+          });
+        if (capabilities.includes('manageMembers'))
+          line.append(action(connected ? 'disconnect' : 'probe'));
+        if (connected && live && !dest.busy) line.append(action('send'));
+        if (history.length)
+          line.append(
+            external('externalSite', base),
+            el(
+              'ul',
+              ...history.map((h) =>
+                el(
+                  'li',
+                  new Date(h.stamp).toLocaleString() +
+                    ' · ' +
+                    t(h.outcome) +
+                    ' · ' +
+                    h.app +
+                    ' / ' +
+                    h.digest,
+                ),
+              ),
+            ),
+          );
+        output.append(line);
+      }
+    };
+    card.append(
+      el('details', el('summary', t('destinations')), button('checkDestinations', load), output),
+    );
+  },
+});
 try {
   await refresh();
 } catch {

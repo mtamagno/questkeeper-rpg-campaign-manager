@@ -30,6 +30,7 @@ function redirect(res, url) {
 export function deskServer(
   desk,
   {
+    dispatch = {},
     readerOrigin,
     origin,
     clientId,
@@ -166,7 +167,9 @@ export function deskServer(
         'invalid',
         400,
       );
-      const result = desk.command(key, action, await prepare(action, input, desk, key));
+      const result = Object.hasOwn(dispatch, action)
+        ? await dispatch[action](desk, key, input)
+        : desk.command(key, action, await prepare(action, input, desk, key));
       if (['logout', 'erase'].includes(action))
         res.setHeader('Set-Cookie', setCookie('__Host-desk', '', 0));
       res.setHeader('Content-Type', 'application/json');
