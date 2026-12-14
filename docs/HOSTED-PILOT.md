@@ -25,7 +25,7 @@ node tools/campaign-manager/pilot/exchange.mjs import-reviewed fresh-id /private
 
 Export prepares the supported subset of a local campaign for **Restore private copy**. All imported records start unshared. Only the first compatible map image is carried over. The reverse command imports the reviewed subset of a downloaded workspace via the local Manager store. It excludes private notes and unshared records. The workspace copy preserves the complete pilot draft. These conversions cannot migrate full local campaigns losslessly.
 
-Keep advanced sheets, lore, quest and bond editing, notebooks, custom themes, PDFs, external AI, transcription, compendia and external publishing in the local Manager. These need explicit parity and consent reviews before expanding the pilot.
+Keep advanced sheets, lore, quest and bond editing, notebooks, custom themes, PDFs, external AI, transcription, compendia and general-purpose external publishing in the local Manager. The [delivery guide](HOSTED-DELIVERY.md) covers the limited, operator-provisioned destinations and live handouts. These need explicit parity and consent reviews before expanding the pilot.
 
 ## Runtime publication schema 1
 
@@ -51,3 +51,9 @@ Build the redistributable Companion with `npm run build`. Use the Node version r
 Keep private URLs and response data out of proxy logs and intermediate caches. Never point a wildcard static file handler at the distribution. Serve only the designated listener for each origin. Keep the local Manager on loopback.
 
 Choose **Review publication** and verify included IDs, excluded IDs, the image count and the actual player view. Inspect prose and images manually for indirect spoilers. A shared record referencing the same file as a hidden map blocks release. Confirm the snapshot to publish. Shared content becomes public without sign-in. A concurrent change or expired preview requires fresh review. Check history for the actor, operation, digest and timestamp. Rollback reactivates a retained public snapshot. Withdraw cuts off future requests to the host. Previously saved copies remain outside its control.
+
+## Railway packaging
+
+Use the public checkout only. Run `npm ci` and `npm run build` on a trusted machine. Create two fresh directories outside the project with `node scripts/prepare-railway.mjs PATH desk` and `node scripts/prepare-railway.mjs OTHER_PATH reader`. Deploy each directory as its own Docker service with the matching service name in one project. Never upload the checkout. The reader connects to the private desk hostname on port 4191. Expose only PORT on each service. Mount a persistent volume at /data on desk before its first start. The wrapper supplies the build and database paths. Supply both HTTPS origins, the allowed numeric IDs and GitHub client credentials to desk only. Register the callback at the desk origin followed by /callback.
+
+Check /health on both services and test a published slug after a redeploy. A reader health response alone does not verify the upstream. Keep one desk replica backed by the same volume and preserve a private database backup before upgrades. Repeat packaging and deployment for approved updates. A merge alone does not redeploy the two services.

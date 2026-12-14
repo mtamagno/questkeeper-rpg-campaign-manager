@@ -4,8 +4,12 @@ import { hash, check } from './accounts.mjs';
 import { projectDraft } from './draft.mjs';
 
 export const schema = 1;
-export function snapshot(slug, draft) {
-  const { manifestEntry, campaign, characters, sessions, maps } = projectDraft(slug, draft);
+export function snapshot(slug, draft, audience = 'public') {
+  const { manifestEntry, campaign, characters, sessions, maps } = projectDraft(
+    slug,
+    draft,
+    audience,
+  );
   const paths = { 'campaigns/campaigns.json': [manifestEntry] };
   const data = 'campaigns/' + slug + '/data/';
   paths[data + 'campaign.json'] = campaign;
@@ -18,7 +22,7 @@ export function snapshot(slug, draft) {
   const media = [
     ...new Set(maps.flatMap((m) => m.images.map((i) => i.url.split('/').pop().split('.')[0]))),
   ].sort();
-  return { schema, slug, paths, media };
+  return { schema, slug, paths, media, ...(audience === 'public' ? {} : { audience }) };
 }
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -61,6 +65,7 @@ export function deliver(res, shell, entry, mount, path, preview = false) {
   const { revision, content, readImage } = entry;
   check(
     content.schema === schema &&
+      (preview || !content.audience) &&
       /^[a-f0-9]{64}$/.test(revision) &&
       /^\/(?:[a-zA-Z0-9_-]+\/)*$/.test(mount),
     'schema',

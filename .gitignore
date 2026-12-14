@@ -71,6 +71,7 @@ __pycache__/
 # Private one-off migration/extraction utilities are not part of the template
 /scripts/*
 !/scripts/README.md
+!/scripts/prepare-railway.mjs
 !/scripts/generate-thumbnails.cjs
 !/scripts/generate-display-images.cjs
 !/scripts/verify-design-system.cjs

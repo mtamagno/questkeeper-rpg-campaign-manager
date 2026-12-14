@@ -141,3 +141,12 @@ input[type='checkbox'] {
 .editor .row {
   align-items: center;
 }
+
+section img {
+  max-width: 100%;
+  height: auto;
+}
+section pre {
+  font: inherit;
+  white-space: pre-wrap;
+}

@@ -61,7 +61,13 @@ function field(name, type = 'text', value = '', required = true) {
 function choice(name, options) {
   const select = el('select');
   select.name = name;
-  for (const value of options) select.add(new Option(t(value), value));
+  for (const value of options)
+    select.add(
+      new Option(
+        name === 'item' ? value : name === 'handoutAudience' ? audienceName(value) : t(value),
+        value,
+      ),
+    );
   return el('label', t(name), select);
 }
 function form(label, inputs, fn) {
@@ -259,10 +265,26 @@ async function edit(slug) {
         }),
       );
     }
+    const refs = field('references', 'text', item.references?.join(', ') ?? '', false);
+    refs.lastChild.oninput = () => {
+      item.references = refs.lastChild.value
+        .split(',')
+        .map((r) => r.trim())
+        .filter(Boolean);
+      mark();
+    };
+    const visibility = choice('audience', ['gm', 'party', 'publicAudience']);
+    visibility.lastChild.value = item.shared ? 'publicAudience' : item.party ? 'party' : 'gm';
+    visibility.lastChild.onchange = () => {
+      item.shared = visibility.lastChild.value === 'publicAudience';
+      item.party = visibility.lastChild.value === 'party';
+      mark();
+    };
     details.append(
+      refs,
       bind(item, 'notes', 'textarea'),
       row(
-        bind(item, 'shared', 'checkbox'),
+        visibility,
         button('drop', () => {
           if (!confirm(t('confirm'))) return;
           draft[kind].splice(draft[kind].indexOf(item), 1);
@@ -373,13 +395,26 @@ features.push({
     if (live) card.append(external('public', '/published/' + slug));
     if (!can('reviewRelease')) return;
     const output = el('div');
+    const audience = choice(
+      'audience',
+      can('publish') ? ['publicAudience', 'party', 'gm'] : ['publicAudience', 'party'],
+    );
+    audience.lastChild.onchange = () => output.replaceChildren();
     const actions = row(
+      audience,
       button('review', async () => {
-        const data = await api('review', { slug, revision });
+        const scope = audience.lastChild.value;
+        const data = await api('review', {
+          slug,
+          revision,
+          audience: scope === 'publicAudience' ? 'public' : scope,
+        });
+        if (scope !== audience.lastChild.value) return;
         const { digest } = data;
         const panel = el(
           'section',
           el('h3', t('review')),
+          el('p', t(scope)),
           el('p', t('expiry')),
           el('code', digest),
           el(
@@ -391,8 +426,11 @@ features.push({
           el('p', t('assets') + ' · ' + data.images),
         );
         const preview = external('playerPreview', '/review/' + slug + '/' + digest + '/' + slug);
-        panel.append(preview);
-        if (can('publish')) {
+        panel.append(
+          preview,
+          el('details', el('summary', t('files')), el('pre', data.paths.join('\n'))),
+        );
+        if (can('publish') && data.audience === 'public') {
           const agreed = field('reviewed', 'checkbox'),
             publish = command('publish', digest);
           publish.disabled = true;
@@ -434,6 +472,283 @@ features.push({
     );
     if (live && can('unpublish')) actions.append(command('withdraw', live));
     card.append(actions, output);
+  },
+});
+const audienceName = (value) => (value === 'party' ? t('allPlayers') : t(value));
+function showCard({ title, description, image, lang }) {
+  const frame = el('section', el('h3', title), el('pre', description));
+  frame.lang = lang;
+  if (image) {
+    const img = el('img');
+    img.alt = title;
+    img.src = 'data:image/png;base64,' + image;
+    frame.append(img);
+  }
+  return frame;
+}
+features.push({
+  table(card, { slug, revision, capabilities }) {
+    if (!capabilities.includes('readPrivate')) return;
+    const view = el('div'),
+      prepare = el('div'),
+      display = el('details', el('summary', t('handouts')), view, prepare);
+    display.id = 'screen-' + slug;
+    card.append(display);
+    view.setAttribute('aria-live', 'polite');
+    let current,
+      timer,
+      expire,
+      generation = 0;
+    function clear() {
+      clearTimeout(timer);
+      clearTimeout(expire);
+      generation++;
+      current = null;
+      view.replaceChildren();
+    }
+    async function poll() {
+      if (library.hidden || !display.open || !display.isConnected || document.hidden) {
+        clear();
+        return;
+      }
+      const turn = ++generation,
+        start = Date.now();
+      try {
+        const result = await api('screen', { slug, current });
+        if (turn !== generation) return;
+        clearTimeout(expire);
+        if (!result.id || result.remaining <= Date.now() - start) {
+          if (current !== null || !view.childNodes.length) view.replaceChildren(t('waiting'));
+          current = null;
+        } else {
+          if (result.card) {
+            current = result.id;
+            view.replaceChildren(showCard(result.card));
+            if (capabilities.includes('publish'))
+              view.append(
+                button('conceal', async () => {
+                  if (confirm(t('disclosure'))) {
+                    await api('conceal', { slug, id: result.id, confirm: true });
+                    clear();
+                    await poll();
+                  }
+                }),
+              );
+          }
+          expire = setTimeout(
+            () => {
+              clear();
+              void poll();
+            },
+            Math.max(0, result.remaining - Date.now() + start),
+          );
+        }
+        timer = setTimeout(poll, 6000);
+      } catch {
+        if (turn === generation) {
+          clear();
+          view.append(button('retryHandout', poll));
+        }
+      }
+    }
+    display.ontoggle = () => {
+      clear();
+      if (display.open) void poll();
+    };
+    const disconnect = () => {
+      clear();
+      if (display.open && display.isConnected && !document.hidden && navigator.onLine) void poll();
+    };
+    const offline = () => {
+      clear();
+      if (display.open) view.append(t('offline'));
+    };
+    document.addEventListener('visibilitychange', disconnect);
+    window.addEventListener('offline', offline);
+    window.addEventListener('online', disconnect);
+    const watch = new MutationObserver(() => {
+      if (library.hidden) clear();
+      if (!display.isConnected) {
+        clear();
+        watch.disconnect();
+        document.removeEventListener('visibilitychange', disconnect);
+        window.removeEventListener('offline', offline);
+        window.removeEventListener('online', disconnect);
+      }
+    });
+    watch.observe(library, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+    if (location.hash === '#' + display.id) {
+      display.open = true;
+      requestAnimationFrame(() => display.querySelector('summary').focus());
+    }
+    if (!capabilities.includes('publish')) return;
+    const load = async () => {
+      const data = await api('handoutList', { slug });
+      prepare.replaceChildren(
+        el('p', t('handoutHelp')),
+        el('code', location.origin + '/#' + display.id),
+        el('p', t('disclosure')),
+      );
+      if (data.items.length) {
+        const preview = el('div');
+        preview.tabIndex = -1;
+        const f = form(
+          'rehearse',
+          [
+            choice('item', data.items),
+            choice('handoutAudience', ['party', ...data.players]),
+            choice('minutes', ['5', '30', '120']),
+          ],
+          async (values) => {
+            const r = await api('rehearse', {
+              slug,
+              revision,
+              audience: values.handoutAudience,
+              item: values.item,
+              minutes: Number(values.minutes),
+            });
+            preview.replaceChildren(
+              el(
+                'h3',
+                t('rehearse') + ' · ' + audienceName(r.audience) + ' · ' + r.minutes + ' min',
+              ),
+              showCard(r.card),
+              button('reveal', async () => {
+                if (!confirm(t('disclosure'))) return;
+                await api('reveal', { slug, revision, id: r.id, confirm: true });
+                clear();
+                await poll();
+                await load();
+              }),
+            );
+            preview.focus();
+          },
+        );
+        f.onchange = () => preview.replaceChildren();
+        prepare.append(f, preview);
+      }
+      prepare.append(
+        el('h3', t('historyAvailable')),
+        el(
+          'ul',
+          ...data.history.map((h) =>
+            el(
+              'li',
+              h.item +
+                ' · ' +
+                audienceName(h.audience) +
+                ' · ' +
+                new Date(h.available).toLocaleString() +
+                ' — ' +
+                new Date(h.removed ?? h.expires).toLocaleString(),
+            ),
+          ),
+        ),
+      );
+    };
+    display.append(button('handoutList', load));
+  },
+});
+features.push({
+  table(card, { slug, revision, capabilities, live, hasDestinations }) {
+    if (!hasDestinations || !capabilities.includes('publish')) return;
+    const output = el('div');
+    output.setAttribute('aria-live', 'polite');
+    const load = async () => {
+      const list = await api('destinations', { slug });
+      output.replaceChildren(el('p', t(list.length ? 'permanent' : 'noTargets')));
+      for (const dest of list) {
+        const { id, base, history, connected, pin } = dest;
+        const line = el(
+          'section',
+          el('h3', id),
+          el('code', base),
+          el('p', t('appBuild') + ' ' + dest.app + ' · ' + t(pin)),
+        );
+        const action = (operation) =>
+          button(operation, async () => {
+            if (operation !== 'probe' && !confirm(t('permanent'))) return;
+            try {
+              await api(operation === 'disconnect' ? 'disconnect' : 'deliver', {
+                slug,
+                revision,
+                target: id,
+                digest: live,
+                operation,
+                confirm: true,
+              });
+            } finally {
+              await load();
+            }
+          });
+        if (capabilities.includes('manageMembers'))
+          line.append(action(connected ? 'disconnect' : 'probe'));
+        if (connected && live && !dest.busy) line.append(action('send'));
+        if (history.length)
+          line.append(
+            external('externalSite', base),
+            el(
+              'ul',
+              ...history.map((h) =>
+                el(
+                  'li',
+                  new Date(h.stamp).toLocaleString() +
+                    ' · ' +
+                    t(h.outcome) +
+                    ' · ' +
+                    h.app +
+                    ' / ' +
+                    h.digest,
+                ),
+              ),
+            ),
+          );
+        output.append(line);
+      }
+    };
+    card.append(
+      el('details', el('summary', t('destinations')), button('checkDestinations', load), output),
+    );
+  },
+});
+features.push({
+  table(card, { slug, revision, members, hasDomains }) {
+    if (!members || !hasDomains) return;
+    const box = el('div');
+    box.setAttribute('aria-live', 'polite');
+    const load = async () => {
+      const options = await api('domainOptions', { slug });
+      box.replaceChildren(...(options.length ? [] : [t('noDomains')]));
+      for (const { host, ip, nonce, active, valid } of options) {
+        const run = (op) =>
+          button(op, async () => {
+            if (op === 'detach' && !confirm(t('confirm'))) return;
+            try {
+              await api(op, { host, slug, revision });
+            } finally {
+              await load();
+            }
+          });
+        const section = el('section', el('h3', host));
+        if (nonce) {
+          section.append(
+            el('pre', host + ' A ' + ip + '\n_questkeeper.' + host + ' TXT ' + nonce),
+            el('p', t(active ? 'activeDomain' : 'pendingDomain')),
+            run('activateDomain'),
+            run('detach'),
+          );
+          if (active)
+            section.append(
+              new Date(valid).toLocaleString(),
+              external('externalSite', 'https://' + host + '/'),
+            );
+        } else section.append(run('claim'));
+        box.append(section);
+      }
+    };
+    card.append(
+      el('details', el('summary', t('domainOptions')), button('checkDomains', load), box),
+    );
   },
 });
 try {

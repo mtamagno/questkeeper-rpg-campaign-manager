@@ -80,14 +80,14 @@ export class CampaignSelectorComponent {
   readonly activeCampaignCount: Signal<number> = computed(
     () =>
       this.campaigns().filter(
-        (campaign) => campaign.status?.en.toLocaleLowerCase().includes('progress') === true,
+        (campaign) => campaign.status?.en?.toLocaleLowerCase().includes('progress') === true,
       ).length,
   );
 
   readonly completedCampaignCount: Signal<number> = computed(
     () =>
       this.campaigns().filter(
-        (campaign) => campaign.status?.en.toLocaleLowerCase().includes('completed') === true,
+        (campaign) => campaign.status?.en?.toLocaleLowerCase().includes('completed') === true,
       ).length,
   );
 

@@ -46,10 +46,10 @@
     "Usa da 2 a 40 lettere minuscole, numeri o trattini singoli, iniziando con una lettera."
   ],
   "busy": ["Please wait and retry.", "Attendi e riprova."],
-  "delete": ["Delete workspace and all publications", "Elimina spazio e pubblicazioni"],
+  "delete": ["Delete workspace and managed publications", "Elimina spazio e pubblicazioni gestite"],
   "sure": [
-    "Enter the campaign ID to delete it permanently",
-    "Digita l’ID per eliminare definitivamente la campagna"
+    "Enter the campaign ID to delete it permanently. External copies remain available.",
+    "Digita l’ID per eliminare definitivamente la campagna. Le copie esterne restano disponibili."
   ],
   "ready": ["Updated", "Aggiornamento completato"],
   "expires": ["Expires", "Scadenza"],
@@ -134,5 +134,88 @@
   "withdrawWarning": [
     "Stop public access? Saved copies remain readable.",
     "Ritirare la pubblicazione? Le copie salvate resteranno leggibili."
-  ]
+  ],
+  "audience": ["Audience", "Destinatari"],
+  "publicAudience": ["Public web", "Web pubblico"],
+  "party": ["Party · private preview", "Gruppo · anteprima privata"],
+  "references": [
+    "Linked records, e.g. maps/river, characters/mara",
+    "Riferimenti, ad es. maps/river, characters/mara"
+  ],
+  "files": ["Included files", "File inclusi"],
+  "badReference": [
+    "A linked record is missing or hidden. Check record IDs and audiences.",
+    "Riferimento assente o nascosto. Controlla gli ID e i destinatari."
+  ],
+  "handouts": ["Live handout", "Rivelazione al tavolo"],
+  "handoutList": ["Prepare or see history", "Prepara o consulta lo storico"],
+  "item": ["Private map or letter ID", "ID della mappa o lettera privata"],
+  "minutes": ["Minutes", "Minuti"],
+  "handoutHelp": [
+    "Save a GM-only map with a title and description. Omit the image for a letter. Share this link with signed-in players or show the preview locally.",
+    "Salva una mappa riservata al GM con titolo e descrizione. Per una lettera ometti l’immagine. Condividi il link con i giocatori autenticati o mostra l’anteprima su schermo."
+  ],
+  "disclosure": [
+    "Replacing or hiding stops future access. Anyone who saw it may keep a copy.",
+    "Sostituire o nascondere interrompe gli accessi futuri. Chi ha già visto il contenuto può conservarne una copia."
+  ],
+  "rehearse": ["Preview for players", "Anteprima per i giocatori"],
+  "reveal": ["Reveal now", "Rivela ora"],
+  "conceal": ["Stop sharing", "Interrompi condivisione"],
+  "historyAvailable": [
+    "Availability intervals · views unknown",
+    "Periodi di disponibilità · visualizzazioni sconosciute"
+  ],
+  "waiting": ["Waiting for a reveal…", "In attesa di una rivelazione…"],
+  "retryHandout": ["Connection interrupted. Retry", "Connessione interrotta. Riprova"],
+  "accessible": [
+    "Add a title and description in the main language. Use a private image.",
+    "Aggiungi titolo e descrizione nella lingua principale. Usa un’immagine privata."
+  ],
+  "destinations": ["External publishing", "Pubblicazione esterna"],
+  "permanent": [
+    "External copies persist after disconnect or withdrawal. To roll back, restore a revision here and send it again.",
+    "Le copie esterne restano disponibili anche dopo la disconnessione o il ritiro. Per tornare indietro ripristina una revisione qui e inviala di nuovo."
+  ],
+  "noTargets": [
+    "No destination configured by the host for this owner and campaign.",
+    "Il gestore del servizio non ha configurato destinazioni per questo proprietario e questa campagna."
+  ],
+  "checkDestinations": ["Refresh destinations", "Aggiorna destinazioni"],
+  "probe": ["Test and connect", "Verifica e collega"],
+  "disconnect": ["Disconnect", "Scollega"],
+  "send": ["Send current public revision", "Invia revisione pubblica corrente"],
+  "appBuild": ["Reader build", "Versione lettore"],
+  "stable": ["Follow stable releases", "Segui le versioni stabili"],
+  "submitted": ["Submitted · check the site", "Inviata · controlla il sito"],
+  "sending": ["Sending", "Invio in corso"],
+  "interrupted": [
+    "Unconfirmed · verify before retrying",
+    "Esito incerto · verifica prima di riprovare"
+  ],
+  "deliveryError": [
+    "Delivery unconfirmed. Verify ownership, permissions and remote status before retrying.",
+    "Invio non confermato. Controlla proprietà, permessi e stato remoto prima di riprovare."
+  ],
+  "externalSite": ["Open destination", "Apri destinazione"],
+  "domainOptions": ["Custom addresses", "Indirizzi personalizzati"],
+  "checkDomains": ["Check hosts", "Controlla indirizzi"],
+  "noDomains": [
+    "This host only offers the default reader address.",
+    "Su questo server è disponibile solo l’indirizzo standard del lettore."
+  ],
+  "claim": ["Request DNS proof", "Richiedi verifica DNS"],
+  "activateDomain": ["Verify DNS and TLS", "Verifica DNS e TLS"],
+  "pendingDomain": [
+    "Pending. Set both records and check HTTPS.",
+    "In attesa. Configura entrambi i record e verifica HTTPS."
+  ],
+  "activeDomain": ["Active until the next renewal deadline", "Attivo fino al termine di rinnovo"],
+  "domainError": [
+    "Check the DNS records, valid certificate and proxy route.",
+    "Verifica i record DNS, la validità del certificato e il percorso del proxy."
+  ],
+  "detach": ["Remove custom address", "Rimuovi indirizzo personalizzato"],
+  "handoutAudience": ["Who can see it", "Chi può vederla"],
+  "allPlayers": ["All current players", "Tutti i giocatori attuali"]
 }
