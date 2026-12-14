@@ -2200,11 +2200,6 @@ function campaignForm(campaign) {
         }),
       ],
       [
-        state.advancedMode
-          ? field('id', 'Campaign ID override', '', {
-              hint: 'Optional before first save. Leave blank to generate it from the campaign name.',
-            })
-          : '',
         field('startDate', 'Start date', new Date().toISOString().slice(0, 10), { type: 'date' }),
         starterLibrary(true),
         campaignLocalizedBlock(
@@ -2771,11 +2766,14 @@ function openRelationshipEditor(kind, index) {
 
 function entityForm(type, item = {}) {
   const languages = campaignLanguages();
-  const common = state.advancedMode
-    ? [
-        `<details class="field field--wide advanced-identity" open><summary>Advanced identity</summary>${field('id', 'Entry ID', item.id ?? '', { hint: item.id ? 'Stable after creation. Renaming this entry will not change it.' : 'Optional. Leave blank to generate a unique stable ID automatically.' })}</details>`,
-      ]
-    : [];
+  const common =
+    state.advancedMode && item.id
+      ? [
+          field('id', 'Entry ID', item.id, {
+            hint: 'Stable after creation. Shown for integrations and troubleshooting.',
+          }),
+        ]
+      : [];
   if (type === 'characters') {
     const identityFields = activeIdentityFields();
     const presentationFields = activePresentationFields();
@@ -3543,16 +3541,7 @@ function openEntityEditor(type, item, { duplicate = false } = {}) {
     html: entityForm(type, item),
     editor: { kind: 'entity', type, previousId: item?.id, original: item, aiImages: [] },
   });
-  const nameInput = fields.querySelector(
-    '[name="name"], [name^="loc__title__"], [name^="loc__name__"]',
-  );
   const idInput = fields.querySelector('[name="id"]');
-  if (!item?.id && nameInput && idInput) {
-    nameInput.addEventListener('input', () => {
-      if (!idInput.dataset.touched) idInput.value = slugify(nameInput.value);
-    });
-    idInput.addEventListener('input', () => (idInput.dataset.touched = 'true'));
-  }
   if (item?.id && idInput) idInput.readOnly = true;
   const panel = fields.querySelector('[data-gm-dossier]');
   if (panel && type === 'npcs' && item?.id) bindGmDossier(panel, state.selectedId, item.id);
@@ -3614,7 +3603,7 @@ async function saveCampaign(form) {
   const localizedValues = currentCampaignLocalizedValues();
   const narrativeMood = narrativeMoodFromFields();
   const data = {
-    id: creating ? form.get('id')?.toString().trim() || undefined : state.selectedId,
+    id: creating ? undefined : state.selectedId,
     languages,
     defaultLanguage,
     palette: form.get('palette')?.toString() || 'heroic',
@@ -4202,7 +4191,7 @@ function buildRelationship(form, original = {}, kind = 'party') {
 }
 
 async function buildEntity(type, form, original = {}) {
-  const id = form.get('id')?.toString() || original.id || '';
+  const id = original.id || '';
   const languages = campaignLanguages();
   if (type === 'characters') {
     const item = baseCharacter(original);
@@ -5128,8 +5117,6 @@ async function processEntityImport(type) {
       allegiance: draft.allegiance,
     }))
       setFormValue(name, value);
-    const id = fields.querySelector('[name="id"]');
-    if (id && !id.value) id.value = slugify(draft.name);
     const localizedValues =
       type === 'characters'
         ? {
@@ -5249,7 +5236,7 @@ async function processNotebookDraft() {
           },
           password: form.get('notebookPassword') || 'cambiami',
           character: {
-            id: state.editor.original?.id || form.get('id') || slugify(form.get('name')),
+            id: state.editor.original?.id || slugify(form.get('name')),
             name: form.get('name'),
             sex: localizedFormValue(form, 'sex', '', campaignLanguages()),
             pronouns: localizedFormValue(form, 'pronouns', '', campaignLanguages()),
@@ -5701,7 +5688,7 @@ function renderProject() {
       <div id="project-panel-appearance" class="operations-panel" role="tabpanel" aria-labelledby="project-tab-appearance" data-project-view-panel="appearance" tabindex="0"><div class="operations-grid">
         <section class="project-panel"><span class="eyebrow">This browser</span><h2>Manager appearance</h2><p>Theme and contrast affect only this authoring app on this device.</p><button class="secondary-button" type="button" data-action="open-manager-settings">Open Manager settings</button></section>
         <section class="project-panel"><span class="eyebrow">Selected campaign</span><h2>Companion palette</h2><p>Campaign appearance travels with its published Companion and is checked for readable contrast.</p><button class="secondary-button" type="button" data-action="edit-campaign-appearance" ${state.campaign && !state.campaign.readOnly ? '' : 'disabled'}>Edit campaign appearance</button></section>
-        <section class="project-panel"><span class="eyebrow">Authoring preferences</span><h2>Advanced controls</h2><p>Keep technical identifiers hidden during normal authoring, or reveal them when you need to integrate or troubleshoot campaign data.</p><label class="consent-check"><input type="checkbox" data-advanced-mode ${state.advancedMode ? 'checked' : ''} /> Show advanced identity controls in entity forms</label></section>
+        <section class="project-panel"><span class="eyebrow">Authoring preferences</span><h2>Advanced controls</h2><p>Keep technical identifiers hidden during normal authoring, or reveal them when you need to integrate or troubleshoot campaign data.</p><label class="consent-check"><input type="checkbox" data-advanced-mode ${state.advancedMode ? 'checked' : ''} /> Show read-only IDs for saved campaigns and entries</label></section>
       </div></div>
     </div>`;
   const credentialNote = content.querySelector('.publishing-panel > small');

@@ -650,3 +650,24 @@ details form {
   max-width: 18rem;
   margin: 1rem 0;
 }
+
+.record-links {
+  min-width: 0;
+  max-height: 17rem;
+  overflow: auto;
+  border: 1px solid #425472;
+  border-radius: 0.65rem;
+}
+.record-links legend {
+  color: var(--gold);
+  padding: 0 0.4rem;
+}
+.record-links label {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  overflow-wrap: anywhere;
+}
+.record-links input {
+  flex-shrink: 0;
+}

@@ -10,14 +10,15 @@ const ENTITY_LABELS = Object.freeze({
   quests: 'quest',
 });
 
-function slugifyIdentity(value) {
+export function slugifyIdentity(value, limit = 52) {
   return String(value ?? '')
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
-    .slice(0, 52);
+    .slice(0, limit)
+    .replace(/-$/, '');
 }
 
 export function generateEntityId(campaign, type, label) {
@@ -26,12 +27,18 @@ export function generateEntityId(campaign, type, label) {
     type === 'characters' ? 'character' : type === 'npcs' ? 'npc' : type.slice(0, -1);
   const base = slugifyIdentity(label) || fallback;
   const used = new Set(entityIdentityRows(campaign).map((row) => row.id));
-  if (!used.has(base)) return base;
+  used.add('manifest');
+  return availableId(base, (candidate) => used.has(candidate), 80);
+}
+
+export function availableId(base, taken, limit) {
+  if (!taken(base)) return base;
   for (let suffix = 2; suffix < 10_000; suffix += 1) {
-    const candidate = `${base}-${suffix}`;
-    if (!used.has(candidate)) return candidate;
+    const tail = '-' + suffix;
+    const candidate = base.slice(0, limit - tail.length).replace(/-$/, '') + tail;
+    if (!taken(candidate)) return candidate;
   }
-  throw new Error(`Could not generate a unique ID for this ${ENTITY_LABELS[type]}.`);
+  throw new Error('Could not generate a unique ID.');
 }
 
 export function entityIdentityRows(campaign) {

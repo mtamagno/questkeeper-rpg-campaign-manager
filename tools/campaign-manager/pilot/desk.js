@@ -1,3 +1,4 @@
+import { generateEntityId } from './entity-identity.mjs';
 import {
   makeSession,
   outline,
@@ -526,6 +527,9 @@ async function edit(slug, initial = 'campaign', initialLocale) {
     language.lastChild.value = tag;
     for (const node of root.querySelectorAll('label[data-locale]'))
       node.hidden = node.dataset.locale !== tag;
+    for (const [item, { details, kind }] of links)
+      details.firstChild.textContent = recordLabel(item, kind);
+    updateLinks();
   }
   language.lastChild.onchange = () => setLocale(language.lastChild.value);
   if (locales.length > 1) root.append(language);
@@ -569,18 +573,62 @@ async function edit(slug, initial = 'campaign', initialLocale) {
       return node;
     });
   }
+  const kinds = ['sessions', 'characters', 'maps'];
+  const links = new Map();
+  function recordLabel(item, kind) {
+    return item.title?.[activeLocale]?.trim() || item.title?.[defaultLocale]?.trim() || t(kind);
+  }
+  function drawLinks(item) {
+    const { refs: box } = links.get(item);
+    const selected = new Set(item.references);
+    const options = [];
+    function option(key, label) {
+      const input = el('input');
+      input.type = 'checkbox';
+      input.checked = selected.has(key);
+      input.onchange = () => {
+        if (input.checked) selected.add(key);
+        else selected.delete(key);
+        item.references = [...selected];
+        mark();
+      };
+      options.push(el('label', input, label));
+    }
+    const seen = new Set();
+    for (const kind of kinds) {
+      draft[kind].forEach((other, index) => {
+        const key = kind + '/' + other.id;
+        if (other === item && !selected.has(key)) return;
+        seen.add(key);
+        option(
+          key,
+          t(kind) + ' · ' + (other.sessionNumber ?? index + 1) + ' · ' + recordLabel(other, kind),
+        );
+      });
+    }
+    for (const key of selected) if (!seen.has(key)) option(key, t('missingLink'));
+    box.replaceChildren(
+      el('legend', t('references')),
+      ...(options.length ? options : [el('p', t('noLinks'))]),
+    );
+  }
+  function updateLinks() {
+    for (const [item, { extra }] of links) if (extra.open) drawLinks(item);
+  }
   function record(kind, item, added = false) {
     const details = el('details', el('summary', item.title?.[defaultLocale] || t(kind)));
     details.open = added;
-    const id = bind(item, 'id', 'text', true);
-    id.lastChild.readOnly = !added;
-    details.append(
-      kind === 'sessions'
-        ? row(id, bind(item, 'sessionNumber', 'number', true), bind(item, 'date', 'date', true))
-        : id,
-      ...localized(item, 'title', true),
-      ...localized(item, 'summary', false),
-    );
+    const titles = localized(item, 'title', true);
+    for (const title of titles)
+      title.lastChild.addEventListener('change', () => {
+        details.firstChild.textContent = recordLabel(item, kind);
+        updateLinks();
+      });
+    if (kind === 'sessions')
+      details.append(
+        row(bind(item, 'sessionNumber', 'number', true), bind(item, 'date', 'date', true)),
+      );
+    details.append(...titles, ...localized(item, 'summary', false));
     if (kind === 'sessions') {
       details.append(
         ...localized(item, 'location'),
@@ -651,13 +699,12 @@ async function edit(slug, initial = 'campaign', initialLocale) {
         }),
       );
     }
-    const refs = field('references', 'text', item.references?.join(', ') ?? '', false);
-    refs.lastChild.oninput = () => {
-      item.references = refs.lastChild.value
-        .split(',')
-        .map((r) => r.trim())
-        .filter(Boolean);
-      mark();
+    const refs = styled('record-links', 'fieldset');
+
+    const extra = el('details', el('summary', t('more')), refs, bind(item, 'notes', 'textarea'));
+    links.set(item, { details, kind, extra, refs });
+    extra.ontoggle = () => {
+      if (extra.open && links.has(item)) drawLinks(item);
     };
     const visibility = choice('audience', ['gm', 'party', 'publicAudience']);
     visibility.lastChild.value = item.shared ? 'publicAudience' : item.party ? 'party' : 'gm';
@@ -667,13 +714,20 @@ async function edit(slug, initial = 'campaign', initialLocale) {
       mark();
     };
     details.append(
-      el('details', el('summary', t('more')), refs, bind(item, 'notes', 'textarea')),
+      extra,
       row(
         visibility,
         button('drop', () => {
-          if (!confirm(t('confirm'))) return;
+          const ref = kind + '/' + item.id;
+          const linked = [...links.keys()].filter(
+            (other) => other !== item && other.references?.includes(ref),
+          );
+          if (!confirm(t(linked.length ? 'removeLinks' : 'confirm'))) return;
+          for (const other of linked) other.references = other.references.filter((r) => r !== ref);
+          links.delete(item);
           draft[kind].splice(draft[kind].indexOf(item), 1);
           details.remove();
+          updateLinks();
           updateCount(kind);
           mark();
         }),
@@ -715,6 +769,11 @@ async function edit(slug, initial = 'campaign', initialLocale) {
   }
   const groups = {};
   function insert(kind, item) {
+    const label =
+      kind === 'sessions'
+        ? 'session-' + item.sessionNumber
+        : kind.slice(0, -1) + '-' + crypto.randomUUID();
+    item.id = generateEntityId(draft, kind, label);
     draft[kind].push(item);
     mark();
     const node = record(kind, item, true);
@@ -722,8 +781,7 @@ async function edit(slug, initial = 'campaign', initialLocale) {
     activate(kind);
     updateCount(kind);
     setLocale(defaultLocale);
-    if (item.id) node.querySelector('[name=id]').readOnly = true;
-    node.querySelector('label:not([hidden]) input:not([readonly])').focus();
+    node.querySelector('label[data-locale]:not([hidden]) input').focus();
   }
   const scribe = studio(draft, mark, (item) => insert('sessions', item));
   tab('chapter', scribe.section);
@@ -737,7 +795,7 @@ async function edit(slug, initial = 'campaign', initialLocale) {
       bind(draft, 'notes', 'textarea'),
     ),
   );
-  for (const kind of ['sessions', 'characters', 'maps']) {
+  for (const kind of kinds) {
     const group = el(
       'div',
       ...draft[kind]
@@ -746,7 +804,12 @@ async function edit(slug, initial = 'campaign', initialLocale) {
         .map((item) => record(kind, item)),
     );
     groups[kind] = group;
-    const add = button('add', () => insert(kind, { id: '', shared: false }));
+    const add = button('add', () =>
+      insert(kind, {
+        shared: false,
+        ...(kind === 'sessions' ? { sessionNumber: nextSession(draft.sessions) } : {}),
+      }),
+    );
     add.dataset.add = kind;
     add.setAttribute('aria-label', t('add') + ' · ' + t(kind));
     tab(
@@ -836,18 +899,16 @@ features.push({
       el(
         'details',
         el('summary', t('create')),
-        form(
-          'create',
-          [field('slug'), field('name'), field('languages', 'text', navigator.language)],
-          (v) => act('create', { ...v, languages: v.languages.trim().split(/[,\s]+/) }),
+        form('create', [field('name'), field('languages', 'text', navigator.language)], (v) =>
+          act('create', { ...v, languages: v.languages.trim().split(/[,\s]+/) }),
         ),
       ),
       el(
         'details',
         el('summary', t('restore')),
-        form('restore', [field('slug'), field('bundle', 'file')], async (v) => {
+        form('restore', [field('bundle', 'file')], async (v) => {
           if (v.bundle.size > 23000000) throw Error('quota');
-          await act('create', { slug: v.slug, bundle: JSON.parse(await v.bundle.text()) });
+          await act('create', { bundle: JSON.parse(await v.bundle.text()) });
         }),
       ),
     ];
@@ -895,7 +956,7 @@ features.push({
           el(
             'ul',
             ...data.items.map((i) =>
-              el('li', t(i.kind) + ' · ' + i.id + ' · ' + t(i.shared ? 'include' : 'exclude')),
+              el('li', t(i.kind) + ' · ' + i.title + ' · ' + t(i.shared ? 'include' : 'exclude')),
             ),
           ),
           el('p', t('assets') + ' · ' + data.images),
@@ -1067,10 +1128,14 @@ features.push({
       if (data.items.length) {
         const preview = el('div');
         preview.tabIndex = -1;
+        const picker = choice('item', data.items);
+        data.titles.forEach((title, i) => {
+          picker.lastChild.options[i].text = i + 1 + ' · ' + title;
+        });
         const f = form(
           'rehearse',
           [
-            choice('item', data.items),
+            picker,
             choice('handoutAudience', ['party', ...data.players]),
             choice('minutes', ['5', '30', '120']),
           ],

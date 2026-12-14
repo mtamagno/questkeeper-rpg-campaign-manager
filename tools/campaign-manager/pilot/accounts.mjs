@@ -1,3 +1,4 @@
+import { availableId, slugifyIdentity } from '../entity-identity.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import {
@@ -21,6 +22,22 @@ export class Fault extends Error {
 }
 export function check(ok, code = 'denied', status = 403) {
   if (!ok) throw new Fault(code, status);
+}
+const reserved = new Set([
+  'compendium',
+  'settings',
+  'assets',
+  'campaigns',
+  'icons',
+  'api',
+  'constructor',
+]);
+function campaignSlug(draft, exists) {
+  const name = draft?.name?.[draft.registry?.defaultLocale];
+  check(typeof name === 'string' && name.trim(), 'badSlug', 400);
+  const label = slugifyIdentity(name, 40);
+  const base = /^[a-z].+/.test(label) ? label : slugifyIdentity('campaign-' + label, 40);
+  return availableId(base, (id) => reserved.has(id) || exists(id), 40);
 }
 const hour = 3600000;
 export function openDesk(path, { now = Date.now, extensions = [], accounts } = {}) {
@@ -88,6 +105,7 @@ export function openDesk(path, { now = Date.now, extensions = [], accounts } = {
   function command(key, action, input = {}) {
     return tx(() => {
       const result = execute(key, action, input);
+      if (action === 'create') input = { ...input, slug: result.slug };
       for (const feature of features) feature.after?.(action, input, result);
       return result;
     });
@@ -164,15 +182,22 @@ export function openDesk(path, { now = Date.now, extensions = [], accounts } = {
       run('DELETE FROM accounts WHERE id=?', person);
       return {};
     }
-    const { slug, recipient } = input;
+    const { recipient } = input;
+    const slug =
+      action === 'create' && input.slug === undefined
+        ? campaignSlug(
+            input.draft,
+            (id) =>
+              one('SELECT 1 FROM workspaces WHERE slug=?', id) ||
+              features.some((f) => f.retired?.(id)),
+          )
+        : input.slug;
     check(
       typeof slug === 'string' &&
         /^[a-z][a-z0-9-]{1,39}$/.test(slug) &&
         !slug.endsWith('-') &&
         !slug.includes('--') &&
-        !['compendium', 'settings', 'assets', 'campaigns', 'icons', 'api', 'constructor'].includes(
-          slug,
-        ),
+        !reserved.has(slug),
       'badSlug',
       400,
     );
@@ -185,7 +210,7 @@ export function openDesk(path, { now = Date.now, extensions = [], accounts } = {
         now: time,
       });
       run('INSERT INTO workspaces(slug,authority) VALUES (?,?)', slug, JSON.stringify(registry));
-      for (const feature of features) feature.init?.(slug, input, person);
+      for (const feature of features) feature.init?.(slug, { ...input, slug }, person);
       return { slug };
     }
     check(row);

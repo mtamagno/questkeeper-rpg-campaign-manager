@@ -2105,3 +2105,7 @@ saved campaign and step. See [campaign-first entry](FIRST-VISIT-PATHS.md) and
 ## 5 December 2026 ? The GM chooses the closing chapter
 
 Resolve a campaign ending from a selected published session ID. This lets a GM reopen the chronicle and keeps translations, summaries and links tied to their source. Keep private testimony and extension recovery data in the local workspace. [Delivery and follow-up decisions](reviews/2026-12-05-day-28.md).
+
+## 2026-12-14 · Automatic authoring IDs
+
+Campaign and record creation forms now assign IDs automatically in both hosted and local workflows. This supersedes the earlier advanced-mode override for new records. Existing links and IDs remain stable. Local integrations and explicit imports retain their existing ability to supply IDs subject to validation. A restored hosted campaign gets a fresh URL and preserves internal references.

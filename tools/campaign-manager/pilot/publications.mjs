@@ -80,9 +80,11 @@ export function publications({ db, run, one, all, now }) {
     if (event !== 'withdraw') check(resolve(slug)?.revision === digest, 'conflict', 409);
     return { revision: row.revision + 1 };
   }
+  const retired = (slug) => one('SELECT 1 FROM retired WHERE slug=?', slug);
   return {
+    retired,
     init(slug) {
-      check(!one('SELECT 1 FROM retired WHERE slug=?', slug), 'taken', 409);
+      check(!retired(slug), 'taken', 409);
     },
     actions: {
       review({ allow, slug, person, row, fresh, input }) {
@@ -105,7 +107,12 @@ export function publications({ db, run, one, all, now }) {
           audience,
         );
         const items = ['characters', 'sessions', 'maps'].flatMap((kind) =>
-          draft[kind].map((r) => ({ kind, id: r.id, shared: r.shared })),
+          draft[kind].map((r) => ({
+            kind,
+            id: r.id,
+            title: r.title[draft.registry.defaultLocale],
+            shared: r.shared,
+          })),
         );
         return { digest, audience, items, paths: Object.keys(paths), images: content.media.length };
       },

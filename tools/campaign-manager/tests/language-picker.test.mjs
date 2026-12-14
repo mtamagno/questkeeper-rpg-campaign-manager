@@ -51,11 +51,11 @@ test('legacy locale migration is explicit, previewed and recoverable', async () 
   assert.match(server, /migrateCampaignLocaleRegistry/);
 });
 
-test('entity IDs stay optional unless advanced authoring is enabled', async () => {
+test('advanced settings only expose saved identities', async () => {
   const app = await readFile(join(root, 'public', 'app.js'), 'utf8');
   assert.match(app, /questkeeper-manager-advanced/);
-  assert.match(app, /Show advanced identity controls in entity forms/);
-  assert.match(app, /Optional\. Leave blank to generate a unique stable ID automatically\./);
+  assert.match(app, /Show read-only IDs for saved campaigns and entries/);
+  assert.match(app, /state\.advancedMode && item\.id/);
   assert.match(app, /original\.id \|\| ''/);
 });
 

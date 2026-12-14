@@ -12,9 +12,9 @@ Restarting the service after removing an ID invalidates all its browser sessions
 
 ## Private workspace and exchange
 
-Use a distinct lowercase slug. Enter locales in order, starting with the default. The pilot supports titles, descriptions, character summaries, dated sessions with chapters, locations, key events and recaps and a raster image per map. Keep the title and description player-safe. Each record starts private. Editors can read all notes. Only explicitly shared records enter a preview. Uploaded map images are decoded, stripped of metadata and saved as PNG. Check images for visible spoilers. Character sheets have placeholder values only.
+Enter a name. The desk reserves a stable URL automatically, including when restoring a private copy. Duplicate names receive a suffix and retired URLs stay unavailable. Renaming a campaign or record preserves its identifier. Select linked records by title under references. Removing a linked record requires confirmation and clears the links to it. Enter locales in order, starting with the default. The pilot supports titles, descriptions, character summaries, dated sessions with chapters, locations, key events and recaps and a raster image per map. Keep the title and description player-safe. Each record starts private. Editors can read all notes. Only explicitly shared records enter a preview. Uploaded map images are decoded, stripped of metadata and saved as PNG. Check images for visible spoilers. Character sheets have placeholder values only.
 
-Save compares the revision on the server. If another user has saved, download a private copy before reopening. Restore that copy under a fresh slug to compare. Private downloads include notes and hidden records. Store them outside any website. Membership and sign-in state stay on the host.
+Save compares the revision on the server. If another user has saved, download a private copy before reopening. Restore that copy as a separate campaign to compare. Private downloads include notes and hidden records. Store them outside any website. Membership and sign-in state stay on the host.
 
 For local exchange, run these commands from the respective project root with the local Manager stopped. Use a fresh target ID. Keep the private original until you verify the copy.
 
@@ -60,7 +60,7 @@ Build the redistributable Companion with `npm run build`. Use the Node version r
 
 Keep private URLs and response data out of proxy logs and intermediate caches. Never point a wildcard static file handler at the distribution. Serve only the designated listener for each origin. Keep the local Manager on loopback.
 
-Choose **Review publication** and verify included IDs, excluded IDs, the image count and the actual player view. Inspect prose and images manually for indirect spoilers. A shared record referencing the same file as a hidden map blocks release. Confirm the snapshot to publish. Shared content becomes public without sign-in. A concurrent change or expired preview requires fresh review. Check history for the actor, operation, digest and timestamp. Rollback reactivates a retained public snapshot. Withdraw cuts off future requests to the host. Previously saved copies remain outside its control.
+Choose **Review publication** and verify included titles, excluded titles, the image count and the actual player view. Inspect prose and images manually for indirect spoilers. A shared record referencing the same file as a hidden map blocks release. Confirm the snapshot to publish. Shared content becomes public without sign-in. A concurrent change or expired preview requires fresh review. Check history for the actor, operation, digest and timestamp. Rollback reactivates a retained public snapshot. Withdraw cuts off future requests to the host. Previously saved copies remain outside its control.
 
 ## Railway packaging
 
