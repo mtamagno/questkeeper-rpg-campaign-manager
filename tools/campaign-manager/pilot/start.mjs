@@ -38,5 +38,7 @@ const api = deskServer(desk, {
   accounts,
 });
 const site = createServer(publicReader(shell, liveLookup(desk.db)));
-api.listen(4192, '127.0.0.1');
-site.listen(4191, '127.0.0.1');
+const remote = env.QK_SERVICE === 'desk';
+const bind = remote ? '::' : '127.0.0.1';
+api.listen(remote ? Number(env.PORT || 8080) : 4192, bind);
+site.listen(4191, bind);

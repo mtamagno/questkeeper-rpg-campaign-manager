@@ -75,6 +75,10 @@ export function deskServer(
         path = url.pathname;
       const key = cookie(req, '__Host-desk');
       if (req.method === 'GET') {
+        if (path === '/health') {
+          res.end('ok');
+          return;
+        }
         if (path === '/login') {
           const time = Date.now();
           for (const [id, p] of pending) if (p.end <= time) pending.delete(id);
